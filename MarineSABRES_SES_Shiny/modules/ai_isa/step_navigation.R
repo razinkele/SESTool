@@ -5,6 +5,24 @@
 # Extracted from ai_isa_assistant_module.R for better maintainability
 # Dependencies: shinyjs (for runJs scroll), connection_generator.R (for generate_connections)
 
+#' Which elements the connections were suggested from
+#'
+#' A key of every element name per DAPSIWRM category. Coming back to the
+#' connection review with the same key reuses the suggested connections and the
+#' review so far; a different key means a fresh review (D6.2 issue 16).
+#'
+#' @param elements rv$elements (named list of categories, each a list of elements)
+#' @return Character vector, one entry per category
+ai_isa_elements_key <- function(elements) {
+  if (is.null(elements) || length(elements) == 0) return(character(0))
+  cats <- sort(names(elements))
+  vapply(cats, function(cat) {
+    els <- elements[[cat]]
+    nms <- if (is.list(els)) vapply(els, function(e) as.character(e$name %||% ""), "") else character(0)
+    paste0(cat, ":", paste(nms, collapse = "\u001f"))
+  }, character(1), USE.NAMES = FALSE)
+}
+
 #' Setup Step Navigation Functions
 #'
 #' Creates and returns move_to_next_step and move_to_previous_step closures
@@ -23,6 +41,8 @@ setup_step_navigation <- function(rv, session, i18n, QUESTION_FLOW) {
     # Check if we can move backward
     if (rv$current_step > 0) {
       rv$current_step <- rv$current_step - 1
+      # An open "Other" text box hides the step's buttons (including Back)
+      rv$show_text_input <- FALSE
 
       # Get the previous step info
       prev_step <- QUESTION_FLOW[[rv$current_step + 1]]
@@ -72,7 +92,17 @@ setup_step_navigation <- function(rv, session, i18n, QUESTION_FLOW) {
           length(rv$elements$responses)
         )
 
-        if (total_elements == 0) {
+        elements_key <- ai_isa_elements_key(rv$elements)
+        unchanged <- length(rv$suggested_connections) > 0 &&
+          identical(elements_key, rv$connections_elements_key)
+
+        if (unchanged) {
+          # Back from the review and forward again with the same elements:
+          # keep the connections, their amendments and the approvals.
+          message <- paste0(next_step$question, " ",
+                            sprintf(i18n$t("modules.isa.ai_assistant.connections_kept_count"),
+                                    length(rv$suggested_connections)))
+        } else if (total_elements == 0) {
           # No elements - show helpful message
           message <- paste0(
             i18n$t("modules.isa.ai_assistant.no_elements_yet"), " ",
@@ -80,6 +110,17 @@ setup_step_navigation <- function(rv, session, i18n, QUESTION_FLOW) {
             i18n$t("modules.isa.please_go_back_through_the_previous_steps_and_add_")
           )
         } else {
+          # A new set of connections starts a fresh review: approvals are
+          # positions in the suggested list, so old ones would name other
+          # connections (the review panel resets its own state the same way).
+          had_review <- length(rv$approved_connections) > 0
+          rv$approved_connections <- list()
+          rv$connections_elements_key <- elements_key
+          if (had_review) {
+            showNotification(i18n$t("modules.isa.ai_assistant.connections_regenerated_after_change"),
+                             type = "warning", duration = 8)
+          }
+
           # Generate connections with progress indicator
           conn_count <- 0
           too_many <- FALSE
