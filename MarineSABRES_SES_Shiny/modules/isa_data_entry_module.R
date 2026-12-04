@@ -270,6 +270,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     # save_exN observer and after each per-panel remove so ISA edits survive
     # session restarts and reach the project save file. Mirrors the v1.12.0
     # pims_stakeholder / response_module persistence pattern.
+    last_synced_isa <- NULL   # isa_data as this module last wrote it (see the load observer)
     sync_to_project_data <- function() {
       pd <- project_data_reactive()
       if (is.null(pd)) return(invisible(NULL))
@@ -307,6 +308,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         pd <- stamp_min_app_version(pd, WP5_GOVERNANCE_MIN_APP_VERSION)
       }
 
+      last_synced_isa <<- pd$data$isa_data
       project_data_reactive(pd)
 
       # Announce the change. With the event bus present, auto-save saves only
@@ -757,6 +759,13 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     observeEvent(project_data_reactive()$project_id, {
       project <- project_data_reactive()
       pid <- project$project_id
+      # A write that carries exactly this module's last sync (e.g. the
+      # pipeline adding a regenerated CLD) has nothing to load, and loading
+      # it would drop rows still waiting for the sign dialog.
+      if (identical(pid, last_loaded_project_id) && !is.null(last_synced_isa) &&
+          identical(project$data$isa_data, last_synced_isa)) {
+        return()
+      }
       if (!identical(pid, last_loaded_project_id)) {
         if (!is.null(last_loaded_project_id)) {
           debug_log("Project changed - clearing ISA module state", "ISA Module")

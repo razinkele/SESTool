@@ -83,6 +83,38 @@ test_that("P46: the announcement does not feed back into further announcements",
   })
 })
 
+test_that("P46: a project rewrite while the sign dialog is open does not lose the pending exercise", {
+  # The emit makes the reactive pipeline write the project (regenerated CLD)
+  # shortly after a save; that write must not wipe rows still waiting for
+  # their signs.
+  bus <- create_event_bus("p46-pending")
+  pd <- shiny::reactiveVal(list(project_id = "p46p", data = list(isa_data = list())))
+  testServer(isa_data_entry_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(), event_bus = bus), {
+    session$flushReact()
+    g <- enter_ex1(session)
+    session$setInputs(add_es = 1)
+    e <- session$getReturned()()$es_panel_ids[[1]]
+    set_in(session, setNames(list("Fish provision", "Provisioning", "d", paste0(g, ": Fish catch"), "m", "3"),
+                             paste0(c("es_name_", "es_type_", "es_desc_", "es_linkedgb_",
+                                      "es_mechanism_", "es_confidence_"), e)))
+    session$setInputs(save_ex2a = 1)
+    expect_false(is.null(sign_choice$pending()))
+
+    p <- isolate(pd())                           # the pipeline's write: same ISA, new CLD
+    p$data$cld <- list(nodes = data.frame(id = g), edges = data.frame())
+    p$last_modified <- Sys.time()
+    pd(p)
+    session$flushReact()
+
+    expect_false(is.null(sign_choice$pending()))
+    answer_sign_dialog(session, sign_choice$pending(), setNames("+", paste0(e, "|", g)))
+    isa <- isolate(pd())$data$isa_data
+    expect_equal(nrow(isa$ecosystem_services), 1)
+    expect_equal(isa$adjacency_matrices$es_gb[e, g], "+medium:3")
+  })
+})
+
 # The auto-save half of the chain: after the first (immediate) save, a later
 # change reaches the autosave file only through on_isa_change().
 with_server_mode <- function(root, code) {
