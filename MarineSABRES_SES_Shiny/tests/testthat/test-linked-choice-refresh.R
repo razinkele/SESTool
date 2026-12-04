@@ -130,3 +130,51 @@ test_that("P41: Response panels follow renames in every category they link to", 
     expect_true(paste0(m, ": Seagrass extent") %in% u$choices)
   })
 })
+
+# Exercise 1 with one GB, then an ES panel ticking it; returns list(g, e, sel).
+gb_then_es_ticked <- function(session, gb_name = "Fish catch") {
+  session$setInputs(add_gb = 1)
+  g <- session$getReturned()()$gb_panel_ids[[1]]
+  set_in(session, setNames(list(gb_name, "Provisioning", "d", "Fishers", "High", "Stable"),
+                           paste0(c("gb_name_", "gb_type_", "gb_desc_", "gb_stakeholder_",
+                                    "gb_importance_", "gb_trend_"), g)))
+  session$setInputs(save_ex1 = 1)
+  session$setInputs(add_es = 1)
+  e <- session$getReturned()()$es_panel_ids[[1]]
+  sel <- paste0("es_linkedgb_", e)
+  set_in(session, setNames(list("Fish provision", "Provisioning", "d", paste0(g, ": ", gb_name), "m", "3"),
+                           paste0(c("es_name_", "es_type_", "es_desc_", "es_linkedgb_",
+                                    "es_mechanism_", "es_confidence_"), e)))
+  list(g = g, e = e, sel = sel)
+}
+
+test_that("P41: a Cancel in the sign dialog is not undone by the refresh", {
+  upd <- stub_select_updates()
+  pd <- shiny::reactiveVal(list(project_id = "p41c", data = list(isa_data = list())))
+  testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = make_test_i18n()), {
+    session$flushReact()
+    x <- gb_then_es_ticked(session)
+    session$setInputs(save_ex2a = 1)
+    answer_sign_dialog(session, sign_choice$pending(), NULL)      # Cancel
+    session$flushReact()
+    u <- last_update_for(upd, x$sel)
+    expect_false(is.null(u))
+    expect_false(any(startsWith(as.character(u$selected), x$g)))  # declined link stays unticked
+  })
+})
+
+test_that("P41: after a rename the link is still stored by ID", {
+  pd <- shiny::reactiveVal(list(project_id = "p41id", data = list(isa_data = list())))
+  testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = make_test_i18n()), {
+    session$flushReact()
+    x <- gb_then_es_ticked(session, "Fish cach")
+    session$setInputs(save_ex2a = 1)
+    answer_sign_dialog(session, sign_choice$pending(), setNames("+", paste0(x$e, "|", x$g)))
+    set_in(session, setNames(list("Fish catch"), paste0("gb_name_", x$g)))
+    session$setInputs(save_ex1 = 2)
+    isa <- isolate(pd())$data$isa_data
+    expect_equal(isa$goods_benefits$Name, "Fish catch")
+    expect_equal(parse_linked(isa$ecosystem_services$LinkedGB[1]), x$g)
+    expect_equal(isa$adjacency_matrices$es_gb[x$e, x$g], "+medium:3")
+  })
+})

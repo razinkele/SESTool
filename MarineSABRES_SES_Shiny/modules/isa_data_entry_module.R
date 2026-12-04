@@ -1850,11 +1850,18 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
       activities         = list(c("d", "linkeda"), c("r", "linkeda")),
       drivers            = list(c("r", "linkedd"))
     )
+    # Only when the choice list itself changes: the load observer rewrites
+    # every category on each project write, and refreshing then would re-send
+    # a select's old value over an untick sent in the same flush (sign
+    # dialog Cancel). Panels added later are built from the current list.
+    linked_choices_sent <- list()
     lapply(names(linked_choice_targets), function(key) {
       observeEvent(isa_data[[key]], {
         df <- isa_data[[key]]
         choices <- c("", if (is.data.frame(df) && nrow(df) > 0 && all(c("ID", "Name") %in% names(df)))
           paste0(df$ID, ": ", df$Name))
+        if (identical(choices, linked_choices_sent[[key]])) return()
+        linked_choices_sent[[key]] <<- choices
         for (target in linked_choice_targets[[key]]) {
           prefix <- target[1]
           for (pid in live_panel_ids(input, prefix, isa_data[[paste0(prefix, "_panel_ids")]])) {
