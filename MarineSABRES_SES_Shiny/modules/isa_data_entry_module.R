@@ -308,6 +308,13 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
       }
 
       project_data_reactive(pd)
+
+      # Announce the change. With the event bus present, auto-save saves only
+      # on isa_change after its first save, so without this every exercise
+      # after Exercise 1 was missing from the autosave (feedback P46/P38).
+      if (!is.null(event_bus) && is.function(event_bus$emit_isa_change)) {
+        event_bus$emit_isa_change("isa_data_entry")
+      }
     }
 
     # "Choose the sign for new connections" dialog (evidenced polarity). Links
