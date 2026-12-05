@@ -1,5 +1,5 @@
 {
-  "version": "1.37.2",
+  "version": "1.37.3",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
   "release_date": "2026-12-05",
   "release_type": "patch",
@@ -59,6 +59,8 @@
       "ML connection suggestions: batch graph-feature extraction computes paths, neighbours and centrality once per call instead of per pair; 2000 pairs on a 200-node network went from 35 s to 0.2 s with identical output (1.26.1)."
     ],
     "high": [
+      "AI assistant: loading a project into the assistant in the background triggered its auto-save, which rewrote the element tables and matrices; Standard Entry projects lost Stakeholder, Importance, Trend, Type and Mechanism on the first save of a session and on every reload (feedback P33) (1.37.3).",
+      "AI assistant: Save right after loading a project, with nothing changed, did the same rewrite; it now writes nothing and says so (1.37.3).",
       "Standard Entry: auto-save stored only Exercise 1 (Goods & Benefits), so a recovered or reloaded session came back with Goods & Benefits only; every save now triggers the auto-save (feedback P46, P38) (1.37.2).",
       "AI assistant: auto-saving a model loaded from the SES Models library dropped the connections the assistant does not propose (Martinique went from 31 links to 13); library models now keep their connections (1.37.2).",
       "CLD: a drag saved only the dragged node's position, and a reload then scattered every other node; a drag now saves every node's position, and partly saved positions (older projects) get the selected layout instead (1.36.3).",
@@ -108,7 +110,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.1",
+  "previous_version": "1.37.2",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }
