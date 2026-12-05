@@ -980,7 +980,7 @@ connection_review_tabbed_server <- function(id, connections_reactive, i18n,
             # message on the last category) into view: users had to scroll
             # down past every card by hand (feedback 2026-11-11).
             scroll_to_batch_end(local_batch_id)
-          })
+          }, ignoreInit = TRUE)  # a re-created observer must not replay the last click
 
           # Reject All button for this batch
           obs_env$batch[[length(obs_env$batch) + 1L]] <- observeEvent(input[[paste0("reject_all_", local_batch_id)]], {
@@ -1001,7 +1001,7 @@ connection_review_tabbed_server <- function(id, connections_reactive, i18n,
               type = "warning",
               duration = 3
             )
-          })
+          }, ignoreInit = TRUE)  # a re-created observer must not replay the last click
 
           # Next Category button - switches to next tab
           obs_env$batch[[length(obs_env$batch) + 1L]] <- observeEvent(input[[paste0("goto_next_", local_batch_id)]], {
@@ -1208,7 +1208,7 @@ connection_review_tabbed_server <- function(id, connections_reactive, i18n,
 
             # Schedule scroll to next card (fires after re-render via observer)
             rv$scroll_to <- ns(paste0("conn_card_", local_idx + 1))
-          })
+          }, ignoreInit = TRUE)  # a re-created observer must not replay the last click
 
           # Reject button
           obs_env$conn[[length(obs_env$conn) + 1L]] <- observeEvent(input[[paste0("reject_", local_idx)]], {
@@ -1222,7 +1222,7 @@ connection_review_tabbed_server <- function(id, connections_reactive, i18n,
 
             # Schedule scroll to next card (fires after re-render via observer)
             rv$scroll_to <- ns(paste0("conn_card_", local_idx + 1))
-          })
+          }, ignoreInit = TRUE)  # a re-created observer must not replay the last click
 
           # Swap direction button - toggle the from/to direction
           obs_env$conn[[length(obs_env$conn) + 1L]] <- observeEvent(input[[paste0("swap_direction_", local_idx)]], {

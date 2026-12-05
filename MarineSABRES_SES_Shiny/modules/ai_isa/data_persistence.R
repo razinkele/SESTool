@@ -941,7 +941,9 @@ project_matches_assistant <- function(isa, rv) {
   want <- .ai_isa_connection_cells(elements, rv$suggested_connections, rv$approved_connections)
   want <- setNames(sign_of(want), names(want))
   have <- character(0)
-  for (k in names(isa$adjacency_matrices %||% list())) {
+  # only the matrices the assistant builds (not e.g. within-category p_p, s_s)
+  own <- names(build_adjacency_matrices(elements, list(), list()))
+  for (k in intersect(names(isa$adjacency_matrices %||% list()), own)) {
     x <- isa$adjacency_matrices[[k]]
     if (!is.matrix(x) || length(x) == 0) next
     lab <- function(v) ifelse(v %in% names(id2name), id2name[v], v)

@@ -64,3 +64,26 @@ test_that("a structural change (new connections) still rebuilds the review", {
     expect_equal(batched_connections()$total, 2)
   })
 })
+
+test_that("a new list of connections does not replay the last Approve/Reject clicks onto other rows", {
+  conns <- shiny::reactiveVal(review_conns())
+  approved <- integer(0); rejected <- integer(0)
+  testServer(connection_review_tabbed_server,
+             args = list(connections_reactive = conns, i18n = fake_i18n_rr,
+                         on_approve = function(i, c) approved <<- c(approved, i),
+                         on_reject = function(i, c) rejected <<- c(rejected, i)), {
+    session$flushReact()
+    session$setInputs(batch_tabs = "drivers_activities")
+    session$setInputs(strength_2 = 3, confidence_2 = 3, polarity_pick_1_2 = "+")
+    session$setInputs(approve_2 = 1)
+    session$setInputs(reject_3 = 1)
+    expect_equal(approved, 2L); expect_equal(rejected, 3L)
+    # a different list (first connection gone): the review starts afresh
+    conns(review_conns()[-1])
+    for (i in 1:3) session$flushReact()
+    expect_equal(approved, 2L)
+    expect_equal(rejected, 3L)
+    expect_length(rv$approved, 0)
+    expect_length(rv$rejected, 0)
+  })
+})

@@ -575,6 +575,15 @@ test_that("the assistant's own Save does not reload it: rows keep their position
     session$setInputs(save_to_isa = 1)
     for (i in 1:3) session$flushReact()
     expect_gte(length(unlist(rv$approved_connections)), 3)
+    isa <- isolate(pd())$data$isa_data
+    expect_true(project_matches_assistant(isa, rv))
+    # a within-category link the assistant does not model does not count
+    pid <- isa$pressures[[intersect(c("ID", "id"), names(isa$pressures))[1]]][1]
+    isa$adjacency_matrices$p_p <- matrix("+medium:3", 1, 1, dimnames = list(pid, pid))
+    expect_true(project_matches_assistant(isa, rv))
+    # a link removed in Standard Entry does
+    isa$adjacency_matrices$a_p[] <- ""
+    expect_false(project_matches_assistant(isa, rv))
     # the review panel rejects the second of the approved links (on_reject)
     mid <- sort(unlist(rv$approved_connections))[2]
     rv$approved_connections <- setdiff(unlist(rv$approved_connections), mid)
