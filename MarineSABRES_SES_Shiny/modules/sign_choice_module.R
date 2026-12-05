@@ -18,7 +18,8 @@
 #'   `open()` shows the dialog for an unsigned-link record (data.frame with
 #'   src_id, tgt_id, transposed; see rebuild_matrix_from_linked()). `labels`
 #'   maps element ids to names for display. `on_done(signs)` receives a named
-#'   chr vector ("<src_id>|<tgt_id>" -> "+"/"-") on Confirm, or NULL on Cancel.
+#'   chr vector ("<src_id>|<tgt_id>" -> "+"/"-", or "remove" for a link the
+#'   user ticked to leave out, feedback P42) on Confirm, or NULL on Cancel.
 #'   `pending()` returns NULL when no dialog is open, else
 #'   list(input_ids, keys) for the open dialog (used by tests).
 sign_choice_server <- function(id, i18n) {
@@ -52,7 +53,11 @@ sign_choice_server <- function(id, i18n) {
       rows <- lapply(seq_len(nrow(links)), function(k) {
         div(class = "sign-choice-row d-flex align-items-center gap-3 mb-2",
             div(class = "sign-choice-label flex-grow-1", row_label(links, k, labels)),
-            polarity_picker_input(ns(input_ids[k]), i18n))
+            polarity_picker_input(ns(input_ids[k]), i18n),
+            # P42: a link made by mistake can be left out here instead of
+            # signed; the caller unticks it from the Linked-to list.
+            checkboxInput(ns(paste0(input_ids[k], "_rm")),
+                          i18n$t("common.polarity.remove_link"), value = FALSE))
       })
       showModal(modalDialog(
         title = i18n$t("common.polarity.sign_dialog_title"),
@@ -69,7 +74,9 @@ sign_choice_server <- function(id, i18n) {
     current_signs <- function() {
       ids <- state$input_ids
       if (length(ids) == 0) return(character(0))
-      s <- vapply(ids, function(i) read_polarity_pick(input[[i]]), character(1))
+      s <- vapply(ids, function(i) {
+        if (isTRUE(input[[paste0(i, "_rm")]])) "remove" else read_polarity_pick(input[[i]])
+      }, character(1))
       setNames(s, state$keys)
     }
 

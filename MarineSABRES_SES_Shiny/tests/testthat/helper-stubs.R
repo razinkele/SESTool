@@ -849,8 +849,11 @@ answer_sign_dialog <- function(session, pending, signs = NULL) {
     session$setInputs(`sign_choice-cancel` = n)
     return(invisible(NULL))
   }
-  vals <- setNames(as.list(unname(signs[pending$keys])),
-                   paste0("sign_choice-", pending$input_ids))
+  # "remove" ticks the row's "Remove this link" box instead of a sign (P42)
+  sv <- unname(signs[pending$keys]); rm <- sv %in% "remove"
+  vals <- setNames(as.list(sv[!rm]), paste0("sign_choice-", pending$input_ids[!rm]))
+  if (any(rm)) vals <- c(vals, setNames(as.list(rep(TRUE, sum(rm))),
+                                        paste0("sign_choice-", pending$input_ids[rm], "_rm")))
   do.call(session$setInputs, vals)
   session$setInputs(`sign_choice-confirm` = n)
   invisible(NULL)

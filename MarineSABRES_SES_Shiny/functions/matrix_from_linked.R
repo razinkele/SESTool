@@ -525,3 +525,16 @@ normalize_confidence_level <- function(x, default = "3") {
   if (!is.na(n) && n >= 1 && n <= 5) return(as.character(n))
   as.character(default)
 }
+
+#' Split a sign-dialog answer into links to sign and links to leave out
+#'
+#' @param links unsigned-link record the dialog was opened with
+#' @param signs its answer: "<src>|<tgt>" -> "+", "-" or "remove" (P42)
+#' @return list(removed = links ticked "remove", signed = the other links,
+#'   signs = signs without the removed ones)
+split_removed_links <- function(links, signs) {
+  keys <- paste0(links$src_id, "|", links$tgt_id)
+  rm <- keys %in% names(signs)[signs %in% "remove"]
+  list(removed = links[rm, , drop = FALSE], signed = links[!rm, , drop = FALSE],
+       signs = signs[!(signs %in% "remove")])
+}
