@@ -74,12 +74,16 @@ jobs:
         with:
           chrome-version: stable
 
+      # libwebp-dev: ragg 1.5.x needs libwebp + libwebpmux at configure time.
+      # When the posit repo serves ragg as source (fresh release, binary not yet
+      # built) or the R package cache expires, ragg fails to build without it,
+      # officer then cannot load, and the docx/pptx report tests fail (2026-12-04).
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libcurl4-openssl-dev libssl-dev libxml2-dev \
             libfontconfig1-dev libharfbuzz-dev libfribidi-dev \
-            libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev \
+            libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev libwebp-dev \
             libglpk-dev libgmp-dev
         shell: bash
 
