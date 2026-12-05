@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.6] - 2026-12-05
+
+### Fixed
+- AI assistant: adding an element and going through the connection review again cleared every approved connection, so the next Save deleted the project's links (for a Standard Entry project, every link not approved again). Approved connections whose two elements remain are now kept, matched by name, and the warning says how many were kept; only new suggestions wait for review.
+- AI assistant: after loading a template or reopening a project, Back and Finish with nothing changed no longer suggest the connections again.
+- AI assistant: the "Approved connections" list shows the element names of links that came from a template (they were blank).
+
 ## [1.37.5] - 2026-12-05
 
 ### Added
