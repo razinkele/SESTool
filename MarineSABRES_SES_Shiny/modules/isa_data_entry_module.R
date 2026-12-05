@@ -1939,7 +1939,9 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.ex101112.current_loop_connections")),
-            DTOutput(ns("loop_connections_table"))
+            DTOutput(ns("loop_connections_table")),
+            actionButton(ns("delete_loop"), i18n$t("modules.isa.data_entry.ex6.delete_selected"),
+                         icon = icon("trash"), class = "btn-danger btn-sm")
           )
         )
       )
@@ -1981,19 +1983,40 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
 
     # Display loop connections table ----
     output$loop_connections_table <- renderDT({
-      if (nrow(isa_data$loop_connections) == 0) {
-        return(data.frame(Message = "No loop connections yet"))
-      }
+      tab <- format_loop_connections_table(isa_data$loop_connections, isa_data$drivers,
+                                           isa_data$goods_benefits, i18n)
+      DT::datatable(tab, rownames = FALSE, selection = "multiple",
+                    options = list(pageLength = 10, dom = 'tp',
+                                   language = list(emptyTable = i18n$t("modules.isa.data_entry.ex6.no_loop_connections"))))
+    })
 
-      isa_data$loop_connections %>%
-        mutate(
-          Connection = paste0(DriverID, " → ", GBID),
-          Polarity = ifelse(Effect == "+", "Positive", "Negative"),
-          ConfidenceLabel = c("Very Low", "Low", "Medium", "High", "Very High")[Confidence]
-        ) %>%
-        select(Connection, Polarity, Strength, ConfidenceLabel) %>%
-        rename(`Confidence` = ConfidenceLabel)
-    }, options = list(pageLength = 5, dom = 't'), rownames = FALSE)
+    # Delete selected loop connections (feedback P43) ----
+    # Also clears their cells in a gb_d matrix that Save Exercise 6 already
+    # wrote; other gb_d cells (e.g. imported ones) are left alone.
+    observeEvent(input$delete_loop, {
+      sel <- input$loop_connections_table_rows_selected
+      lc <- isa_data$loop_connections
+      sel <- sel[sel >= 1 & sel <= NROW(lc)]
+      if (length(sel) == 0) {
+        showNotification(i18n$t("modules.isa.data_entry.ex6.select_loops_to_delete"), type = "warning")
+        return()
+      }
+      gb_d <- isa_data$adjacency_matrices$gb_d
+      if (is.matrix(gb_d)) {
+        kept <- lc[-sel, , drop = FALSE]
+        kept_pairs <- paste(kept$GBID, kept$DriverID)
+        for (i in sel) {
+          g <- as.character(lc$GBID[i]); d <- as.character(lc$DriverID[i])
+          if (paste(g, d) %in% kept_pairs) next   # the same pair is still listed
+          if (g %in% rownames(gb_d) && d %in% colnames(gb_d)) gb_d[g, d] <- ""
+        }
+        isa_data$adjacency_matrices$gb_d <- gb_d
+      }
+      isa_data$loop_connections <- lc[-sel, , drop = FALSE]
+      sync_to_project_data()
+      showNotification(paste(length(sel), i18n$t("modules.isa.data_entry.ex6.loop_connections_deleted")),
+                       type = "message")
+    })
 
     # Save Exercise 6 ----
     observeEvent(input$save_ex6, {
