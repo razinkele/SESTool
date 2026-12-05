@@ -354,3 +354,76 @@ test_that("after a merge save, Standard Entry loads the project, mints the next 
   expect_equal(a$adjacency_matrices$a_p[fid, pid], "+medium:3")
   expect_equal(a$goods_benefits$Stakeholder, "Fishers")
 })
+
+test_that("an assistant edit and Save changes nothing else in the project", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  before <- isolate(pd())
+  before$data$metadata <- list(regional_sea = "Baltic Sea", ecosystem_type = "Lagoon")
+  before$data$isa_data$metadata <- list(project_name = "Curonian case", created_by = "Standard Entry")
+  pd(before)
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("merge6")), {
+    for (i in 1:3) session$flushReact()
+    add_ai_element(rv, "activities", "Fishing")
+    session$setInputs(save_to_isa = 1)
+  })
+  after <- isolate(pd())
+  expect_identical(after$data$metadata, before$data$metadata)
+  expect_equal(after$data$isa_data$metadata$created_by, "Standard Entry")
+  expect_equal(after$data$isa_data$metadata$project_name, "Curonian case")
+  b <- before$data$isa_data; a <- after$data$isa_data
+  for (k in setdiff(union(names(a), names(b)),
+                    c("activities", "adjacency_matrices", "user_edited_matrices", "metadata"))) {
+    expect_identical(a[[k]], b[[k]], info = k)
+  }
+  for (k in names(b$adjacency_matrices)) {
+    if (!grepl("(^a_)|(_a$)", k)) expect_identical(a$adjacency_matrices[[k]], b$adjacency_matrices[[k]], info = k)
+  }
+  expect_null(a$connections)        # links stay in the matrices of a Standard Entry project
+})
+
+snapshot_of <- function(isa) {
+  el <- function(df) lapply(seq_len(nrow(df)), function(i)
+    list(name = df$Name[i], description = df$Description[i], timestamp = Sys.time()))
+  list(elements = list(drivers = list(), activities = list(), pressures = list(), states = list(),
+                       impacts = el(isa$ecosystem_services), welfare = el(isa$goods_benefits),
+                       responses = list()),
+       suggested = list(), approved = list(), context = list())
+}
+
+test_that("a link new to the assistant does not replace one Standard Entry set", {
+  p <- standard_entry_project()
+  isa <- p$data$isa_data
+  base <- snapshot_of(isa)
+  cur <- base
+  cur$suggested <- list(list(from_type = "impacts", from_index = 1, from_name = "Fish provision",
+                             to_type = "welfare", to_index = 1, to_name = "Fish catch",
+                             polarity = "-", strength = "strong", confidence = 5, matrix = "es_gb"))
+  cur$approved <- 1
+  rv <- list(elements = cur$elements, suggested_connections = cur$suggested,
+             approved_connections = cur$approved, context = list())
+  out <- merge_into_project(rv, p, base)
+  expect_identical(out$data$isa_data$adjacency_matrices$es_gb, isa$adjacency_matrices$es_gb)
+})
+
+test_that("matrices keyed by element name are merged into, re-keyed by ID", {
+  p <- standard_entry_project()
+  isa <- p$data$isa_data
+  m <- isa$adjacency_matrices$es_gb
+  dimnames(m) <- list(isa$ecosystem_services$Name, isa$goods_benefits$Name)
+  p$data$isa_data$adjacency_matrices$es_gb <- m
+  p$data$isa_data$user_edited_matrices$es_gb <- NULL
+  base <- snapshot_of(isa)
+  cur <- base
+  cur$elements$activities <- list(list(name = "Fishing", description = "", timestamp = Sys.time()))
+  rv <- list(elements = cur$elements, suggested_connections = list(), approved_connections = list(),
+             context = list())
+  out <- merge_into_project(rv, p, base)
+  expect_false(is.null(out))
+  e <- out$data$isa_data$adjacency_matrices$es_gb
+  expect_equal(dimnames(e), list(isa$ecosystem_services$ID, isa$goods_benefits$ID))
+  expect_equal(unname(e[1, 1]), unname(m[1, 1]))
+  expect_equal(out$data$isa_data$goods_benefits$Stakeholder, "Fishers")
+  expect_length(validate_matrix_alignment(out$data$isa_data), 0)
+})

@@ -494,16 +494,14 @@ save_to_project_format <- function(rv, current_data, CONFIDENCE_DEFAULT = 3) {
 
   # A project the assistant loaded gets only what changed in the assistant
   # since then (merge_into_project); Standard Entry's own columns, IDs, rows
-  # and links stay. The saved state becomes the base of the next Save. With no
+  # and links stay. Callers make the saved state the base of the next Save
+  # (advance_recovery_base) once the project is written. With no
   # base (a model built in the assistant, or after Start over) or a project
   # that cannot be merged into safely, the tables are rewritten as before.
   base <- shiny::isolate(rv$recovered_snapshot)
   if (!is.null(base) && !is.null(current_data$data$isa_data)) {
     merged <- merge_into_project(rv, current_data, base)
-    if (!is.null(merged)) {
-      rv$recovered_snapshot <- recovery_snapshot(rv)
-      return(merged)
-    }
+    if (!is.null(merged)) return(merged)
     debug_log("Project cannot be merged into (no IDs, duplicate names or name-keyed matrices): rewriting it", "AI ISA")
   }
 
@@ -616,7 +614,17 @@ AI_ISA_PROJECT_TABLES <- list(
 # Name -> value lookup of every non-empty cell of the assistant's matrices
 # ("<matrix>|<from name>|<to name>" -> "+medium:3")
 .ai_isa_connection_cells <- function(elements, suggested, approved) {
-  m <- build_adjacency_matrices(elements, suggested %||% list(), approved %||% list())
+  suggested <- reindex_connections(suggested %||% list(), elements)
+  found <- function(cn, side) {
+    cat <- cn[[paste0(side, "_type")]] %||% cn[[paste0(side, "_category")]]
+    nm <- cn[[paste0(side, "_name")]] %||% cn[[side]]
+    if (is.null(cat) || is.null(nm) || !(cat %in% names(elements))) return(TRUE)
+    as.character(nm)[1] %in% vapply(elements[[cat]], function(x) as.character(x$name %||% "")[1], character(1))
+  }
+  approved <- Filter(function(i) i >= 1 && i <= length(suggested) &&
+                       found(suggested[[i]], "from") && found(suggested[[i]], "to"),
+                     approved %||% list())
+  m <- build_adjacency_matrices(elements, suggested, approved)
   out <- character(0)
   for (k in names(m)) {
     x <- m[[k]]
@@ -683,6 +691,9 @@ merge_into_project <- function(rv, current_data, base) {
     ds_col <- col_of(df, c("Description", "description"))
     rows_nm <- as.character(df[[nm_col]])
     if (anyDuplicated(rows_nm[rows_nm %in% cn])) return(NULL)
+    # matrix labels -> ID, for every row the project had (removed ones included)
+    orig_ids <- as.character(df[[id_col]])
+    label_map <- c(setNames(orig_ids, orig_ids), setNames(orig_ids, rows_nm))
 
     # removed in the assistant
     gone <- which(rows_nm %in% setdiff(bn, cn))
@@ -716,7 +727,12 @@ merge_into_project <- function(rv, current_data, base) {
     }
     rownames(df) <- NULL
     isa[[key]] <- df
-    tables[[cat]] <- list(ids = as.character(df[[id_col]]), names = as.character(df[[nm_col]]))
+    ids_now <- as.character(df[[id_col]])
+    label_map <- c(label_map, setNames(ids_now, as.character(df[[nm_col]])))
+    label_map <- label_map[!duplicated(names(label_map))]
+    label_map <- c(label_map, setNames(ids_now, ids_now))
+    label_map <- label_map[!duplicated(names(label_map))]
+    tables[[cat]] <- list(ids = ids_now, names = as.character(df[[nm_col]]), labels = label_map)
   }
 
   # Linked-to references and loop connections of removed elements
@@ -754,18 +770,35 @@ merge_into_project <- function(rv, current_data, base) {
     if (!is.data.frame(df) || nrow(df) == 0) return(character(0))
     as.character(df[[col_of(df, c("ID", "id"))]])
   }
+  # Matrices keyed by element name (Excel import, some load paths) are
+  # re-keyed by ID first; one with labels that match no element is left to the
+  # full rewrite.
+  to_ids <- function(labels, prefix) {
+    t <- tables[[pref_cat[[prefix]]]]
+    if (is.null(t)) return(labels)                  # category untouched: labels kept
+    hit <- t$labels[labels]
+    if (anyNA(hit) || anyDuplicated(hit)) return(NULL)
+    unname(hit)
+  }
+  relabel <- function(m, parts) {
+    if (!is.matrix(m) || length(m) == 0) return(m)
+    if (is.null(rownames(m)) || is.null(colnames(m))) return(NULL)
+    r <- to_ids(rownames(m), parts[1]); c <- to_ids(colnames(m), parts[2])
+    if (is.null(r) || is.null(c)) return(NULL)
+    dimnames(m) <- list(r, c); m
+  }
   am <- isa$adjacency_matrices %||% list()
   ue <- isa$user_edited_matrices %||% list()
   for (k in names(am)) {
     parts <- strsplit(k, "_", fixed = TRUE)[[1]]
     m <- am[[k]]
     if (length(parts) != 2 || !all(parts %in% names(pref_cat)) || !is.matrix(m)) next
+    m <- relabel(m, parts)
+    if (is.null(m)) return(NULL)
+    u <- if (is.matrix(ue[[k]])) relabel(ue[[k]], parts) else NULL
     rows <- ids_for(parts[1]); cols <- ids_for(parts[2])
-    known <- c(rows, cols, removed_ids)
-    if (length(m) > 0 && (is.null(rownames(m)) || is.null(colnames(m)) ||
-                          !all(c(rownames(m), colnames(m)) %in% known))) return(NULL)   # not keyed by ID
     am[[k]] <- .ai_isa_align_matrix(m, rows, cols, "")
-    ue[[k]] <- .ai_isa_align_matrix(ue[[k]], rows, cols, FALSE)
+    ue[[k]] <- .ai_isa_align_matrix(u, rows, cols, FALSE)
   }
 
   # Connection cells that changed in the assistant
@@ -786,12 +819,21 @@ merge_into_project <- function(rv, current_data, base) {
       am[[mk]] <- .ai_isa_align_matrix(NULL, ids_for(parts[1]), ids_for(parts[2]), "")
       ue[[mk]] <- .ai_isa_align_matrix(NULL, ids_for(parts[1]), ids_for(parts[2]), FALSE)
     }
+    # A link new to the assistant does not replace one the project already has
+    # (set in Standard Entry after the assistant loaded the project).
+    have <- am[[mk]][sid, tid]
+    if (!nzchar(oldv) && !is.na(have) && nzchar(have)) next
     am[[mk]][sid, tid] <- newv
     ue[[mk]][sid, tid] <- TRUE
   }
   isa$adjacency_matrices <- am
   isa$user_edited_matrices <- ue
-  isa$connections <- list(suggested = cur$suggested, approved = cur$approved)
+  # A project that keeps the assistant's connection list gets it updated. A
+  # Standard Entry project keeps its links in the matrices only, so the next
+  # load converts them again and sees links added in Standard Entry.
+  if (!is.null(isa$connections)) {
+    isa$connections <- list(suggested = cur$suggested, approved = cur$approved)
+  }
 
   current_data$data$isa_data <- isa
   current_data$last_modified <- Sys.time()
@@ -816,4 +858,22 @@ reindex_connections <- function(connections, elements) {
     }
     cn
   })
+}
+
+#' After a Save is written: the saved state is the base of the next Save
+advance_recovery_base <- function(rv) {
+  if (!is.null(shiny::isolate(rv$recovered_snapshot))) {
+    rv$recovered_snapshot <- recovery_snapshot(rv)
+  }
+  invisible(NULL)
+}
+
+#' Copy the assistant's regional sea and ecosystem type to the project
+#' metadata, without blanking a value the assistant does not have
+set_project_context_metadata <- function(current_data, context) {
+  for (f in c("regional_sea", "ecosystem_type")) {
+    v <- context[[f]]
+    if (!is.null(v) && length(v) == 1 && !is.na(v) && nzchar(v)) current_data$data$metadata[[f]] <- v
+  }
+  current_data
 }
