@@ -587,7 +587,7 @@ analysis_simplify_server <- function(id, project_data_reactive, i18n, event_bus 
       if (!rv$has_simplified) {
         cat(i18n$t("modules.analysis.simplify.no_simplification_yet"), "\n\n")
         cat(i18n$t("modules.analysis.simplify.select_methods_instruction"))
-        return()
+        return(invisible())  # renderPrint prints a visible NULL
       }
 
       req(rv$simplified_nodes, rv$simplified_edges)
@@ -1036,7 +1036,7 @@ analysis_simplify_server <- function(id, project_data_reactive, i18n, event_bus 
     output$simplification_log <- renderPrint({
       if (!rv$has_simplified || length(rv$simplification_history) == 0) {
         cat(i18n$t("modules.analysis.simplify.no_methods_applied"), "\n")
-        return()
+        return(invisible())  # renderPrint prints a visible NULL
       }
 
       cat(i18n$t("modules.analysis.simplify.log_title"), "\n")
