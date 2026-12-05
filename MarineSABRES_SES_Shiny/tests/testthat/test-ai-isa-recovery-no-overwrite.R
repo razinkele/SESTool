@@ -129,3 +129,58 @@ test_that("after recovering a project and starting over, a new framework is auto
   })
   expect_equal(isolate(pd())$data$isa_data$drivers$name, "Food security")
 })
+
+# Save in the assistant right after it loaded a project, with nothing changed
+# there, rewrote the project in the assistant's format (Type, Stakeholder,
+# Importance, Trend and Mechanism lost, matrices re-keyed by name). With
+# nothing new in the assistant, Save writes nothing and says so.
+test_that("Save with nothing changed since recovery leaves the project untouched", {
+  before <- standard_entry_project()
+  pd <- shiny::reactiveVal(before)
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("save0")), {
+    for (i in 1:3) session$flushReact()
+    session$setInputs(save_to_isa = 1)
+  })
+  expect_identical(isolate(pd())$data$isa_data, before$data$isa_data)
+})
+
+test_that("Save after a change in the assistant still saves", {
+  before <- standard_entry_project()
+  pd <- shiny::reactiveVal(before)
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("save1")), {
+    for (i in 1:3) session$flushReact()
+    rv$elements$drivers <- c(rv$elements$drivers,
+                             list(list(name = "Food security", description = "", timestamp = Sys.time())))
+    session$setInputs(save_to_isa = 1)
+  })
+  expect_true("Food security" %in% isolate(pd())$data$isa_data$drivers$name)
+})
+
+test_that("after Start over, Save saves the new framework", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("save2")), {
+    for (i in 1:3) session$flushReact()
+    session$setInputs(confirm_start_over = 1)
+    rv$elements <- wizard_elements()
+    session$setInputs(save_to_isa = 1)
+  })
+  expect_equal(isolate(pd())$data$isa_data$drivers$name, "Food security")
+})
+
+test_that("Save after changing only the project context still saves it", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("save3")), {
+    for (i in 1:3) session$flushReact()
+    rv$context$project_name <- "Curonian Lagoon"
+    session$setInputs(save_to_isa = 1)
+  })
+  expect_equal(isolate(pd())$data$isa_data$metadata$project_name, "Curonian Lagoon")
+})
