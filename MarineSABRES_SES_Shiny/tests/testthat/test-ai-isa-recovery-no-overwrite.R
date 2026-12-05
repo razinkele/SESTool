@@ -427,3 +427,53 @@ test_that("matrices keyed by element name are merged into, re-keyed by ID", {
   expect_equal(out$data$isa_data$goods_benefits$Stakeholder, "Fishers")
   expect_length(validate_matrix_alignment(out$data$isa_data), 0)
 })
+
+test_that("a model built in the assistant: after its first Save, later Saves keep what Standard Entry added", {
+  pd <- shiny::reactiveVal(list(project_id = "nb", data = list(isa_data = list())))
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("nobase")), {
+    for (i in 1:2) session$flushReact()
+    rv$current_step <- 5
+    add_ai_element(rv, "welfare", "Fish catch")
+    session$setInputs(save_to_isa = 1)
+    for (i in 1:3) session$flushReact()
+    expect_equal(rv$current_step, 5)              # saving mid-way does not jump to the end
+    # Standard Entry fills in the stakeholder
+    p <- isolate(pd()); gb <- p$data$isa_data$goods_benefits
+    sc <- intersect(c("Stakeholder", "stakeholder"), names(gb))[1]
+    gb[[sc]] <- "Fishers"; p$data$isa_data$goods_benefits <- gb; pd(p)
+    for (i in 1:3) session$flushReact()
+    expect_equal(rv$current_step, 5)
+    add_ai_element(rv, "activities", "Fishing")
+    session$setInputs(save_to_isa = 2)
+    for (i in 1:3) session$flushReact()
+  })
+  a <- isolate(pd())$data$isa_data
+  sc <- intersect(c("Stakeholder", "stakeholder"), names(a$goods_benefits))[1]
+  expect_equal(a$goods_benefits[[sc]], "Fishers")
+  nc <- intersect(c("Name", "name"), names(a$activities))[1]
+  expect_equal(a$activities[[nc]], "Fishing")
+})
+
+test_that("a project saved to JSON and loaded again is merged into, not rewritten", {
+  p <- standard_entry_project()
+  js <- jsonlite::toJSON(with_matrix_dimnames_sidecar(p), auto_unbox = TRUE, null = "null", na = "null")
+  loaded <- normalize_json_project_data(jsonlite::fromJSON(js, simplifyVector = TRUE))
+  isa <- loaded$data$isa_data
+  col <- function(df, n) df[[intersect(c(n, tolower(n)), names(df))[1]]]
+  el <- function(df) lapply(seq_len(nrow(df)), function(i)
+    list(name = col(df, "Name")[i], description = col(df, "Description")[i], timestamp = Sys.time()))
+  base <- list(elements = list(drivers = list(), activities = list(), pressures = list(), states = list(),
+                               impacts = el(isa$ecosystem_services), welfare = el(isa$goods_benefits),
+                               responses = list()),
+               suggested = list(), approved = list(), context = list())
+  cur <- base
+  cur$elements$activities <- list(list(name = "Fishing", description = "", timestamp = Sys.time()))
+  rv <- list(elements = cur$elements, suggested_connections = list(), approved_connections = list(),
+             context = list())
+  out <- merge_into_project(rv, loaded, base)
+  expect_false(is.null(out))
+  expect_equal(col(out$data$isa_data$goods_benefits, "Stakeholder"), "Fishers")
+  expect_identical(out$data$isa_data$adjacency_matrices$es_gb, isa$adjacency_matrices$es_gb)
+})

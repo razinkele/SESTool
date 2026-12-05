@@ -401,8 +401,10 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
                           length(rv$suggested_connections)))
             }
 
-            # Set to step 11 (completed) since data was recovered
-            rv$current_step <- 11
+            # Set to step 11 (completed) since data was recovered. A reload of
+            # an untouched assistant (the project changed after it loaded or
+            # saved it) keeps the user on the step they are at.
+            if (!untouched) rv$current_step <- 11
             # The recovered state is the project itself: nothing new to save.
             # Without this, reaching step 11 fired the one-time auto-save,
             # which rewrote every element table and rebuilt the matrices in

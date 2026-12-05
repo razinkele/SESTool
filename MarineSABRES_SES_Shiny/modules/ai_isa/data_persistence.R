@@ -861,10 +861,12 @@ reindex_connections <- function(connections, elements) {
 }
 
 #' After a Save is written: the saved state is the base of the next Save
+#'
+#' Also after the first Save of a model built in the assistant: the project
+#' then holds the assistant's model, and a later Save merges into it, keeping
+#' what Standard Entry added since (Stakeholder, Importance, new rows, ...).
 advance_recovery_base <- function(rv) {
-  if (!is.null(shiny::isolate(rv$recovered_snapshot))) {
-    rv$recovered_snapshot <- recovery_snapshot(rv)
-  }
+  rv$recovered_snapshot <- recovery_snapshot(rv)
   invisible(NULL)
 }
 

@@ -277,15 +277,20 @@ test_that("regional context selectors exist in dashboard code", {
 test_that("AI ISA module persists regional context to project metadata", {
   project_root <- normalizePath(file.path(testthat::test_path(), "..", ".."), mustWork = FALSE)
   module_code <- paste(readLines(file.path(project_root, "modules/ai_isa_assistant_module.R")),
-                       collapse = "\n")
-  expect_true(grepl("metadata\\$regional_sea", module_code),
-              info = "AI ISA must write regional_sea to project metadata")
-  expect_true(grepl("rv\\$context\\$regional_sea", module_code),
-              info = "AI ISA must read regional_sea from rv$context")
-  expect_true(grepl("metadata\\$ecosystem_type", module_code),
-              info = "AI ISA must write ecosystem_type to project metadata")
-  expect_true(grepl("rv\\$context\\$ecosystem_type", module_code),
-              info = "AI ISA must read ecosystem_type from rv$context")
+                       collapse = "
+")
+  # The saves hand rv$context to set_project_context_metadata() (data_persistence.R)
+  expect_true(grepl("set_project_context_metadata(current_data, rv$context)", module_code, fixed = TRUE),
+              info = "AI ISA saves must persist rv$context to project metadata")
+  source(file.path(project_root, "modules/ai_isa/data_persistence.R"), local = TRUE)
+  out <- set_project_context_metadata(list(data = list(metadata = list(regional_sea = "Baltic Sea"))),
+                                      list(regional_sea = "Mediterranean", ecosystem_type = "Lagoon"))
+  expect_equal(out$data$metadata$regional_sea, "Mediterranean")
+  expect_equal(out$data$metadata$ecosystem_type, "Lagoon")
+  # a value the assistant does not have is kept, not blanked
+  kept <- set_project_context_metadata(list(data = list(metadata = list(regional_sea = "Baltic Sea"))),
+                                       list(regional_sea = NULL))
+  expect_equal(kept$data$metadata$regional_sea, "Baltic Sea")
 })
 
 test_that("all report_context i18n keys exist for all 9 languages", {
