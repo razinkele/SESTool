@@ -543,9 +543,12 @@ save_to_project_format <- function(rv, current_data, CONFIDENCE_DEFAULT = 3) {
     "ai_assistant"
   }
 
-  # Build adjacency matrices
-  if (data_source == "excel_import") {
-    debug_log("Data from Excel import - preserving existing matrices", "AI ISA")
+  # Build adjacency matrices. Imported models keep their matrices: the
+  # assistant's connection list only covers the link types it proposes, so a
+  # rebuild drops R->R, R->MPF and off-framework links (the 31-link Martinique
+  # SES model came back with 13 after the auto-save, 2026-11-27).
+  if (data_source %in% c("excel_import", "ses_models")) {
+    debug_log(paste0("Data from ", data_source, " - preserving existing matrices"), "AI ISA")
     # Ensure structure exists but don't overwrite
     if (is.null(current_data$data$isa_data$adjacency_matrices)) {
       current_data$data$isa_data$adjacency_matrices <- list()

@@ -194,28 +194,13 @@ ses_models_ui <- function(id, i18n) {
 
       # Status messages
       uiOutput(ns("status_message"))
-    ),
-
-    # Confirmation modal
-    bsModal(
-      id = ns("confirm_modal"),
-      title = i18n$t("modules.ses_models.confirm_title"),
-      trigger = NULL,
-      size = "medium",
-      tags$div(
-        class = "text-center",
-        icon("exclamation-triangle", style = "font-size: 48px; color: #ffc107;"),
-        h4(style = "margin-top: 15px;", i18n$t("modules.ses_models.confirm_message")),
-        p(class = "text-muted", uiOutput(ns("confirm_model_name"))),
-        br(),
-        div(
-          actionButton(ns("confirm_yes"), i18n$t("common.buttons.yes"),
-                      class = "btn-success", style = "margin-right: 10px;"),
-          actionButton(ns("confirm_no"), i18n$t("common.buttons.no"),
-                      class = "btn-secondary")
-        )
-      )
     )
+    # The load confirmation is a showModal() dialog built in the server
+    # (ses_models_confirm_dialog()). It used to be a shinyBS bsModal placed in
+    # the tab, inside section.content (position: relative; z-index: 1 in
+    # www/bs4dash-custom.css). That stacking context kept the dialog below the
+    # body-level backdrop (z-index 1040), so Yes/No could not be clicked and the
+    # modal stayed stuck (2026-11-27).
   )
 }
 
@@ -588,19 +573,13 @@ ses_models_server <- function(id, project_data_reactive, i18n, parent_session = 
         return()
       }
 
-      # Show confirmation modal
-      toggleModal(session, "confirm_modal", toggle = "open")
-    })
-
-    # Confirmation model name display
-    output$confirm_model_name <- renderUI({
-      req(rv$preview_data)
-      strong(rv$preview_data$file_name)
+      # Show confirmation modal (body-level, above the backdrop)
+      showModal(ses_models_confirm_dialog(session$ns, rv$preview_data$file_name, i18n))
     })
 
     # Confirm No - close modal
     observeEvent(input$confirm_no, {
-      toggleModal(session, "confirm_modal", toggle = "close")
+      removeModal()
     })
 
     # Confirm Yes - load the model
@@ -620,6 +599,7 @@ ses_models_server <- function(id, project_data_reactive, i18n, parent_session = 
                           rv$selected_model_path,
                           if (is.na(models_root)) "NA" else models_root),
                   "SES_MODELS")
+        removeModal()
         showNotification(
           i18n$t("modules.ses_models.model_not_found"),
           type = "error", duration = 5
@@ -632,7 +612,7 @@ ses_models_server <- function(id, project_data_reactive, i18n, parent_session = 
       # ── End security check ───────────────────────────────────────────────────
 
       # Close modal
-      toggleModal(session, "confirm_modal", toggle = "close")
+      removeModal()
 
       # Load the model
       rv$loading <- TRUE
@@ -714,6 +694,36 @@ ses_models_server <- function(id, project_data_reactive, i18n, parent_session = 
 # ============================================================================
 # HELPER FUNCTIONS
 # ============================================================================
+
+#' Confirmation dialog shown before a model replaces the project
+#'
+#' A showModal() dialog: Shiny renders it in #shiny-modal at body level, next
+#' to the backdrop, so no stacking context in the tab can hide it.
+#'
+#' @param ns the module's namespace function (session$ns)
+#' @param file_name model file name shown in the dialog
+#' @return a modalDialog() tag
+ses_models_confirm_dialog <- function(ns, file_name, i18n) {
+  modalDialog(
+    title = i18n$t("modules.ses_models.confirm_title"),
+    size = "m",
+    easyClose = TRUE,
+    footer = NULL,
+    tags$div(
+      class = "text-center",
+      icon("exclamation-triangle", style = "font-size: 48px; color: #ffc107;"),
+      h4(style = "margin-top: 15px;", i18n$t("modules.ses_models.confirm_message")),
+      p(class = "text-muted", strong(file_name)),
+      br(),
+      div(
+        actionButton(ns("confirm_yes"), i18n$t("common.buttons.yes"),
+                     class = "btn-success", style = "margin-right: 10px;"),
+        actionButton(ns("confirm_no"), i18n$t("common.buttons.no"),
+                     class = "btn-secondary")
+      )
+    )
+  )
+}
 
 #' Convert a loaded SES model and import it
 #'
