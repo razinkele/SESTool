@@ -35,7 +35,11 @@ test_that("collect_system_context returns all expected fields", {
               "collect_system_context not available")
 
   mock_input <- list(
-    sidebar          = "cld_visualization",
+    # As in the app: input$sidebar is the sidebar's open/closed state (TRUE),
+    # the selected page is input$sidebar_menu. Feedback logged "TRUE" as the
+    # page for months because the reporter read input$sidebar.
+    sidebar          = TRUE,
+    sidebar_menu     = "cld_visualization",
     fb_browser_info  = "Mozilla/5.0 (Test)"  # matches server/modals.R:1644 (Shiny.setInputValue)
   )
 

@@ -40,7 +40,9 @@ collect_system_context <- function(session     = NULL,
 
   # --- current_tab -----------------------------------------------------------
   current_tab <- tryCatch({
-    val <- if (!is.null(input)) input$sidebar else NULL
+    # input$sidebar_menu is the selected page; input$sidebar is only the
+    # sidebar's open/closed state (TRUE/FALSE).
+    val <- if (!is.null(input)) input$sidebar_menu else NULL
     if (is.null(val) || identical(val, "")) "unknown" else as.character(val)
   }, error = function(e) {
     if (exists("debug_log", mode = "function")) debug_log(paste("collect_system_context current_tab:", e$message), "WARN")

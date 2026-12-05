@@ -1410,3 +1410,99 @@ get_dapsiwrm_level <- function(type) {
 
   return(levels[type] %||% 4)
 }
+
+# ============================================================================
+# SHARP PNG EXPORT (feedback P49)
+# ============================================================================
+
+#' Add a "Download PNG" button that exports the network at a higher resolution
+#'
+#' Replaces visNetwork::visExport(), which screenshots the widget with
+#' html2canvas 0.5.0 at screen resolution (a ~600 px network gave a ~600 px,
+#' blurry PNG). On click, the button re-renders the vis canvas at `scale` times
+#' the screen pixel ratio, keeping the view the user sees, copies it onto a
+#' white background (the vis canvas is transparent), restores the canvas and
+#' downloads the copy. Labels too small to draw on screen (a zoomed-out view)
+#' are drawn in the export. `window.sesNetworkPngCanvas(el, scale, max_side)` returns
+#' the copy without downloading, for checks in the browser.
+#'
+#' @param graph A visNetwork htmlwidget.
+#' @param name File name without extension.
+#' @param label Button label (already translated).
+#' @param scale Pixel-ratio multiplier for the export (default 3).
+#' @param max_side Largest canvas side in pixels; the scale is lowered to fit.
+#' @return The widget with a render hook.
+vis_export_png_hd <- function(graph, name = "network", label = "Download PNG",
+                              scale = 3, max_side = 8000) {
+  stopifnot(is.numeric(scale), length(scale) == 1L, scale > 0,
+            is.numeric(max_side), length(max_side) == 1L, max_side > 0)
+  htmlwidgets::onRender(graph, VIS_EXPORT_PNG_HD_JS,
+                        data = list(name = name, label = label,
+                                    scale = scale, max_side = max_side))
+}
+
+VIS_EXPORT_PNG_HD_JS <- "
+function(el, x, data) {
+  window.sesNetworkPngCanvas = function(el, scale, max_side) {
+    var widget = HTMLWidgets.find('#' + el.id);
+    var net = widget && widget.network;
+    if (!net || !net.canvas) return null;
+    var vc = net.canvas;
+    var w = vc.frame.canvas.clientWidth, h = vc.frame.canvas.clientHeight;
+    if (!w || !h) return null;
+    var ratio = Math.min(scale * (window.devicePixelRatio || 1), max_side / Math.max(w, h));
+    var original = vc._determinePixelRatio;
+    // The resize round-trip can shift the view by a fraction of a pixel; put
+    // the exact view back afterwards so repeated exports do not drift.
+    var view = { position: net.getViewPosition(), scale: net.getScale() };
+    // vis skips labels smaller than drawThreshold screen px, so a zoomed-out
+    // view has no names; draw every label in the export.
+    var nodeLabel = net.nodesHandler.options.scaling.label;
+    var edgeLabel = net.edgesHandler.options.scaling.label;
+    var nodeThreshold = nodeLabel.drawThreshold, edgeThreshold = edgeLabel.drawThreshold;
+    var out = document.createElement('canvas');
+    try {
+      vc._determinePixelRatio = function() { return ratio; };
+      nodeLabel.drawThreshold = 0;
+      edgeLabel.drawThreshold = 0;
+      net.redraw();
+      var src = vc.frame.canvas;
+      out.width = src.width;
+      out.height = src.height;
+      var ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(src, 0, 0);
+    } finally {
+      vc._determinePixelRatio = original;
+      nodeLabel.drawThreshold = nodeThreshold;
+      edgeLabel.drawThreshold = edgeThreshold;
+      net.redraw();
+      net.moveTo({ position: view.position, scale: view.scale, animation: false });
+    }
+    return out;
+  };
+  if (el.querySelector('.ses-png-export')) return;
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn-default btn-sm ses-png-export';
+  btn.style.cssText = 'position:absolute; top:6px; right:6px; z-index:10;';
+  btn.innerHTML = '<i class=\"fas fa-download\"></i> ';
+  btn.appendChild(document.createTextNode(data.label));
+  btn.addEventListener('click', function() {
+    var canvas = window.sesNetworkPngCanvas(el, data.scale, data.max_side);
+    if (!canvas) return;
+    canvas.toBlob(function(blob) {
+      if (!blob) return;
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = data.name + '.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }, 'image/png');
+  });
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+  el.appendChild(btn);
+}
+"

@@ -1715,6 +1715,72 @@
       "it": "Autovettore alto: Nodi target che sono influenti perché connessi ad altri nodi influenti.",
       "no": "Høy egenvektor: Mål-noder som er innflytelsesrike fordi de er koblet til andre innflytelsesrike noder.",
       "el": "Υψηλός ιδιοδιάνυσμα: Κόμβοι-στόχοι που είναι επιρροής επειδή συνδέονται με άλλους κόμβους επιρροής."
+    },
+    "modules.analysis.metrics.range_degree": {
+      "en": "Score: 0 or more. It is the number of links into and out of the element.",
+      "es": "Puntuación: 0 o más. Es el número de vínculos que entran y salen del elemento.",
+      "fr": "Score : 0 ou plus. C'est le nombre de liens entrant dans l'élément et en sortant.",
+      "de": "Wert: 0 oder mehr. Er ist die Zahl der Verbindungen zum und vom Element.",
+      "lt": "Balas: 0 ar daugiau. Tai į elementą įeinančių ir iš jo išeinančių ryšių skaičius.",
+      "pt": "Pontuação: 0 ou mais. É o número de ligações que entram e saem do elemento.",
+      "it": "Punteggio: 0 o più. È il numero di collegamenti in entrata e in uscita dall'elemento.",
+      "no": "Verdi: 0 eller mer. Det er antallet koblinger inn til og ut fra elementet.",
+      "el": "Τιμή: 0 ή μεγαλύτερη. Είναι ο αριθμός των συνδέσεων προς και από το στοιχείο."
+    },
+    "modules.analysis.metrics.range_betweenness": {
+      "en": "Score: 0 or more. 0 means no shortest path between other elements passes through it. The maximum grows with the size of the network, so compare elements within the same network.",
+      "es": "Puntuación: 0 o más. 0 significa que ningún camino más corto entre otros elementos pasa por él. El máximo crece con el tamaño de la red, así que compare elementos de la misma red.",
+      "fr": "Score : 0 ou plus. 0 signifie qu'aucun plus court chemin entre d'autres éléments ne passe par lui. Le maximum augmente avec la taille du réseau : comparez les éléments d'un même réseau.",
+      "de": "Wert: 0 oder mehr. 0 bedeutet, dass kein kürzester Weg zwischen anderen Elementen durch das Element führt. Das Maximum wächst mit der Größe des Netzwerks; vergleichen Sie daher Elemente im selben Netzwerk.",
+      "lt": "Balas: 0 ar daugiau. 0 reiškia, kad per elementą neeina joks trumpiausias kelias tarp kitų elementų. Didžiausia reikšmė auga su tinklo dydžiu, todėl lyginkite to paties tinklo elementus.",
+      "pt": "Pontuação: 0 ou mais. 0 significa que nenhum caminho mais curto entre outros elementos passa por ele. O máximo cresce com o tamanho da rede, por isso compare elementos da mesma rede.",
+      "it": "Punteggio: 0 o più. 0 significa che nessun percorso più breve tra altri elementi passa per esso. Il massimo cresce con la dimensione della rete, quindi confrontare elementi della stessa rete.",
+      "no": "Verdi: 0 eller mer. 0 betyr at ingen korteste vei mellom andre elementer går gjennom det. Maksimum øker med nettverkets størrelse, så sammenlign elementer i samme nettverk.",
+      "el": "Τιμή: 0 ή μεγαλύτερη. Το 0 σημαίνει ότι καμία συντομότερη διαδρομή μεταξύ άλλων στοιχείων δεν περνά από αυτό. Το μέγιστο αυξάνεται με το μέγεθος του δικτύου, γι' αυτό συγκρίνετε στοιχεία του ίδιου δικτύου."
+    },
+    "modules.analysis.metrics.range_closeness": {
+      "en": "Score: 0 to 1. Higher means fewer steps to reach the other elements. Elements in a small group cut off from the rest can also score high.",
+      "es": "Puntuación: de 0 a 1. Más alto significa menos pasos para llegar a los demás elementos. Los elementos de un grupo pequeño aislado del resto también pueden puntuar alto.",
+      "fr": "Score : de 0 à 1. Plus il est élevé, moins il faut d'étapes pour atteindre les autres éléments. Les éléments d'un petit groupe isolé du reste peuvent aussi obtenir un score élevé.",
+      "de": "Wert: 0 bis 1. Höher bedeutet weniger Schritte zu den anderen Elementen. Elemente in einer kleinen, vom Rest getrennten Gruppe können ebenfalls hoch liegen.",
+      "lt": "Balas: nuo 0 iki 1. Didesnis reiškia mažiau žingsnių iki kitų elementų. Mažos, nuo kitų atskirtos grupės elementai taip pat gali turėti aukštą balą.",
+      "pt": "Pontuação: de 0 a 1. Mais alto significa menos passos para chegar aos outros elementos. Elementos de um pequeno grupo separado do resto também podem pontuar alto.",
+      "it": "Punteggio: da 0 a 1. Più alto significa meno passaggi per raggiungere gli altri elementi. Anche gli elementi di un piccolo gruppo isolato dal resto possono avere un punteggio alto.",
+      "no": "Verdi: 0 til 1. Høyere betyr færre steg for å nå de andre elementene. Elementer i en liten gruppe som er avskåret fra resten, kan også få høy verdi.",
+      "el": "Τιμή: 0 έως 1. Υψηλότερη σημαίνει λιγότερα βήματα για να φτάσει κανείς στα άλλα στοιχεία. Στοιχεία μιας μικρής ομάδας αποκομμένης από τις υπόλοιπες μπορεί επίσης να έχουν υψηλή τιμή."
+    },
+    "modules.analysis.metrics.range_eigenvector": {
+      "en": "Score: 0 to 1. The most central element scores 1. Elements outside the largest connected group score 0; in a network without feedback loops, only elements at the end of chains score above 0.",
+      "es": "Puntuación: de 0 a 1. El elemento más central obtiene 1. Los elementos fuera del mayor grupo conectado obtienen 0; en una red sin bucles de retroalimentación, solo los elementos al final de las cadenas superan 0.",
+      "fr": "Score : de 0 à 1. L'élément le plus central obtient 1. Les éléments hors du plus grand groupe connecté obtiennent 0 ; dans un réseau sans boucles de rétroaction, seuls les éléments en bout de chaîne dépassent 0.",
+      "de": "Wert: 0 bis 1. Das zentralste Element erhält 1. Elemente außerhalb der größten verbundenen Gruppe erhalten 0; in einem Netzwerk ohne Rückkopplungsschleifen liegen nur Elemente am Ende von Ketten über 0.",
+      "lt": "Balas: nuo 0 iki 1. Centriškiausias elementas gauna 1. Elementai už didžiausios sujungtos grupės ribų gauna 0; tinkle be grįžtamojo ryšio kilpų daugiau nei 0 gauna tik grandinių galuose esantys elementai.",
+      "pt": "Pontuação: de 0 a 1. O elemento mais central obtém 1. Elementos fora do maior grupo ligado obtêm 0; numa rede sem ciclos de retroação, só os elementos no fim das cadeias ficam acima de 0.",
+      "it": "Punteggio: da 0 a 1. L'elemento più centrale ottiene 1. Gli elementi fuori dal gruppo connesso più grande ottengono 0; in una rete senza cicli di retroazione, solo gli elementi alla fine delle catene superano 0.",
+      "no": "Verdi: 0 til 1. Det mest sentrale elementet får 1. Elementer utenfor den største sammenhengende gruppen får 0; i et nettverk uten tilbakekoblingssløyfer får bare elementer i enden av kjeder mer enn 0.",
+      "el": "Τιμή: 0 έως 1. Το πιο κεντρικό στοιχείο παίρνει 1. Στοιχεία εκτός της μεγαλύτερης συνδεδεμένης ομάδας παίρνουν 0· σε δίκτυο χωρίς βρόχους ανάδρασης, μόνο στοιχεία στο τέλος αλυσίδων ξεπερνούν το 0."
+    },
+    "modules.analysis.metrics.range_pagerank": {
+      "en": "Score: 0 to 1. The scores of all elements add up to 1, so an element scoring more than 1 divided by the number of elements is above average.",
+      "es": "Puntuación: de 0 a 1. Las puntuaciones de todos los elementos suman 1, así que un elemento con más de 1 dividido por el número de elementos está por encima de la media.",
+      "fr": "Score : de 0 à 1. Les scores de tous les éléments totalisent 1 : un élément au-dessus de 1 divisé par le nombre d'éléments est au-dessus de la moyenne.",
+      "de": "Wert: 0 bis 1. Die Werte aller Elemente ergeben zusammen 1; ein Element über 1 geteilt durch die Zahl der Elemente liegt also über dem Durchschnitt.",
+      "lt": "Balas: nuo 0 iki 1. Visų elementų balų suma lygi 1, todėl elementas, kurio balas didesnis nei 1 padalytas iš elementų skaičiaus, yra virš vidurkio.",
+      "pt": "Pontuação: de 0 a 1. As pontuações de todos os elementos somam 1, por isso um elemento acima de 1 a dividir pelo número de elementos está acima da média.",
+      "it": "Punteggio: da 0 a 1. I punteggi di tutti gli elementi sommano a 1, quindi un elemento sopra 1 diviso il numero di elementi è sopra la media.",
+      "no": "Verdi: 0 til 1. Verdiene for alle elementer summerer seg til 1, så et element over 1 delt på antall elementer ligger over gjennomsnittet.",
+      "el": "Τιμή: 0 έως 1. Οι τιμές όλων των στοιχείων αθροίζουν 1, άρα ένα στοιχείο πάνω από 1 διά τον αριθμό των στοιχείων είναι πάνω από τον μέσο όρο."
+    },
+    "modules.analysis.metrics.range_relative": {
+      "en": "These scores have no fixed cut-off for \"high\" or \"low\": compare an element with the others in the same network. The bars in the metrics table show this.",
+      "es": "Estas puntuaciones no tienen un umbral fijo de \"alto\" o \"bajo\": compare un elemento con los demás de la misma red. Las barras de la tabla de métricas lo muestran.",
+      "fr": "Ces scores n'ont pas de seuil fixe « élevé » ou « faible » : comparez un élément aux autres du même réseau. Les barres du tableau des métriques le montrent.",
+      "de": "Für diese Werte gibt es keine feste Grenze für „hoch“ oder „niedrig“: Vergleichen Sie ein Element mit den anderen im selben Netzwerk. Die Balken in der Kennzahlentabelle zeigen das.",
+      "lt": "Šie balai neturi nustatytos „aukšto“ ar „žemo“ ribos: lyginkite elementą su kitais to paties tinklo elementais. Tai rodo rodiklių lentelės juostos.",
+      "pt": "Estas pontuações não têm um limite fixo de \"alto\" ou \"baixo\": compare um elemento com os outros da mesma rede. As barras da tabela de métricas mostram isso.",
+      "it": "Questi punteggi non hanno una soglia fissa di \"alto\" o \"basso\": confrontare un elemento con gli altri della stessa rete. Le barre della tabella delle metriche lo mostrano.",
+      "no": "Disse verdiene har ingen fast grense for «høy» eller «lav»: sammenlign et element med de andre i samme nettverk. Stolpene i metrikktabellen viser dette.",
+      "el": "Αυτές οι τιμές δεν έχουν σταθερό όριο για «υψηλό» ή «χαμηλό»: συγκρίνετε ένα στοιχείο με τα άλλα του ίδιου δικτύου. Οι μπάρες στον πίνακα μετρικών το δείχνουν."
     }
   }
 }
