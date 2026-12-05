@@ -385,6 +385,13 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
 
             # Set to step 11 (completed) since data was recovered
             rv$current_step <- 11
+            # The recovered state is the project itself: nothing new to save.
+            # Without this, reaching step 11 fired the one-time auto-save,
+            # which rewrote every element table and rebuilt the matrices in
+            # the assistant's format, even when the assistant was never
+            # opened (P33: a Standard Entry save lost Stakeholder, Importance,
+            # Trend, Type and Mechanism). The Save button still saves.
+            rv$auto_saved_step_10 <- TRUE
 
             total_recovered <- sum(
               length(rv$elements$drivers),
