@@ -879,3 +879,25 @@ set_project_context_metadata <- function(current_data, context) {
   }
   current_data
 }
+
+#' Add suggestions still waiting for review back after a reload
+#'
+#' A reload of an untouched assistant rebuilds its connections from the
+#' project, which holds only approved links. Pending suggestions are added
+#' back (unapproved), re-pointed at their elements by name, when both elements
+#' are still there and the reloaded list has no connection between them.
+carry_pending_suggestions <- function(suggested, pending, elements) {
+  nm <- function(cat) vapply(elements[[cat]], function(x) as.character(x$name %||% "")[1], character(1))
+  key <- function(cn) paste(cn$from_type %||% "", cn$from_name %||% cn$from %||% "",
+                            cn$to_type %||% "", cn$to_name %||% cn$to %||% "", sep = "|")
+  have <- vapply(suggested, key, character(1))
+  for (cn in reindex_connections(pending, elements)) {
+    ft <- cn$from_type %||% ""; tt <- cn$to_type %||% ""
+    if (!(ft %in% names(elements)) || !(tt %in% names(elements))) next
+    if (!((cn$from_name %||% "") %in% nm(ft)) || !((cn$to_name %||% "") %in% nm(tt))) next
+    k <- key(cn)
+    if (k %in% have) next
+    suggested <- c(suggested, list(cn)); have <- c(have, k)
+  }
+  suggested
+}

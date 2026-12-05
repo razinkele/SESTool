@@ -274,9 +274,13 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
 
           debug_log(sprintf("[AI ISA] has_data check result: %s\n", has_data))
 
+          pending_review <- list()
           if (has_data && untouched) {
             # Reload from scratch: a category emptied in the project must not
-            # keep its old entries here.
+            # keep its old entries here. Suggestions still waiting for review
+            # are not in the project; keep them for after the reload.
+            pending_review <- rv$suggested_connections[
+              setdiff(seq_along(rv$suggested_connections), unlist(rv$approved_connections))]
             debug_log("[AI ISA] Untouched since recovery: reloading the project\n")
             rv$elements <- lapply(rv$elements, function(x) list())
             rv$suggested_connections <- list()
@@ -415,6 +419,10 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
             rv$auto_saved_step_10 <- TRUE
             # What was recovered: Save compares against this and writes
             # nothing while the assistant holds only the project's own data.
+            if (length(pending_review)) {
+              rv$suggested_connections <- carry_pending_suggestions(
+                rv$suggested_connections, pending_review, rv$elements)
+            }
             rv$recovered_snapshot <- recovery_snapshot(rv)
 
             total_recovered <- sum(

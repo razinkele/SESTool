@@ -477,3 +477,35 @@ test_that("a project saved to JSON and loaded again is merged into, not rewritte
   expect_equal(col(out$data$isa_data$goods_benefits, "Stakeholder"), "Fishers")
   expect_identical(out$data$isa_data$adjacency_matrices$es_gb, isa$adjacency_matrices$es_gb)
 })
+
+test_that("suggestions still waiting for review survive a Save and the reload after it", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("pending")), {
+    for (i in 1:3) session$flushReact()
+    add_ai_element(rv, "activities", "Fishing")
+    add_ai_element(rv, "pressures", "Abrasion")
+    add_ai_element(rv, "drivers", "Food security")
+    mk <- function(ft, fn, tt, tn, m) list(from_type = ft, from_index = 1, from_name = fn,
+                                         to_type = tt, to_index = 1, to_name = tn, polarity = "+",
+                                         strength = "medium", confidence = 3, matrix = m)
+    n0 <- length(rv$suggested_connections)
+    rv$suggested_connections <- c(rv$suggested_connections,
+      list(mk("activities", "Fishing", "pressures", "Abrasion", "a_p"),
+           mk("drivers", "Food security", "activities", "Fishing", "d_a")))
+    rv$approved_connections <- c(rv$approved_connections, n0 + 1)     # only the first approved
+    session$setInputs(save_to_isa = 1)
+    for (i in 1:3) session$flushReact()
+    key <- function(cn) paste(cn$from_name, cn$to_name)
+    sug <- vapply(rv$suggested_connections, key, "")
+    expect_true("Food security Fishing" %in% sug)                     # still there
+    appr <- vapply(rv$suggested_connections[unlist(rv$approved_connections)], key, "")
+    expect_true("Fishing Abrasion" %in% appr)
+    expect_false("Food security Fishing" %in% appr)                   # and still not approved
+    # a second Save has nothing new
+    before <- isolate(pd())
+    session$setInputs(save_to_isa = 2)
+    expect_identical(isolate(pd())$data$isa_data, before$data$isa_data)
+  })
+})
