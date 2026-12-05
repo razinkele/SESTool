@@ -21,6 +21,84 @@
 # UI FUNCTION
 # =============================================================================
 
+#' Bars in the metrics table showing each score against the others in the
+#' same network: the scores have no fixed "high" cut-off (feedback P47).
+#' Columns whose values are all equal (e.g. all 0) get no bar.
+metric_color_bars <- function(dt, df,
+                              cols = c("Degree", "Betweenness", "Closeness", "Eigenvector", "PageRank")) {
+  for (col in intersect(cols, names(df))) {
+    v <- suppressWarnings(as.numeric(df[[col]]))
+    if (length(v) == 0 || all(is.na(v)) || diff(range(v, na.rm = TRUE)) == 0) next
+    dt <- DT::formatStyle(dt, col,
+                          background = DT::styleColorBar(v, "lightblue"),
+                          backgroundSize = "100% 90%",
+                          backgroundRepeat = "no-repeat",
+                          backgroundPosition = "center")
+  }
+  dt
+}
+
+#' Interpretation guide tab of the network metrics page: what each metric
+#' means and, for each centrality score, its range (feedback P47).
+#' @param i18n translator with $t()
+metrics_guide_panel <- function(i18n) {
+  tabPanel(
+    title = tagList(icon("question-circle"), paste(" ", i18n$t("modules.analysis.common.guide"))),
+    br(),
+    h4(i18n$t("modules.analysis.network.understanding_centrality_metrics")),
+
+    wellPanel(
+      h5(icon("info-circle"), paste(" ", i18n$t("modules.analysis.network.network_level_metrics"))),
+      tags$dl(
+        tags$dt(i18n$t("modules.analysis.network.network_density")),
+        tags$dd(i18n$t("modules.analysis.proportion_of_actual_connections_to_possible_conne")),
+
+        tags$dt(i18n$t("modules.analysis.network.network_diameter")),
+        tags$dd(i18n$t("modules.analysis.longest_shortest_path_between_any_two_nodes_indica")),
+
+        tags$dt(i18n$t("modules.analysis.common.average_path_length")),
+        tags$dd(i18n$t("modules.analysis.average_steps_needed_to_reach_any_node_from_any_ot"))
+      )
+    ),
+
+    wellPanel(
+      h5(icon("users"), paste(" ", i18n$t("modules.analysis.network.node_centrality_metrics"))),
+      tags$dl(
+        tags$dt(i18n$t("modules.analysis.common.degree_centrality")),
+        tags$dd(i18n$t("modules.analysis.number_of_direct_connections_high_degree_well_conn"),
+            tags$br(), tags$small(class = "text-muted", i18n$t("modules.analysis.metrics.range_degree"))),
+
+        tags$dt(i18n$t("modules.analysis.common.betweenness_centrality")),
+        tags$dd(i18n$t("modules.analysis.how_often_a_node_lies_on_shortest_paths_between_ot"),
+            tags$br(), tags$small(class = "text-muted", i18n$t("modules.analysis.metrics.range_betweenness"))),
+
+        tags$dt(i18n$t("modules.analysis.common.closeness_centrality")),
+        tags$dd(i18n$t("modules.analysis.how_close_a_node_is_to_all_other_nodes_high_closen"),
+            tags$br(), tags$small(class = "text-muted", i18n$t("modules.analysis.metrics.range_closeness"))),
+
+        tags$dt(i18n$t("modules.analysis.common.eigenvector_centrality")),
+        tags$dd(i18n$t("modules.analysis.importance_based_on_connections_to_other_important"),
+            tags$br(), tags$small(class = "text-muted", i18n$t("modules.analysis.metrics.range_eigenvector"))),
+
+        tags$dt(i18n$t("modules.analysis.common.pagerank")),
+        tags$dd(i18n$t("modules.analysis.metrics.pagerank_description"),
+            tags$br(), tags$small(class = "text-muted", i18n$t("modules.analysis.metrics.range_pagerank")))
+      ),
+      p(class = "text-muted", icon("balance-scale"), i18n$t("modules.analysis.metrics.range_relative"))
+    ),
+
+    wellPanel(
+      h5(icon("lightbulb"), paste(" ", i18n$t("modules.analysis.common.practical_applications"))),
+      tags$ul(
+        tags$li(strong(i18n$t("modules.analysis.common.high_degree")), paste(" ", i18n$t("modules.analysis.common.target_for_broad_interventions"))),
+        tags$li(strong(i18n$t("modules.analysis.common.high_betweenness")), paste(" ", i18n$t("modules.analysis.leverage.leverage_points_for_system_change"))),
+        tags$li(strong(i18n$t("modules.analysis.common.high_closeness")), paste(" ", i18n$t("modules.analysis.common.efficient_information_spreaders"))),
+        tags$li(strong(i18n$t("modules.analysis.common.high_pagerank")), paste(" ", i18n$t("modules.analysis.common.most_influential_system_components")))
+      )
+    )
+  )
+}
+
 #' Network Metrics Analysis UI
 #'
 #' @param id Character. Module namespace ID
@@ -357,55 +435,7 @@ analysis_metrics_server <- function(id, project_data_reactive, i18n, event_bus =
               ),
 
               # Interpretation Guide
-              tabPanel(
-                title = tagList(icon("question-circle"), paste(" ", i18n$t("modules.analysis.common.guide"))),
-                br(),
-                h4(i18n$t("modules.analysis.network.understanding_centrality_metrics")),
-
-                wellPanel(
-                  h5(icon("info-circle"), paste(" ", i18n$t("modules.analysis.network.network_level_metrics"))),
-                  tags$dl(
-                    tags$dt(i18n$t("modules.analysis.network.network_density")),
-                    tags$dd(i18n$t("modules.analysis.proportion_of_actual_connections_to_possible_conne")),
-
-                    tags$dt(i18n$t("modules.analysis.network.network_diameter")),
-                    tags$dd(i18n$t("modules.analysis.longest_shortest_path_between_any_two_nodes_indica")),
-
-                    tags$dt(i18n$t("modules.analysis.common.average_path_length")),
-                    tags$dd(i18n$t("modules.analysis.average_steps_needed_to_reach_any_node_from_any_ot"))
-                  )
-                ),
-
-                wellPanel(
-                  h5(icon("users"), paste(" ", i18n$t("modules.analysis.network.node_centrality_metrics"))),
-                  tags$dl(
-                    tags$dt(i18n$t("modules.analysis.common.degree_centrality")),
-                    tags$dd(i18n$t("modules.analysis.number_of_direct_connections_high_degree_well_conn")),
-
-                    tags$dt(i18n$t("modules.analysis.common.betweenness_centrality")),
-                    tags$dd(i18n$t("modules.analysis.how_often_a_node_lies_on_shortest_paths_between_ot")),
-
-                    tags$dt(i18n$t("modules.analysis.common.closeness_centrality")),
-                    tags$dd(i18n$t("modules.analysis.how_close_a_node_is_to_all_other_nodes_high_closen")),
-
-                    tags$dt(i18n$t("modules.analysis.common.eigenvector_centrality")),
-                    tags$dd(i18n$t("modules.analysis.importance_based_on_connections_to_other_important")),
-
-                    tags$dt(i18n$t("modules.analysis.common.pagerank")),
-                    tags$dd(i18n$t("modules.analysis.metrics.pagerank_description"))
-                  )
-                ),
-
-                wellPanel(
-                  h5(icon("lightbulb"), paste(" ", i18n$t("modules.analysis.common.practical_applications"))),
-                  tags$ul(
-                    tags$li(strong(i18n$t("modules.analysis.common.high_degree")), paste(" ", i18n$t("modules.analysis.common.target_for_broad_interventions"))),
-                    tags$li(strong(i18n$t("modules.analysis.common.high_betweenness")), paste(" ", i18n$t("modules.analysis.leverage.leverage_points_for_system_change"))),
-                    tags$li(strong(i18n$t("modules.analysis.common.high_closeness")), paste(" ", i18n$t("modules.analysis.common.efficient_information_spreaders"))),
-                    tags$li(strong(i18n$t("modules.analysis.common.high_pagerank")), paste(" ", i18n$t("modules.analysis.common.most_influential_system_components")))
-                  )
-                )
-              )
+              metrics_guide_panel(i18n)
             )
           )
         )
@@ -426,13 +456,7 @@ analysis_metrics_server <- function(id, project_data_reactive, i18n, event_bus =
         rownames = FALSE,
         filter = 'top'
       ) %>%
-        formatStyle(
-          'Degree',
-          background = styleColorBar(metrics_rv$node_metrics_df$Degree, 'lightblue'),
-          backgroundSize = '100% 90%',
-          backgroundRepeat = 'no-repeat',
-          backgroundPosition = 'center'
-        )
+        metric_color_bars(metrics_rv$node_metrics_df)
     })
 
     # Metrics bar plot

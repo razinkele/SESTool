@@ -1814,6 +1814,72 @@
       "it": "Strumenti di Semplificazione del Modello",
       "no": "Verktøy for modellforenkling",
       "el": "Εργαλεία απλοποίησης μοντέλου"
+    },
+    "modules.analysis.simplify.plain_siso": {
+      "en": "Removes an element that has exactly one link in and one link out, and links its two neighbours directly (A → B → C becomes A → C). SISO means single input, single output.",
+      "es": "Elimina un elemento con exactamente un vínculo de entrada y uno de salida, y vincula directamente a sus dos vecinos (A → B → C pasa a A → C). SISO significa una entrada, una salida.",
+      "fr": "Supprime un élément qui a exactement un lien entrant et un lien sortant, et relie directement ses deux voisins (A → B → C devient A → C). SISO signifie une entrée, une sortie.",
+      "de": "Entfernt ein Element mit genau einer eingehenden und einer ausgehenden Verbindung und verbindet seine beiden Nachbarn direkt (A → B → C wird A → C). SISO bedeutet ein Eingang, ein Ausgang.",
+      "lt": "Pašalina elementą, turintį lygiai vieną įeinantį ir vieną išeinantį ryšį, ir tiesiogiai sujungia jo du kaimynus (A → B → C tampa A → C). SISO reiškia vienas įėjimas, vienas išėjimas.",
+      "pt": "Remove um elemento com exatamente uma ligação de entrada e uma de saída, e liga diretamente os seus dois vizinhos (A → B → C passa a A → C). SISO significa uma entrada, uma saída.",
+      "it": "Rimuove un elemento con esattamente un collegamento in entrata e uno in uscita e collega direttamente i suoi due vicini (A → B → C diventa A → C). SISO significa un ingresso, un'uscita.",
+      "no": "Fjerner et element med nøyaktig én kobling inn og én ut, og kobler de to naboene direkte (A → B → C blir A → C). SISO betyr én inngang, én utgang.",
+      "el": "Αφαιρεί ένα στοιχείο με ακριβώς μία εισερχόμενη και μία εξερχόμενη σύνδεση και συνδέει απευθείας τους δύο γείτονές του (A → B → C γίνεται A → C). SISO σημαίνει μία είσοδος, μία έξοδος."
+    },
+    "modules.analysis.simplify.plain_exogenous": {
+      "en": "Removes elements that affect others but are affected by nothing in the model (they have only outgoing links), such as external drivers. Exogenous means coming from outside the system.",
+      "es": "Elimina elementos que afectan a otros pero no son afectados por nada del modelo (solo tienen vínculos de salida), como impulsores externos. Exógeno significa que viene de fuera del sistema.",
+      "fr": "Supprime les éléments qui agissent sur d'autres mais ne subissent rien dans le modèle (ils n'ont que des liens sortants), comme des moteurs externes. Exogène signifie venant de l'extérieur du système.",
+      "de": "Entfernt Elemente, die andere beeinflussen, aber im Modell von nichts beeinflusst werden (nur ausgehende Verbindungen), etwa externe Treiber. Exogen bedeutet von außerhalb des Systems kommend.",
+      "lt": "Pašalina elementus, kurie veikia kitus, bet modelyje jų niekas neveikia (turi tik išeinančius ryšius), pvz., išorines varomąsias jėgas. Egzogeninis reiškia ateinantis iš sistemos išorės.",
+      "pt": "Remove elementos que afetam outros mas não são afetados por nada no modelo (só têm ligações de saída), como fatores externos. Exógeno significa que vem de fora do sistema.",
+      "it": "Rimuove gli elementi che influenzano altri ma non sono influenzati da nulla nel modello (hanno solo collegamenti in uscita), come i fattori esterni. Esogeno significa proveniente dall'esterno del sistema.",
+      "no": "Fjerner elementer som påvirker andre, men ikke påvirkes av noe i modellen (de har bare utgående koblinger), som eksterne drivkrefter. Eksogen betyr som kommer utenfra systemet.",
+      "el": "Αφαιρεί στοιχεία που επηρεάζουν άλλα αλλά δεν επηρεάζονται από τίποτα στο μοντέλο (έχουν μόνο εξερχόμενες συνδέσεις), όπως εξωτερικοί παράγοντες. Εξωγενές σημαίνει ότι προέρχεται από έξω από το σύστημα."
+    },
+    "modules.analysis.simplify.plain_weak": {
+      "en": "Removes links weaker than the strength you choose, so only the stronger relationships remain.",
+      "es": "Elimina los vínculos más débiles que la intensidad que elija, de modo que solo quedan las relaciones más fuertes.",
+      "fr": "Supprime les liens plus faibles que l'intensité choisie, de sorte que seules les relations les plus fortes restent.",
+      "de": "Entfernt Verbindungen, die schwächer als die gewählte Stärke sind, sodass nur die stärkeren Beziehungen bleiben.",
+      "lt": "Pašalina ryšius, silpnesnius už pasirinktą stiprumą, todėl lieka tik stipresni ryšiai.",
+      "pt": "Remove as ligações mais fracas do que a intensidade escolhida, ficando apenas as relações mais fortes.",
+      "it": "Rimuove i collegamenti più deboli dell'intensità scelta, così restano solo le relazioni più forti.",
+      "no": "Fjerner koblinger som er svakere enn styrken du velger, slik at bare de sterkere sammenhengene blir igjen.",
+      "el": "Αφαιρεί συνδέσεις ασθενέστερες από την ένταση που επιλέγετε, ώστε να μένουν μόνο οι ισχυρότερες σχέσεις."
+    },
+    "modules.analysis.simplify.plain_low_centrality": {
+      "en": "Removes elements that are poorly connected to the rest of the network, measured by the centrality score you choose.",
+      "es": "Elimina elementos poco conectados con el resto de la red, según la puntuación de centralidad que elija.",
+      "fr": "Supprime les éléments peu connectés au reste du réseau, selon le score de centralité choisi.",
+      "de": "Entfernt Elemente, die schwach mit dem Rest des Netzwerks verbunden sind, gemessen am gewählten Zentralitätswert.",
+      "lt": "Pašalina elementus, kurie menkai susiję su likusiu tinklu, pagal pasirinktą centriškumo balą.",
+      "pt": "Remove elementos pouco ligados ao resto da rede, segundo a pontuação de centralidade escolhida.",
+      "it": "Rimuove gli elementi poco collegati al resto della rete, in base al punteggio di centralità scelto.",
+      "no": "Fjerner elementer som er svakt koblet til resten av nettverket, målt med sentralitetsverdien du velger.",
+      "el": "Αφαιρεί στοιχεία που συνδέονται ελάχιστα με το υπόλοιπο δίκτυο, με βάση τη μέτρηση κεντρικότητας που επιλέγετε."
+    },
+    "modules.analysis.simplify.plain_element_type": {
+      "en": "Keeps only the DAPSIWRM categories you choose (for example only Pressures and States) and removes the rest.",
+      "es": "Conserva solo las categorías DAPSIWRM que elija (por ejemplo, solo Presiones y Estados) y elimina el resto.",
+      "fr": "Ne garde que les catégories DAPSIWRM choisies (par exemple seulement Pressions et États) et supprime le reste.",
+      "de": "Behält nur die gewählten DAPSIWRM-Kategorien (zum Beispiel nur Belastungen und Zustände) und entfernt den Rest.",
+      "lt": "Palieka tik pasirinktas DAPSIWRM kategorijas (pavyzdžiui, tik spaudimus ir būkles), o kitas pašalina.",
+      "pt": "Mantém apenas as categorias DAPSIWRM escolhidas (por exemplo, só Pressões e Estados) e remove o resto.",
+      "it": "Mantiene solo le categorie DAPSIWRM scelte (ad esempio solo Pressioni e Stati) e rimuove il resto.",
+      "no": "Beholder bare DAPSIWRM-kategoriene du velger (for eksempel bare påvirkninger og tilstander) og fjerner resten.",
+      "el": "Κρατά μόνο τις κατηγορίες DAPSIWRM που επιλέγετε (για παράδειγμα μόνο Πιέσεις και Καταστάσεις) και αφαιρεί τις υπόλοιπες."
+    },
+    "modules.analysis.simplify.methods_explained": {
+      "en": "What the methods do",
+      "es": "Qué hacen los métodos",
+      "fr": "Ce que font les méthodes",
+      "de": "Was die Methoden bewirken",
+      "lt": "Ką daro metodai",
+      "pt": "O que fazem os métodos",
+      "it": "Cosa fanno i metodi",
+      "no": "Hva metodene gjør",
+      "el": "Τι κάνουν οι μέθοδοι"
     }
   }
 }
