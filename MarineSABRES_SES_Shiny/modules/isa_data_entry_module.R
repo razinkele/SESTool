@@ -988,9 +988,9 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.ex789.add_goods_and_benefits")),
+            uiOutput(ns("gb_entries")),
             actionButton(ns("add_gb"), i18n$t("modules.isa.data_entry.ex789.add_goodbenefit"), icon = icon("plus"), class = "btn-success"),
-            hr(),
-            uiOutput(ns("gb_entries"))
+            hr()
           )
         ),
 
@@ -1021,9 +1021,9 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.ex789.add_ecosystem_services")),
+            uiOutput(ns("es_entries")),
             actionButton(ns("add_es"), i18n$t("modules.isa.data_entry.ex789.add_ecosystem_service"), icon = icon("plus"), class = "btn-success"),
-            hr(),
-            uiOutput(ns("es_entries"))
+            hr()
           )
         ),
 
@@ -1054,9 +1054,9 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.common.add_marine_processes_and_functioning")),
+            uiOutput(ns("mpf_entries")),
             actionButton(ns("add_mpf"), i18n$t("modules.isa.data_entry.common.add_marine_process"), icon = icon("plus"), class = "btn-success"),
-            hr(),
-            uiOutput(ns("mpf_entries"))
+            hr()
           )
         ),
 
@@ -1087,9 +1087,9 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.common.add_pressures")),
+            uiOutput(ns("p_entries")),
             actionButton(ns("add_p"), i18n$t("modules.isa.data_entry.common.add_pressure"), icon = icon("plus"), class = "btn-success"),
-            hr(),
-            uiOutput(ns("p_entries"))
+            hr()
           )
         ),
 
@@ -1120,9 +1120,9 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.common.add_activities")),
+            uiOutput(ns("a_entries")),
             actionButton(ns("add_a"), i18n$t("modules.isa.data_entry.common.add_activity"), icon = icon("plus"), class = "btn-success"),
-            hr(),
-            uiOutput(ns("a_entries"))
+            hr()
           )
         ),
 
@@ -1153,9 +1153,9 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.ex1.add_drivers")),
+            uiOutput(ns("d_entries")),
             actionButton(ns("add_d"), i18n$t("modules.isa.data_entry.ex1.add_driver"), icon = icon("plus"), class = "btn-success"),
-            hr(),
-            uiOutput(ns("d_entries"))
+            hr()
           )
         ),
 
@@ -1212,9 +1212,9 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
                           class = "btn-link", style = "padding:0 .4rem;")),
           p(i18n$t("modules.isa.data_entry.responses.purpose"))
         ),
+        tags$div(id = ns("r_entries")),
         actionButton(ns("add_response"), i18n$t("modules.isa.data_entry.responses.add"),
                      class = "btn-primary"),
-        tags$div(id = ns("r_entries")),
         actionButton(ns("save_responses"), i18n$t("modules.isa.data_entry.responses.save"),
                      class = "btn-success"),
         DT::DTOutput(ns("r_table"))
