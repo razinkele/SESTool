@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.4] - 2026-12-05
+
+### Added
+- Standard Entry, loop connections table: rows show element codes with names ("D001: Food security -> GB001: Fish catch") and translated effect, strength and confidence, and selected connections can be deleted (feedback P43, P44).
+- Network metrics: each centrality metric states its score range, and the table shades scores by size. Each network simplification method has a plain explanation, with a glossary on the removed-elements tab (feedback P47, P48).
+- Standard Entry: the Mechanism fields of Exercises 2a and 2b say what to write (feedback P34).
+
+### Changed
+- Standard Entry: exercise instructions are written in plain words instead of references to Excel columns (feedback P35, P40).
+- Standard Entry: each exercise's Add button sits below its entry boxes (feedback P36).
+
+### Fixed
+- Network diagram PNG downloads are sharp and include the element labels (feedback P49).
+- Standard Entry: the loop table's Effect column was headed "Climate change effects on marine ecosystems" (feedback P45).
+- AI assistant: an assistant with no changes of its own now reloads the project when Standard Entry saves, so a later Save in the assistant no longer writes its old copy over that work.
+- Feedback: reports record the page the user was on; every report so far logged "TRUE" or "FALSE".
+
+### Known issue
+- After a change in the AI assistant, its Save still rewrites the element tables in the assistant's format (Stakeholder, Importance, Trend, Type and Mechanism are lost). Save in Standard Entry when you work there.
+
 ## [1.37.3] - 2026-12-05
 
 ### Fixed
