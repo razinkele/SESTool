@@ -1,7 +1,7 @@
 {
-  "version": "1.37.6",
+  "version": "1.37.7",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
-  "release_date": "2026-12-05",
+  "release_date": "2026-12-06",
   "release_type": "patch",
   "status": "stable",
   "minimum_r_version": "4.4.1",
@@ -85,6 +85,7 @@
       "Auto-save backups wrote empty fields without null, so recovery could drop a whole element category; the loader now binds rows by key union, so older backups recover too (WS-4)."
     ],
     "low": [
+      "Exercise 6 loop table shows Goods & Benefits → Driver, the saved direction (1.37.7).",
       "Loop analysis Export: the loop report button said PDF but downloads a Word document; it now says Word (1.35.5).",
       "The keyboard skip link and the main-content screen-reader label are translated (1.35.0).",
       "Tooltips on the connection review raised a JavaScript error on every update (Bootstrap 4 has no Tooltip.getInstance) (1.34.1).",
@@ -116,7 +117,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.5",
+  "previous_version": "1.37.6",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }

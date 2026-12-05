@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.7] - 2026-12-06
+
+### Fixed
+- Standard Entry, Exercise 6: the loop connections table shows each link as Goods & Benefits → Driver, the direction it is saved in and drawn in the diagram (it read Driver → Goods & Benefits).
+
 ## [1.37.6] - 2026-12-05
 
 ### Fixed
