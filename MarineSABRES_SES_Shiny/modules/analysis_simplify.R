@@ -907,7 +907,7 @@ analysis_simplify_server <- function(id, project_data_reactive, i18n, event_bus 
         visLayout(randomSeed = 42) %>%
         visPhysics(stabilization = TRUE, barnesHut = list(gravitationalConstant = -2000, springLength = 200)) %>%
         visInteraction(navigationButtons = TRUE, hover = TRUE, zoomView = zoom) %>%
-        visExport(type = "png", name = "network", label = i18n$t("common.buttons.download_png"))
+        vis_export_png_hd(name = "network", label = i18n$t("common.buttons.download_png"))
     }
 
     output$original_network <- renderVisNetwork({
