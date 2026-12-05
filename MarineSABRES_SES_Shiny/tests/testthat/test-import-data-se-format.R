@@ -87,3 +87,45 @@ test_that("Import Data menu still rejects a non-Standard-Entry, non-Elements/Con
       expect_true(is.null(gb) || nrow(gb) == 0)
   })
 })
+
+test_that("Import Data: a link marked 'Remove this link' is left out; the others get their signs (P42)", {
+  isa <- list(
+    goods_benefits = data.frame(ID = c("GB001", "GB002"), Name = c("Food", "Income"), Type = "",
+                                Description = "", Stakeholder = "", Importance = "", Trend = "",
+                                stringsAsFactors = FALSE),
+    ecosystem_services = data.frame(ID = "ES001", Name = "Fish", Type = "", Description = "",
+                                    LinkedGB = "GB001: Food|GB002: Income", Mechanism = "",
+                                    Confidence = "High", stringsAsFactors = FALSE),
+    marine_processes = data.frame(ID = character(), Name = character()),
+    pressures = data.frame(ID = character(), Name = character()),
+    activities = data.frame(ID = character(), Name = character()),
+    drivers = data.frame(ID = character(), Name = character())
+  )
+  wb <- openxlsx::createWorkbook(); write_isa_element_sheets(wb, isa, include_adjacency = TRUE)
+  tmp <- tempfile(fileext = ".xlsx"); openxlsx::saveWorkbook(wb, tmp, overwrite = TRUE)
+
+  pdr <- reactiveVal(init_session_data())
+  testServer(import_data_server,
+    args = list(project_data_reactive = pdr, i18n = .idse_i18n,
+                parent_session = NULL, event_bus = NULL), {
+      session$setInputs(excel_file = data.frame(
+        name = "ISA_Export.xlsx", size = 1, type = "", datapath = tmp, stringsAsFactors = FALSE))
+      session$flushReact()
+      p <- sign_choice$pending()
+      expect_false(is.null(p))
+      expect_length(p$keys, 2)
+      rm_key <- p$keys[grepl("GB002", p$keys)]
+      expect_length(rm_key, 1)
+      signs <- setNames(rep("+", length(p$keys)), p$keys); signs[rm_key] <- "remove"
+      answer_sign_dialog(session, p, signs)
+      session$flushReact()
+
+      a <- pdr()$data$isa_data
+      m <- a$adjacency_matrices$es_gb
+      expect_match(m["ES001", "GB001"], "^[+]")          # kept, with the chosen sign
+      expect_false(nzchar(m["ES001", "GB002"] %||% ""))     # removed link not imported
+      lc <- intersect(c("LinkedGB", "linkedgb"), names(a$ecosystem_services))[1]
+      expect_false(grepl("GB002", a$ecosystem_services[[lc]]))   # and unticked from Linked-to
+      expect_true(grepl("GB001", a$ecosystem_services[[lc]]))
+  })
+})
