@@ -173,6 +173,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
       total_steps = 11,  # Updated: added country selection step
       suggested_connections = list(),  # AI-generated connection suggestions
       approved_connections = list(),   # User-approved connections
+      connections_elements_key = NULL, # Elements the suggestions were made from (ai_isa_elements_key)
       last_save_time = NULL,  # Track last save timestamp
       auto_save_enabled = TRUE,  # Auto-save toggle
       auto_saved_step_10 = FALSE,  # Flag to prevent auto-save infinite loop
@@ -758,7 +759,14 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
             connection_review_tabbed_ui(session$ns("conn_review"), i18n),
             br(),
             # Dynamic finish button - only appears when all categories are reviewed
-            uiOutput(session$ns("finish_button_container"))
+            uiOutput(session$ns("finish_button_container")),
+            # Back to the last element step; with unchanged elements the
+            # review is kept when the user comes forward again (D6.2 issue 16)
+            div(style = "margin-top: 10px;",
+                actionButton(session$ns("go_back"), i18n$t("modules.isa.ai_assistant.go_back"),
+                             icon = icon("arrow-left"),
+                             class = "btn-secondary",
+                             title = i18n$t("modules.isa.ai_assistant.go_back_to_previous_step")))
           )
         } else {
           # Standard input interface

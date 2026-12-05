@@ -4587,6 +4587,28 @@
       "no": "Jeg har identifisert %d potensielle forbindelser basert på DAPSI(W)R(M)-rammeverket.",
       "el": "Έχω εντοπίσει %d πιθανές συνδέσεις με βάση το πλαίσιο DAPSI(W)R(M)."
     },
+    "modules.isa.ai_assistant.connections_kept_count": {
+      "en": "Your elements have not changed, so your %d connections and your review so far are kept.",
+      "es": "Sus elementos no han cambiado, así que se conservan sus %d conexiones y la revisión hecha hasta ahora.",
+      "fr": "Vos éléments n'ont pas changé : vos %d connexions et votre revue en cours sont conservées.",
+      "de": "Ihre Elemente haben sich nicht geändert, daher bleiben Ihre %d Verbindungen und Ihre bisherige Prüfung erhalten.",
+      "lt": "Jūsų elementai nepasikeitė, todėl jūsų %d ryšiai ir iki šiol atlikta peržiūra išsaugomi.",
+      "pt": "Os seus elementos não mudaram, por isso as suas %d conexões e a revisão feita até agora são mantidas.",
+      "it": "I vostri elementi non sono cambiati, quindi le vostre %d connessioni e la revisione fatta finora restano invariate.",
+      "no": "Elementene dine er uendret, så dine %d forbindelser og gjennomgangen så langt beholdes.",
+      "el": "Τα στοιχεία σας δεν άλλαξαν, οπότε οι %d συνδέσεις σας και ο έλεγχος που κάνατε μέχρι τώρα διατηρούνται."
+    },
+    "modules.isa.ai_assistant.connections_regenerated_after_change": {
+      "en": "Your elements changed, so the connections were suggested again. Please review them again.",
+      "es": "Sus elementos cambiaron, así que las conexiones se han sugerido de nuevo. Revíselas otra vez.",
+      "fr": "Vos éléments ont changé : les connexions ont été proposées à nouveau. Veuillez les revoir.",
+      "de": "Ihre Elemente haben sich geändert, daher wurden die Verbindungen neu vorgeschlagen. Bitte prüfen Sie sie erneut.",
+      "lt": "Jūsų elementai pasikeitė, todėl ryšiai pasiūlyti iš naujo. Peržiūrėkite juos dar kartą.",
+      "pt": "Os seus elementos mudaram, por isso as conexões foram sugeridas novamente. Reveja-as outra vez.",
+      "it": "I vostri elementi sono cambiati, quindi le connessioni sono state proposte di nuovo. Rivedetele.",
+      "no": "Elementene dine er endret, så forbindelsene er foreslått på nytt. Gå gjennom dem igjen.",
+      "el": "Τα στοιχεία σας άλλαξαν, οπότε οι συνδέσεις προτάθηκαν ξανά. Ελέγξτε τες πάλι."
+    },
     "modules.isa_data_entry.loop_diagram_title": {
       "en": "DAPSI(W)R(M) Loop Closure Diagram",
       "es": "Diagrama de Cierre de Bucle DAPSI(W)R(M)",
