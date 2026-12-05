@@ -4037,6 +4037,28 @@
       "no": "Mekanisme",
       "el": "Μηχανισμός"
     },
+    "modules.isa.data_entry.common.mechanism_hint_es": {
+      "en": "How this service provides the benefit",
+      "es": "Cómo este servicio aporta el beneficio",
+      "fr": "Comment ce service fournit l'avantage",
+      "de": "Wie diese Leistung den Nutzen erbringt",
+      "lt": "Kaip ši paslauga teikia naudą",
+      "pt": "Como este serviço proporciona o benefício",
+      "it": "Come questo servizio fornisce il beneficio",
+      "no": "Hvordan tjenesten gir fordelen",
+      "el": "Πώς αυτή η υπηρεσία παρέχει το όφελος"
+    },
+    "modules.isa.data_entry.common.mechanism_hint_mpf": {
+      "en": "How this process supports the service",
+      "es": "Cómo este proceso sostiene el servicio",
+      "fr": "Comment ce processus soutient le service",
+      "de": "Wie dieser Prozess die Leistung trägt",
+      "lt": "Kaip šis procesas palaiko paslaugą",
+      "pt": "Como este processo sustenta o serviço",
+      "it": "Come questo processo sostiene il servizio",
+      "no": "Hvordan prosessen opprettholder tjenesten",
+      "el": "Πώς αυτή η διεργασία στηρίζει την υπηρεσία"
+    },
     "modules.isa.data_entry.ex1.driver": {
       "en": "Driver",
       "es": "Impulsor",
