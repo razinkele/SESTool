@@ -172,3 +172,15 @@ test_that("after Start over, Save saves the new framework", {
   })
   expect_equal(isolate(pd())$data$isa_data$drivers$name, "Food security")
 })
+
+test_that("Save after changing only the project context still saves it", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("save3")), {
+    for (i in 1:3) session$flushReact()
+    rv$context$project_name <- "Curonian Lagoon"
+    session$setInputs(save_to_isa = 1)
+  })
+  expect_equal(isolate(pd())$data$isa_data$metadata$project_name, "Curonian Lagoon")
+})
