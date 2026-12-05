@@ -383,7 +383,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
 
             # Load connections if available
             if (!is.null(isa_data$connections)) {
-              rv$suggested_connections <- isa_data$connections$suggested %||% list()
+              rv$suggested_connections <- reindex_connections(isa_data$connections$suggested %||% list(), rv$elements)
               rv$approved_connections <- isa_data$connections$approved %||% list()
               debug_log(sprintf("[AI ISA] Recovered %d connections (%d approved)\n",
                           length(rv$suggested_connections),
@@ -401,8 +401,10 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
                           length(rv$suggested_connections)))
             }
 
-            # Set to step 11 (completed) since data was recovered
-            rv$current_step <- 11
+            # Set to step 11 (completed) since data was recovered. A reload of
+            # an untouched assistant (the project changed after it loaded or
+            # saved it) keeps the user on the step they are at.
+            if (!untouched) rv$current_step <- 11
             # The recovered state is the project itself: nothing new to save.
             # Without this, reaching step 11 fired the one-time auto-save,
             # which rewrote every element table and rebuilt the matrices in
@@ -1046,10 +1048,9 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
       debug_log("[AI ISA CONNECTIONS] Saving with save_to_project_format()\n")
       current_data <- project_data_reactive()
       current_data <- save_to_project_format(rv, current_data, CONFIDENCE_DEFAULT)
-      # Persist regional context to project-level metadata
-      current_data$data$metadata$regional_sea <- rv$context$regional_sea
-      current_data$data$metadata$ecosystem_type <- rv$context$ecosystem_type
+      current_data <- set_project_context_metadata(current_data, rv$context)
       project_data_reactive(current_data)
+      advance_recovery_base(rv)
 
       if (!is.null(event_bus)) {
         event_bus$emit_isa_change("ai_isa_assistant")
@@ -2607,6 +2608,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
 
                 # Update project_data_reactive
                 project_data_reactive(current_data)
+                advance_recovery_base(rv)
 
                 # Emit ISA change for CLD regeneration
                 if (!is.null(event_bus)) event_bus$emit_isa_change("ai_isa_autosave")
@@ -2646,23 +2648,30 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
         # Use shared conversion function (modules/ai_isa/data_persistence.R)
         current_data <- save_to_project_format(rv, current_data, CONFIDENCE_DEFAULT)
 
-        # Add metadata
-        current_data$data$isa_data$metadata <- list(
-          project_name = rv$context$project_name %||% "Unnamed Project",
-          location = rv$context$location %||% "",
-          ecosystem_type = rv$context$ecosystem_type %||% "",
-          main_issue = rv$context$main_issue %||% "",
-          created_by = "AI ISA Assistant",
-          created_at = Sys.time()
-        )
+        # Add metadata. A project made elsewhere keeps its own: the
+        # assistant fills in only the values it has and never blanks one.
+        md_old <- current_data$data$isa_data$metadata
+        md_new <- Filter(function(v) !is.null(v) && length(v) == 1 && !is.na(v) && nzchar(v), list(
+          project_name = rv$context$project_name,
+          location = rv$context$location,
+          ecosystem_type = rv$context$ecosystem_type,
+          main_issue = rv$context$main_issue
+        ))
+        current_data$data$isa_data$metadata <- if (is.list(md_old) && length(md_old)) {
+          utils::modifyList(md_old, md_new)
+        } else {
+          utils::modifyList(list(project_name = "Unnamed Project", location = "", ecosystem_type = "",
+                                 main_issue = "", created_by = "AI ISA Assistant",
+                                 created_at = Sys.time()), md_new)
+        }
 
         # Persist regional context to project-level metadata
-        current_data$data$metadata$regional_sea <- rv$context$regional_sea
-        current_data$data$metadata$ecosystem_type <- rv$context$ecosystem_type
+        current_data <- set_project_context_metadata(current_data, rv$context)
 
         # Update the reactive value
         debug_log("[AI ISA] Updating project_data reactive\n")
         project_data_reactive(current_data)
+        advance_recovery_base(rv)
 
         # Emit ISA change for CLD regeneration
         if (!is.null(event_bus)) event_bus$emit_isa_change("ai_isa_manual_save")
