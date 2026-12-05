@@ -1330,6 +1330,17 @@
       "it": "Riepilogo",
       "no": "Sammendrag",
       "el": "Σύνοψη"
+    },
+    "modules.isa.ai_assistant.nothing_new_to_save": {
+      "en": "Nothing to save: the model in the assistant is the same as in your project.",
+      "es": "Nada que guardar: el modelo del asistente es el mismo que el de su proyecto.",
+      "fr": "Rien à enregistrer : le modèle de l'assistant est identique à celui de votre projet.",
+      "de": "Nichts zu speichern: Das Modell im Assistenten ist dasselbe wie in Ihrem Projekt.",
+      "lt": "Nėra ką išsaugoti: asistento modelis toks pat kaip jūsų projekte.",
+      "pt": "Nada para guardar: o modelo do assistente é igual ao do seu projeto.",
+      "it": "Niente da salvare: il modello nell'assistente è uguale a quello del progetto.",
+      "no": "Ingenting å lagre: modellen i assistenten er den samme som i prosjektet ditt.",
+      "el": "Δεν υπάρχει κάτι για αποθήκευση: το μοντέλο στον βοηθό είναι ίδιο με αυτό του έργου σας."
     }
   }
 }

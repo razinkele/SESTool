@@ -568,3 +568,16 @@ save_to_project_format <- function(rv, current_data, CONFIDENCE_DEFAULT = 3) {
 
   return(current_data)
 }
+
+#' What the AI assistant holds that Save would write: its elements and its
+#' connections. Taken when a project is recovered into the assistant, so Save
+#' can tell whether anything changed since (an unchanged state is the
+#' project itself and is not written back).
+#' @param rv the assistant's reactiveValues
+recovery_snapshot <- function(rv) {
+  shiny::isolate(list(
+    elements = rv$elements,
+    suggested = rv$suggested_connections,
+    approved = rv$approved_connections
+  ))
+}
