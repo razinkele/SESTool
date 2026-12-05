@@ -1852,6 +1852,43 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
       }
     })
 
+    # Refresh open "Linked to" selects ----
+    # A select gets its choices when its panel is added. Whenever a category
+    # changes (save, load, remove), refresh every open select that points at
+    # it, keeping the ticks by ID: a renamed element shows its new name
+    # (feedback P41) and panels added before the exercise they point at was
+    # saved are offered its elements (feedback P37).
+    linked_choice_targets <- list(
+      goods_benefits     = list(c("es", "linkedgb"), c("r", "linkedgb")),
+      ecosystem_services = list(c("mpf", "linkedes")),
+      marine_processes   = list(c("p", "linkedmpf"), c("r", "linkedmpf")),
+      pressures          = list(c("a", "linkedp"), c("r", "linkedp")),
+      activities         = list(c("d", "linkeda"), c("r", "linkeda")),
+      drivers            = list(c("r", "linkedd"))
+    )
+    # Only when the choice list itself changes: the load observer rewrites
+    # every category on each project write, and refreshing then would re-send
+    # a select's old value over an untick sent in the same flush (sign
+    # dialog Cancel). Panels added later are built from the current list.
+    linked_choices_sent <- list()
+    lapply(names(linked_choice_targets), function(key) {
+      observeEvent(isa_data[[key]], {
+        df <- isa_data[[key]]
+        choices <- c("", if (is.data.frame(df) && nrow(df) > 0 && all(c("ID", "Name") %in% names(df)))
+          paste0(df$ID, ": ", df$Name))
+        if (identical(choices, linked_choices_sent[[key]])) return()
+        linked_choices_sent[[key]] <<- choices
+        for (target in linked_choice_targets[[key]]) {
+          prefix <- target[1]
+          for (pid in live_panel_ids(input, prefix, isa_data[[paste0(prefix, "_panel_ids")]])) {
+            input_id <- paste0(prefix, "_", target[2], "_", pid)
+            updateSelectInput(session, input_id, choices = choices,
+                              selected = relabel_linked_selection(input[[input_id]], choices))
+          }
+        }
+      }, ignoreInit = TRUE)
+    })
+
     # Exercise 6: Loop connections UI ----
     output$loop_connections <- renderUI({
       req(isa_data$drivers, isa_data$goods_benefits)

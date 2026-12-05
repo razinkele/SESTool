@@ -50,6 +50,24 @@ linked_select_to_ids <- function(x) {
   serialize_linked(ids)
 }
 
+#' Carry a "Linked to" selection over to a refreshed choice list, by ID
+#'
+#' When an element is renamed its choice label changes ("GB001: Fish cach" ->
+#' "GB001: Fish catch"), so passing the old value as `selected` would drop the
+#' tick. This matches each picked ID to its new label; picks whose element is
+#' gone are dropped (feedback P41).
+#' @param selected current select value(s), label or bare-ID form, or NULL.
+#' @param choices the refreshed "ID: Name" choice vector.
+#' @return the matching choices in pick order, or "" when none match.
+relabel_linked_selection <- function(selected, choices) {
+  ids <- parse_linked(linked_select_to_ids(selected))
+  if (length(ids) == 0) return("")
+  choice_ids <- trimws(sub(":.*$", "", choices))
+  out <- choices[match(ids, choice_ids)]
+  out <- out[!is.na(out) & nzchar(out)]
+  if (length(out) == 0) "" else out
+}
+
 #' Assert two matrices have identical dims and dimnames
 #' @param adj character matrix or NULL
 #' @param edited logical matrix or NULL
