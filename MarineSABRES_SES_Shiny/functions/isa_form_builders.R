@@ -216,7 +216,7 @@ isa_fields_es <- function(i18n, linked_choices) {
     list(id = "linkedgb", type = "select", label = i18n$t("modules.isa.data_entry.common.linked_to_gb"),
          width = 3, choices = linked_choices, multiple = TRUE),
     list(id = "mechanism", type = "text", label = i18n$t("modules.isa.data_entry.common.mechanism"),
-         width = 3),
+         width = 3, placeholder = i18n$t("modules.isa.data_entry.common.mechanism_hint_es")),
     list(id = "confidence", type = "select", label = i18n$t("modules.isa.data_entry.common.confidence"),
          width = 4, choices = c("High", "Medium", "Low"))
   )
@@ -237,7 +237,7 @@ isa_fields_mpf <- function(i18n, linked_choices) {
     list(id = "linkedes", type = "select", label = i18n$t("modules.isa.data_entry.common.linked_to_es"),
          width = 3, choices = linked_choices, multiple = TRUE),
     list(id = "mechanism", type = "text", label = i18n$t("modules.isa.data_entry.common.mechanism"),
-         width = 3),
+         width = 3, placeholder = i18n$t("modules.isa.data_entry.common.mechanism_hint_mpf")),
     list(id = "spatial", type = "text", label = i18n$t("modules.isa.data_entry.common.spatial_scale"),
          width = 4)
   )
