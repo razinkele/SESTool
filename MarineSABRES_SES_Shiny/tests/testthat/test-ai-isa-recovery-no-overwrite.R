@@ -184,3 +184,61 @@ test_that("Save after changing only the project context still saves it", {
   })
   expect_equal(isolate(pd())$data$isa_data$metadata$project_name, "Curonian Lagoon")
 })
+
+# While the assistant still holds only what it loaded, it follows the project:
+# work saved in Standard Entry afterwards is reloaded into it, so an
+# assistant Save later cannot write the stale copy over that work.
+add_driver_in_project <- function(pd, name) {
+  p <- isolate(pd())
+  d <- p$data$isa_data$drivers
+  new <- data.frame(ID = "D001", Name = name, Description = "", stringsAsFactors = FALSE)
+  p$data$isa_data$drivers <- if (is.data.frame(d) && nrow(d) > 0) rbind(d[, names(new)], new) else new
+  pd(p)
+}
+
+test_that("an untouched assistant reloads the project after Standard Entry saves", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("refresh1")), {
+    for (i in 1:3) session$flushReact()
+    add_driver_in_project(pd, "Food security")
+    for (i in 1:3) session$flushReact()
+    expect_true("Food security" %in% vapply(rv$elements$drivers, `[[`, "", "name"))
+    # still nothing of its own to save
+    before <- isolate(pd())
+    session$setInputs(save_to_isa = 1)
+    expect_identical(isolate(pd())$data$isa_data, before$data$isa_data)
+  })
+})
+
+test_that("an element added in Standard Entry survives a later edit and Save in the assistant", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("refresh2")), {
+    for (i in 1:3) session$flushReact()
+    add_driver_in_project(pd, "Food security")
+    for (i in 1:3) session$flushReact()
+    rv$elements$activities <- c(rv$elements$activities,
+                                list(list(name = "Fishing", description = "", timestamp = Sys.time())))
+    session$setInputs(save_to_isa = 1)
+  })
+  p <- isolate(pd())$data$isa_data
+  expect_true("Food security" %in% p$drivers$name)
+  expect_true("Fishing" %in% p$activities$name)
+})
+
+test_that("an assistant with its own edits is not reloaded when the project changes", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("refresh3")), {
+    for (i in 1:3) session$flushReact()
+    rv$elements$activities <- list(list(name = "Fishing", description = "", timestamp = Sys.time()))
+    add_driver_in_project(pd, "Food security")
+    for (i in 1:3) session$flushReact()
+    expect_equal(vapply(rv$elements$activities, `[[`, "", "name"), "Fishing")
+    expect_false("Food security" %in% vapply(rv$elements$drivers, `[[`, "", "name"))
+  })
+})

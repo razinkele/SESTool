@@ -229,8 +229,16 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
       # Guard on every category so a run that fills only some categories
       # cannot keep the guard TRUE either.
       has_elements <- isolate(any(vapply(rv$elements, length, integer(1)) > 0))
+      # An assistant that still holds exactly what it loaded follows the
+      # project: work saved in Standard Entry afterwards is reloaded, so a
+      # later assistant Save cannot write the stale copy over it. One with
+      # its own edits (or after Start over, which clears the snapshot) is
+      # left alone. Read inside isolate() like the guard above: the reload
+      # rewrites rv and must not re-trigger this observer.
+      untouched <- isolate(!is.null(rv$recovered_snapshot) &&
+                             identical(recovery_snapshot(rv), rv$recovered_snapshot))
 
-      if (!has_elements) {
+      if (!has_elements || untouched) {
 
         debug_log("[AI ISA] Elements are empty, checking for data\n")
 
@@ -265,6 +273,15 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
           ))
 
           debug_log(sprintf("[AI ISA] has_data check result: %s\n", has_data))
+
+          if (has_data && untouched) {
+            # Reload from scratch: a category emptied in the project must not
+            # keep its old entries here.
+            debug_log("[AI ISA] Untouched since recovery: reloading the project\n")
+            rv$elements <- lapply(rv$elements, function(x) list())
+            rv$suggested_connections <- list()
+            rv$approved_connections <- list()
+          }
 
           if (has_data) {
             debug_log("[AI ISA] Loading recovered data from project_data_reactive\n")
