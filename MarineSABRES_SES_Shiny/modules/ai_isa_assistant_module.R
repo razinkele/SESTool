@@ -948,6 +948,8 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
       id = "conn_review",
       connections_reactive = reactive(rv$suggested_connections),
       i18n = i18n,
+      # set in the same step as each new list of suggestions
+      initial_approved = function() rv$approved_connections,
       on_approve = function(index, conn) {
         # Add to approved list
         if (!(index %in% rv$approved_connections)) {

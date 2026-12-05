@@ -400,7 +400,7 @@ connection_review_tabbed_ui <- function(id, i18n) {
 
 connection_review_tabbed_server <- function(id, connections_reactive, i18n,
                                            on_approve = NULL, on_reject = NULL, on_amend = NULL,
-                                           event_bus = NULL) {
+                                           event_bus = NULL, initial_approved = NULL) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
 
@@ -564,7 +564,13 @@ connection_review_tabbed_server <- function(id, connections_reactive, i18n,
       conns <- connections_reactive()
       if (!identical(connection_structure(conns), connection_structure(isolate(review_conns())))) {
         isolate({
-          rv$approved <- c()
+          # The parent may already count some connections as approved (a
+          # template, a recovered project, links kept from an earlier review):
+          # show them approved instead of pending.
+          seed <- if (is.function(initial_approved)) {
+            suppressWarnings(as.integer(unlist(initial_approved())))
+          } else integer(0)
+          rv$approved <- intersect(seed[!is.na(seed)], seq_along(conns))
           rv$rejected <- c()
           rv$swapped <- c()
           rv$amended_data <- list()
