@@ -157,7 +157,7 @@ test_that("Save after a change in the assistant still saves", {
                              list(list(name = "Food security", description = "", timestamp = Sys.time())))
     session$setInputs(save_to_isa = 1)
   })
-  expect_true("Food security" %in% isolate(pd())$data$isa_data$drivers$name)
+  expect_true("Food security" %in% isolate(pd())$data$isa_data$drivers$Name)   # Standard Entry columns
 })
 
 test_that("after Start over, Save saves the new framework", {
@@ -225,8 +225,8 @@ test_that("an element added in Standard Entry survives a later edit and Save in 
     session$setInputs(save_to_isa = 1)
   })
   p <- isolate(pd())$data$isa_data
-  expect_true("Food security" %in% p$drivers$name)
-  expect_true("Fishing" %in% p$activities$name)
+  expect_true("Food security" %in% p$drivers$Name)
+  expect_true("Fishing" %in% p$activities$Name)
 })
 
 test_that("an assistant with its own edits is not reloaded when the project changes", {
@@ -241,4 +241,116 @@ test_that("an assistant with its own edits is not reloaded when the project chan
     expect_equal(vapply(rv$elements$activities, `[[`, "", "name"), "Fishing")
     expect_false("Food security" %in% vapply(rv$elements$drivers, `[[`, "", "name"))
   })
+})
+
+# ---------------------------------------------------------------------------
+# Save after an edit in the assistant: the project gets only what changed in
+# the assistant since it loaded the project. Every other row, column, ID and
+# matrix cell stays as Standard Entry saved it.
+# ---------------------------------------------------------------------------
+recover_edit_save <- function(edit, id = "merge") {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  before <- isolate(pd())
+  out <- NULL
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus(id)), {
+    for (i in 1:3) session$flushReact()
+    edit(rv)
+    session$setInputs(save_to_isa = 1)
+    for (i in 1:3) session$flushReact()
+    out <<- list(snapshot_current = identical(recovery_snapshot(rv), rv$recovered_snapshot))
+  })
+  c(list(before = before$data$isa_data, after = isolate(pd())$data$isa_data), out)
+}
+add_ai_element <- function(rv, cat, name) {
+  rv$elements[[cat]] <- c(rv$elements[[cat]],
+                          list(list(name = name, description = "", timestamp = Sys.time())))
+}
+
+test_that("an assistant edit and Save keeps every Standard Entry field and ID", {
+  r <- recover_edit_save(function(rv) add_ai_element(rv, "activities", "Fishing"), "merge1")
+  b <- r$before; a <- r$after
+  for (k in c("goods_benefits", "ecosystem_services")) expect_identical(a[[k]], b[[k]], info = k)
+  expect_equal(a$goods_benefits$Stakeholder, "Fishers")
+  expect_equal(a$ecosystem_services$Mechanism, "Spawning grounds")
+  expect_identical(a$adjacency_matrices$es_gb, b$adjacency_matrices$es_gb)
+  expect_equal(a$activities$Name, "Fishing")
+  expect_match(a$activities$ID, "^A0*1$")
+  expect_length(validate_matrix_alignment(a), 0)
+  expect_true(r$snapshot_current)       # the next Save starts from what was saved
+})
+
+test_that("a link approved in the assistant is written by ID and survives a Standard Entry rebuild", {
+  r <- recover_edit_save(function(rv) {
+    add_ai_element(rv, "activities", "Fishing")
+    add_ai_element(rv, "pressures", "Abrasion")
+    rv$suggested_connections <- c(rv$suggested_connections, list(list(
+      from_type = "activities", from_index = 1, from_name = "Fishing",
+      to_type = "pressures", to_index = 1, to_name = "Abrasion",
+      polarity = "+", strength = "medium", confidence = 3, matrix = "a_p")))
+    rv$approved_connections <- c(rv$approved_connections, length(rv$suggested_connections))
+  }, "merge2")
+  a <- r$after
+  aid <- a$activities$ID; pid <- a$pressures$ID
+  expect_equal(a$adjacency_matrices$a_p[aid, pid], "+medium:3")
+  expect_true(a$user_edited_matrices$a_p[aid, pid])
+  # Standard Entry rebuilds a_p from the (empty) LinkedP column on its next save:
+  rb <- rebuild_matrix_from_linked(a$activities, "LinkedP", aid, pid,
+                                   existing_matrix = a$adjacency_matrices$a_p,
+                                   user_edited_matrix = a$user_edited_matrices$a_p)
+  expect_equal(rb$matrix[aid, pid], "+medium:3")
+  expect_identical(a$adjacency_matrices$es_gb, r$before$adjacency_matrices$es_gb)
+  expect_length(validate_matrix_alignment(a), 0)
+})
+
+test_that("an element deleted in the assistant leaves the table, its matrix rows and Linked-to columns", {
+  r <- recover_edit_save(function(rv) rv$elements$welfare <- list(), "merge3")
+  a <- r$after; b <- r$before
+  gid <- b$goods_benefits$ID
+  expect_equal(nrow(a$goods_benefits), 0)
+  expect_false(gid %in% colnames(a$adjacency_matrices$es_gb))
+  expect_false(grepl(gid, a$ecosystem_services$LinkedGB, fixed = TRUE))
+  expect_equal(a$ecosystem_services$Mechanism, "Spawning grounds")   # the ES row is untouched otherwise
+  expect_length(validate_matrix_alignment(a), 0)
+})
+
+test_that("a description changed in the assistant updates only that cell", {
+  r <- recover_edit_save(function(rv) rv$elements$welfare[[1]]$description <- "new text", "merge4")
+  a <- r$after; b <- r$before
+  expect_equal(a$goods_benefits$Description, "new text")
+  b$goods_benefits$Description <- "new text"
+  expect_identical(a$goods_benefits, b$goods_benefits)
+})
+
+test_that("after a merge save, Standard Entry loads the project, mints the next ID and keeps the assistant's link", {
+  r <- recover_edit_save(function(rv) {
+    add_ai_element(rv, "activities", "Fishing")
+    add_ai_element(rv, "pressures", "Abrasion")
+    rv$suggested_connections <- c(rv$suggested_connections, list(list(
+      from_type = "activities", from_index = 1, from_name = "Fishing",
+      to_type = "pressures", to_index = 1, to_name = "Abrasion",
+      polarity = "+", strength = "medium", confidence = 3, matrix = "a_p")))
+    rv$approved_connections <- c(rv$approved_connections, length(rv$suggested_connections))
+  }, "merge5")
+  pd <- shiny::reactiveVal(list(project_id = "p33", data = list(isa_data = r$after)))
+  testServer(isa_data_entry_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("merge5-se")), {
+    for (i in 1:3) session$flushReact()
+    session$setInputs(add_a = 1)
+    ids <- session$getReturned()()$a_panel_ids
+    new_id <- setdiff(ids, r$after$activities$ID)
+    expect_length(new_id, 1)
+    do.call(session$setInputs, setNames(list("Tourism"), paste0("a_name_", new_id)))
+    session$setInputs(save_ex4 = 1)
+    for (i in 1:3) session$flushReact()
+  })
+  a <- isolate(pd())$data$isa_data
+  expect_false(anyDuplicated(a$activities$ID) > 0)
+  expect_setequal(a$activities$Name, c("Fishing", "Tourism"))
+  fid <- a$activities$ID[a$activities$Name == "Fishing"]
+  pid <- a$pressures$ID[a$pressures$Name == "Abrasion"]
+  expect_equal(a$adjacency_matrices$a_p[fid, pid], "+medium:3")
+  expect_equal(a$goods_benefits$Stakeholder, "Fishers")
 })

@@ -492,6 +492,21 @@ repair_template_connection_matrices <- function(isa) {
 #' @return Updated project data structure
 save_to_project_format <- function(rv, current_data, CONFIDENCE_DEFAULT = 3) {
 
+  # A project the assistant loaded gets only what changed in the assistant
+  # since then (merge_into_project); Standard Entry's own columns, IDs, rows
+  # and links stay. The saved state becomes the base of the next Save. With no
+  # base (a model built in the assistant, or after Start over) or a project
+  # that cannot be merged into safely, the tables are rewritten as before.
+  base <- shiny::isolate(rv$recovered_snapshot)
+  if (!is.null(base) && !is.null(current_data$data$isa_data)) {
+    merged <- merge_into_project(rv, current_data, base)
+    if (!is.null(merged)) {
+      rv$recovered_snapshot <- recovery_snapshot(rv)
+      return(merged)
+    }
+    debug_log("Project cannot be merged into (no IDs, duplicate names or name-keyed matrices): rewriting it", "AI ISA")
+  }
+
   # Initialize data structure if needed
   if (is.null(current_data) || length(current_data) == 0) {
     current_data <- list(data = list(isa_data = list()), last_modified = Sys.time())
@@ -581,4 +596,224 @@ recovery_snapshot <- function(rv) {
     approved = rv$approved_connections,
     context = rv$context          # Save also writes project name, region, ecosystem type
   ))
+}
+
+# ============================================================================
+# SAVE BY MERGE: write only what changed in the assistant since it loaded
+# ============================================================================
+
+# Assistant category -> project element table, ID prefix, matrix-key prefix
+AI_ISA_PROJECT_TABLES <- list(
+  drivers    = list(key = "drivers",            prefix = "d"),
+  activities = list(key = "activities",         prefix = "a"),
+  pressures  = list(key = "pressures",          prefix = "p"),
+  states     = list(key = "marine_processes",   prefix = "mpf"),
+  impacts    = list(key = "ecosystem_services", prefix = "es"),
+  welfare    = list(key = "goods_benefits",     prefix = "gb"),
+  responses  = list(key = "responses",          prefix = "r")
+)
+
+# Name -> value lookup of every non-empty cell of the assistant's matrices
+# ("<matrix>|<from name>|<to name>" -> "+medium:3")
+.ai_isa_connection_cells <- function(elements, suggested, approved) {
+  m <- build_adjacency_matrices(elements, suggested %||% list(), approved %||% list())
+  out <- character(0)
+  for (k in names(m)) {
+    x <- m[[k]]
+    if (!is.matrix(x) || length(x) == 0) next
+    idx <- which(!is.na(x) & nzchar(x), arr.ind = TRUE)
+    for (i in seq_len(nrow(idx))) {
+      out[paste(k, rownames(x)[idx[i, 1]], colnames(x)[idx[i, 2]], sep = "|")] <- x[idx[i, 1], idx[i, 2]]
+    }
+  }
+  out
+}
+
+# Re-shape a matrix to exactly `rows` x `cols` (ID dimnames), keeping the cells
+# whose row and column are still there. `fill` for new cells.
+.ai_isa_align_matrix <- function(m, rows, cols, fill) {
+  out <- matrix(fill, nrow = length(rows), ncol = length(cols), dimnames = list(rows, cols))
+  if (is.matrix(m) && length(m) > 0) {
+    r <- intersect(rownames(m), rows); c <- intersect(colnames(m), cols)
+    if (length(r) && length(c)) out[r, c] <- m[r, c, drop = FALSE]
+  }
+  out
+}
+
+#' Merge the assistant's changes since it loaded the project into the project
+#'
+#' `base` is the assistant's state when it loaded the project
+#' (rv$recovered_snapshot). Elements are matched by name within a category:
+#' names added since then become new rows with a fresh ID, removed names leave
+#' the table (with their matrix rows/columns and Linked-to references), and a
+#' changed description updates that cell. Rows the assistant never saw and all
+#' columns it does not own (Type, Stakeholder, Importance, Trend, Mechanism,
+#' Linked-to, ...) are kept. Connection cells that differ from `base` are
+#' written by ID and flagged user-edited so Standard Entry's rebuild from the
+#' Linked-to columns keeps them.
+#'
+#' @return the updated project, or NULL when the project cannot be merged into
+#'   safely (no ID/Name columns, duplicate names, name-keyed matrices); the
+#'   caller then falls back to the full rewrite.
+merge_into_project <- function(rv, current_data, base) {
+  isa <- current_data$data$isa_data
+  if (is.null(isa)) return(NULL)
+  cur <- shiny::isolate(recovery_snapshot(rv))
+
+  col_of <- function(df, cands) { hit <- intersect(cands, names(df)); if (length(hit)) hit[1] else NULL }
+  names_of <- function(lst) vapply(lst, function(x) as.character(x$name %||% "")[1], character(1))
+  descs_of <- function(lst) vapply(lst, function(x) as.character(x$description %||% "")[1], character(1))
+
+  removed_ids <- character(0)
+  tables <- list()
+  for (cat in names(AI_ISA_PROJECT_TABLES)) {
+    key <- AI_ISA_PROJECT_TABLES[[cat]]$key
+    df <- isa[[key]]
+    bn <- names_of(base$elements[[cat]]); cn <- names_of(cur$elements[[cat]])
+    if (anyDuplicated(bn) || anyDuplicated(cn)) return(NULL)
+    if (!is.data.frame(df)) {
+      if (!length(cn)) next
+      df <- data.frame(ID = character(), Name = character(), Description = character(),
+                       stringsAsFactors = FALSE)
+    }
+    id_col <- col_of(df, c("ID", "id")); nm_col <- col_of(df, c("Name", "name"))
+    if (nrow(df) > 0 && (is.null(id_col) || is.null(nm_col))) return(NULL)
+    if (is.null(id_col)) { id_col <- "ID"; df$ID <- character(nrow(df)) }
+    if (is.null(nm_col)) { nm_col <- "Name"; df$Name <- character(nrow(df)) }
+    ds_col <- col_of(df, c("Description", "description"))
+    rows_nm <- as.character(df[[nm_col]])
+    if (anyDuplicated(rows_nm[rows_nm %in% cn])) return(NULL)
+
+    # removed in the assistant
+    gone <- which(rows_nm %in% setdiff(bn, cn))
+    if (length(gone)) {
+      removed_ids <- c(removed_ids, as.character(df[[id_col]][gone]))
+      df <- df[-gone, , drop = FALSE]
+      rows_nm <- as.character(df[[nm_col]])
+    }
+    # description changed in the assistant
+    if (!is.null(ds_col)) {
+      bd <- setNames(descs_of(base$elements[[cat]]), bn)
+      cd <- setNames(descs_of(cur$elements[[cat]]), cn)
+      for (n in intersect(bn, cn)) {
+        if (!identical(bd[[n]], cd[[n]]) && n %in% rows_nm) df[[ds_col]][rows_nm == n] <- cd[[n]]
+      }
+    }
+    # added in the assistant (a name Standard Entry added meanwhile is kept as is)
+    new_nm <- setdiff(setdiff(cn, bn), rows_nm)
+    if (length(new_nm)) {
+      pre <- ELEMENT_ID_PREFIX[[cat]]
+      nums <- suppressWarnings(as.integer(sub(paste0("^", pre), "", as.character(df[[id_col]]))))
+      nxt <- max(c(0L, nums[!is.na(nums)]))
+      cd <- setNames(descs_of(cur$elements[[cat]]), cn)
+      add <- as.data.frame(lapply(df, function(col) rep(if (is.numeric(col)) NA else "", length(new_nm))),
+                           stringsAsFactors = FALSE)
+      if (ncol(add) == 0) add <- data.frame(row.names = seq_along(new_nm))
+      add[[id_col]] <- paste0(pre, sprintf("%03d", nxt + seq_along(new_nm)))
+      add[[nm_col]] <- new_nm
+      if (!is.null(ds_col)) add[[ds_col]] <- unname(cd[new_nm])
+      df <- rbind(df, add[, names(df), drop = FALSE])
+    }
+    rownames(df) <- NULL
+    isa[[key]] <- df
+    tables[[cat]] <- list(ids = as.character(df[[id_col]]), names = as.character(df[[nm_col]]))
+  }
+
+  # Linked-to references and loop connections of removed elements
+  if (length(removed_ids)) {
+    strip <- function(s) {
+      seg <- parse_linked(s)
+      serialize_linked(seg[!(trimws(sub(":.*$", "", seg)) %in% removed_ids)])
+    }
+    for (cat in names(AI_ISA_PROJECT_TABLES)) {
+      key <- AI_ISA_PROJECT_TABLES[[cat]]$key
+      df <- isa[[key]]
+      if (!is.data.frame(df) || nrow(df) == 0) next
+      for (lc in grep("^Linked", names(df), value = TRUE)) {
+        df[[lc]] <- vapply(df[[lc]], strip, character(1), USE.NAMES = FALSE)
+      }
+      isa[[key]] <- df
+    }
+    lc <- isa$loop_connections
+    if (is.data.frame(lc) && nrow(lc) > 0) {
+      bad <- Reduce(`|`, lapply(intersect(c("DriverID", "GBID", "ElementID"), names(lc)),
+                                function(col) as.character(lc[[col]]) %in% removed_ids),
+                    rep(FALSE, nrow(lc)))
+      isa$loop_connections <- lc[!bad, , drop = FALSE]
+    }
+  }
+
+  # Matrices follow their element tables, row for row, in table order (the
+  # diagram reads cells by position).
+  pref_cat <- setNames(names(AI_ISA_PROJECT_TABLES),
+                       vapply(AI_ISA_PROJECT_TABLES, `[[`, "", "prefix"))
+  ids_for <- function(prefix) {
+    cat <- pref_cat[[prefix]]
+    if (!is.null(tables[[cat]])) return(tables[[cat]]$ids)
+    df <- isa[[AI_ISA_PROJECT_TABLES[[cat]]$key]]
+    if (!is.data.frame(df) || nrow(df) == 0) return(character(0))
+    as.character(df[[col_of(df, c("ID", "id"))]])
+  }
+  am <- isa$adjacency_matrices %||% list()
+  ue <- isa$user_edited_matrices %||% list()
+  for (k in names(am)) {
+    parts <- strsplit(k, "_", fixed = TRUE)[[1]]
+    m <- am[[k]]
+    if (length(parts) != 2 || !all(parts %in% names(pref_cat)) || !is.matrix(m)) next
+    rows <- ids_for(parts[1]); cols <- ids_for(parts[2])
+    known <- c(rows, cols, removed_ids)
+    if (length(m) > 0 && (is.null(rownames(m)) || is.null(colnames(m)) ||
+                          !all(c(rownames(m), colnames(m)) %in% known))) return(NULL)   # not keyed by ID
+    am[[k]] <- .ai_isa_align_matrix(m, rows, cols, "")
+    ue[[k]] <- .ai_isa_align_matrix(ue[[k]], rows, cols, FALSE)
+  }
+
+  # Connection cells that changed in the assistant
+  bcells <- .ai_isa_connection_cells(base$elements, base$suggested, base$approved)
+  ccells <- .ai_isa_connection_cells(cur$elements, cur$suggested, cur$approved)
+  keys <- union(names(bcells), names(ccells))
+  for (key in keys) {
+    newv <- if (key %in% names(ccells)) ccells[[key]] else ""
+    oldv <- if (key %in% names(bcells)) bcells[[key]] else ""
+    if (identical(newv, oldv)) next
+    p <- strsplit(key, "|", fixed = TRUE)[[1]]
+    mk <- p[1]; parts <- strsplit(mk, "_", fixed = TRUE)[[1]]
+    if (length(parts) != 2 || !all(parts %in% names(pref_cat))) next
+    tf <- tables[[pref_cat[[parts[1]]]]]; tt <- tables[[pref_cat[[parts[2]]]]]
+    sid <- tf$ids[match(p[2], tf$names)]; tid <- tt$ids[match(p[3], tt$names)]
+    if (length(sid) != 1 || length(tid) != 1 || is.na(sid) || is.na(tid)) next
+    if (!is.matrix(am[[mk]])) {
+      am[[mk]] <- .ai_isa_align_matrix(NULL, ids_for(parts[1]), ids_for(parts[2]), "")
+      ue[[mk]] <- .ai_isa_align_matrix(NULL, ids_for(parts[1]), ids_for(parts[2]), FALSE)
+    }
+    am[[mk]][sid, tid] <- newv
+    ue[[mk]][sid, tid] <- TRUE
+  }
+  isa$adjacency_matrices <- am
+  isa$user_edited_matrices <- ue
+  isa$connections <- list(suggested = cur$suggested, approved = cur$approved)
+
+  current_data$data$isa_data <- isa
+  current_data$last_modified <- Sys.time()
+  current_data
+}
+
+#' Point each connection's from_index/to_index at its element by name
+#'
+#' Connections store positions into the assistant's element lists. A project
+#' reloaded into the assistant lists its elements in table order, which can
+#' differ from the order the connections were made in (rows added in Standard
+#' Entry, new rows appended by a merge save). Connections whose element is not
+#' found keep their indices.
+reindex_connections <- function(connections, elements) {
+  lapply(connections, function(cn) {
+    for (side in c("from", "to")) {
+      cat <- cn[[paste0(side, "_type")]] %||% cn[[paste0(side, "_category")]]
+      nm <- cn[[paste0(side, "_name")]] %||% cn[[side]]
+      if (is.null(cat) || is.null(nm) || !(cat %in% names(elements))) next
+      i <- match(as.character(nm)[1], vapply(elements[[cat]], function(x) as.character(x$name %||% "")[1], character(1)))
+      if (!is.na(i)) cn[[paste0(side, "_index")]] <- i
+    }
+    cn
+  })
 }

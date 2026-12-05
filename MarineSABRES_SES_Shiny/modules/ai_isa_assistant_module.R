@@ -383,7 +383,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
 
             # Load connections if available
             if (!is.null(isa_data$connections)) {
-              rv$suggested_connections <- isa_data$connections$suggested %||% list()
+              rv$suggested_connections <- reindex_connections(isa_data$connections$suggested %||% list(), rv$elements)
               rv$approved_connections <- isa_data$connections$approved %||% list()
               debug_log(sprintf("[AI ISA] Recovered %d connections (%d approved)\n",
                           length(rv$suggested_connections),
