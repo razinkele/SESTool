@@ -942,6 +942,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
           h4(i18n$t("modules.isa.data_entry.ex4.unfolding_complexity_and_impacts_on_welfare")),
           actionButton(ns("help_ex0"), i18n$t("ui.header.help"), icon = icon("question-circle"), class = "btn-info btn-sm")
         ),
+        # P31: the name follows the ISA handbook; say what the step is for.
+        p(class = "text-muted", i18n$t("modules.isa.data_entry.ex0.sets_context")),
         wellPanel(
           p(strong(i18n$t("common.labels.purpose")), " ", i18n$t("modules.isa.understand_the_complexity_of_your_case_study_and_i")),
           p(i18n$t("modules.isa.this_preliminary_exercise_helps_you_explore_the_fu"))
