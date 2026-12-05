@@ -1045,71 +1045,71 @@
       "no": "Kystturismemal lastet med eksempeltilkoblinger!",
       "el": "Παράκτιο Tourism template loaded with example connections!"
     },
-    "modules.isa.complete_columns_ac_am_in_the_master_dat_sheet_lin": {
-      "en": "Complete columns AC-AM in the Master Data Sheet. Link Pressures to MPF from Exercise 2b.",
-      "es": "Complete las columnas AC-AM en la Hoja de Datos Maestra. Vincule Presiones con PFM del Ejercicio 2b.",
-      "fr": "Remplissez les colonnes AC-AM dans la Feuille de Données Principale. Liez les Pressions aux PFM de l'Exercice 2b.",
-      "de": "Vervollständigen Sie die Spalten AC-AM im Master-Datenblatt. Verknüpfen Sie Belastungen mit MPF aus Übung 2b.",
-      "lt": "Užpildykite AC-AM stulpelius Pagrindinėje duomenų lentelėje. Susieti Spaudimus su JPF iš Pratimo 2b.",
-      "pt": "Complete as colunas AC-AM na Folha de Dados Mestre. Ligue Pressões aos PFM do Exercício 2b.",
-      "it": "Completare le colonne AC-AM nel Foglio Dati Principale. Collegare le Pressioni ai PFM dell'Esercizio 2b.",
-      "no": "Fyll ut kolonnene AC-AM i hoveddataarket. Koble press til MPF fra øvelse 2b.",
-      "el": "Ολοκληρώθηκε columns AC-AM in the Master Data Sheet. Link Pressures to MPF from Exercise 2b."
+    "modules.isa.data_entry.instructions.ex3": {
+      "en": "Add the pressures that change these marine processes. In \"Linked to MPF\", choose the marine processes from Exercise 2b that each pressure affects.",
+      "es": "Añada las presiones que alteran estos procesos marinos. En «Vinculado a MPF», elija los procesos marinos del Ejercicio 2b a los que afecta cada presión.",
+      "fr": "Ajoutez les pressions qui modifient ces processus marins. Dans « Lié aux MPF », choisissez les processus marins de l'Exercice 2b affectés par chaque pression.",
+      "de": "Fügen Sie die Belastungen hinzu, die diese marinen Prozesse verändern. Wählen Sie unter „Verknüpft mit MPF“ die marinen Prozesse aus Übung 2b, auf die jede Belastung wirkt.",
+      "lt": "Pridėkite spaudimus, kurie keičia šiuos jūrinius procesus. Lauke „Susieta su MPF“ pasirinkite 2b pratimo jūrinius procesus, kuriuos veikia kiekvienas spaudimas.",
+      "pt": "Adicione as pressões que alteram estes processos marinhos. Em «Ligado a MPF», escolha os processos marinhos do Exercício 2b afetados por cada pressão.",
+      "it": "Aggiungere le pressioni che modificano questi processi marini. In «Collegato a MPF», scegliere i processi marini dell'Esercizio 2b su cui agisce ciascuna pressione.",
+      "no": "Legg til påvirkningene som endrer disse marine prosessene. Under «Koblet til MPF» velger du de marine prosessene fra øvelse 2b som hver påvirkning virker på.",
+      "el": "Προσθέστε τις πιέσεις που μεταβάλλουν αυτές τις θαλάσσιες διεργασίες. Στο «Συνδεδεμένο με ΘΔΛ», επιλέξτε τις θαλάσσιες διεργασίες της Άσκησης 2b που επηρεάζει κάθε πίεση."
     },
-    "modules.isa.complete_columns_ao_ay_in_the_master_dat_sheet_lin": {
-      "en": "Complete columns AO-AY in the Master Data Sheet. Link Activities to Pressures from Exercise 3.",
-      "es": "Complete las columnas AO-AY en la Hoja de Datos Maestra. Vincule Actividades con Presiones del Ejercicio 3.",
-      "fr": "Remplissez les colonnes AO-AY dans la Feuille de Données Principale. Liez les Activités aux Pressions de l'Exercice 3.",
-      "de": "Vervollständigen Sie die Spalten AO-AY im Master-Datenblatt. Verknüpfen Sie Aktivitäten mit Belastungen aus Übung 3.",
-      "lt": "Užpildykite AO-AY stulpelius Pagrindinėje duomenų lentelėje. Susieti Veiklas su Spaudimais iš Pratimo 3.",
-      "pt": "Complete as colunas AO-AY na Folha de Dados Mestre. Ligue Atividades às Pressões do Exercício 3.",
-      "it": "Completare le colonne AO-AY nel Foglio Dati Principale. Collegare le Attività alle Pressioni dell'Esercizio 3.",
-      "no": "Fyll ut kolonnene AO-AY i hoveddataarket. Koble aktiviteter til press fra øvelse 3.",
-      "el": "Ολοκληρώθηκε columns AO-AY in the Master Data Sheet. Link Activities to Pressures from Exercise 3."
+    "modules.isa.data_entry.instructions.ex4": {
+      "en": "Add the human activities that cause these pressures. In \"Linked to Pressure\", choose the pressures from Exercise 3 that each activity causes.",
+      "es": "Añada las actividades humanas que causan estas presiones. En «Vinculado a presión», elija las presiones del Ejercicio 3 que causa cada actividad.",
+      "fr": "Ajoutez les activités humaines qui causent ces pressions. Dans « Lié à la pression », choisissez les pressions de l'Exercice 3 causées par chaque activité.",
+      "de": "Fügen Sie die menschlichen Aktivitäten hinzu, die diese Belastungen verursachen. Wählen Sie unter „Verknüpft mit Belastung“ die Belastungen aus Übung 3, die jede Aktivität verursacht.",
+      "lt": "Pridėkite žmonių veiklas, kurios sukelia šiuos spaudimus. Lauke „Susieta su spaudimu“ pasirinkite 3 pratimo spaudimus, kuriuos sukelia kiekviena veikla.",
+      "pt": "Adicione as atividades humanas que causam estas pressões. Em «Ligado a pressão», escolha as pressões do Exercício 3 causadas por cada atividade.",
+      "it": "Aggiungere le attività umane che causano queste pressioni. In «Collegato alla pressione», scegliere le pressioni dell'Esercizio 3 causate da ciascuna attività.",
+      "no": "Legg til de menneskelige aktivitetene som forårsaker disse påvirkningene. Under «Koblet til press» velger du påvirkningene fra øvelse 3 som hver aktivitet forårsaker.",
+      "el": "Προσθέστε τις ανθρώπινες δραστηριότητες που προκαλούν αυτές τις πιέσεις. Στο «Συνδεδεμένο με πίεση», επιλέξτε τις πιέσεις της Άσκησης 3 που προκαλεί κάθε δραστηριότητα."
     },
-    "modules.isa.complete_columns_b_h_in_the_master_dat_sheet_each_": {
-      "en": "Complete columns B-H in the Master Data Sheet. Each Good/Benefit should have a unique ID and classification.",
-      "es": "Complete las columnas B-H en la Hoja de Datos Maestra. Cada Bien/Beneficio debe tener un ID único y clasificación.",
-      "fr": "Remplissez les colonnes B-H dans la Feuille de Données Principale. Chaque Bien/Avantage doit avoir un ID unique et une classification.",
-      "de": "Vervollständigen Sie die Spalten B-H im Master-Datenblatt. Jedes Gut/Vorteil sollte eine eindeutige ID und Klassifizierung haben.",
-      "lt": "Užpildykite B-H stulpelius Pagrindinėje duomenų lentelėje. Kiekviena Gėrybė/Nauda turėtų turėti unikalų ID ir klasifikaciją.",
-      "pt": "Complete as colunas B-H na Folha de Dados Mestre. Cada Bem/Benefício deve ter um ID único e classificação.",
-      "it": "Completare le colonne B-H nel Foglio Dati Principale. Ogni Bene/Beneficio deve avere un ID univoco e una classificazione.",
-      "no": "Fyll ut kolonnene B-H i hoveddataarket. Hvert gode/fordel bør ha en unik ID og klassifisering.",
-      "el": "Ολοκληρώθηκε columns B-H in the Master Data Sheet. Each Good/Benefit should have a unique ID and classification."
+    "modules.isa.data_entry.instructions.ex1": {
+      "en": "Add one entry for each good or benefit people get from the marine environment. Choose its type and, where you can, add the stakeholders who benefit, its importance and its trend.",
+      "es": "Añada una entrada por cada bien o beneficio que las personas obtienen del medio marino. Elija su tipo y, si puede, indique las partes interesadas que se benefician, su importancia y su tendencia.",
+      "fr": "Ajoutez une entrée pour chaque bien ou avantage que les personnes tirent du milieu marin. Choisissez son type et, si possible, indiquez les parties prenantes qui en bénéficient, son importance et sa tendance.",
+      "de": "Legen Sie für jedes Gut und jeden Nutzen, den Menschen aus der Meeresumwelt ziehen, einen Eintrag an. Wählen Sie den Typ und geben Sie nach Möglichkeit die begünstigten Akteure, die Bedeutung und den Trend an.",
+      "lt": "Kiekvienai gėrybei ar naudai, kurią žmonės gauna iš jūrinės aplinkos, pridėkite atskirą įrašą. Pasirinkite jos tipą ir, jei galite, nurodykite suinteresuotąsias šalis, kurioms ji naudinga, jos svarbą ir tendenciją.",
+      "pt": "Adicione uma entrada para cada bem ou benefício que as pessoas obtêm do meio marinho. Escolha o seu tipo e, se puder, indique as partes interessadas que beneficiam, a sua importância e a sua tendência.",
+      "it": "Aggiungere una voce per ogni bene o beneficio che le persone ottengono dall'ambiente marino. Sceglierne il tipo e, se possibile, indicare i portatori di interesse che ne beneficiano, l'importanza e la tendenza.",
+      "no": "Legg til én oppføring for hvert gode eller hver fordel folk får fra havmiljøet. Velg type og, om mulig, legg til interessentene som har nytte av det, viktigheten og trenden.",
+      "el": "Προσθέστε μία καταχώριση για κάθε αγαθό ή όφελος που αποκομίζουν οι άνθρωποι από το θαλάσσιο περιβάλλον. Επιλέξτε τον τύπο του και, αν μπορείτε, προσθέστε τους ενδιαφερόμενους που ωφελούνται, τη σημασία και την τάση του."
     },
-    "modules.isa.complete_columns_bc_bk_in_the_master_dat_sheet_lin": {
-      "en": "Complete columns BC-BK in the Master Data Sheet. Link Drivers to Activities from Exercise 4.",
-      "es": "Complete las columnas BC-BK en la Hoja de Datos Maestra. Vincule Impulsores con Actividades del Ejercicio 4.",
-      "fr": "Remplissez les colonnes BC-BK dans la Feuille de Données Principale. Liez les Facteurs aux Activités de l'Exercice 4.",
-      "de": "Vervollständigen Sie die Spalten BC-BK im Master-Datenblatt. Verknüpfen Sie Treiber mit Aktivitäten aus Übung 4.",
-      "lt": "Užpildykite BC-BK stulpelius Pagrindinėje duomenų lentelėje. Susieti Veiksnius su Veiklomis iš Pratimo 4.",
-      "pt": "Complete as colunas BC-BK na Folha de Dados Mestre. Ligue Impulsores às Atividades do Exercício 4.",
-      "it": "Completare le colonne BC-BK nel Foglio Dati Principale. Collegare i Fattori alle Attività dell'Esercizio 4.",
-      "no": "Fyll ut kolonnene BC-BK i hoveddataarket. Koble drivkrefter til aktiviteter fra øvelse 4.",
-      "el": "Ολοκληρώθηκε columns BC-BK in the Master Data Sheet. Link Drivers to Activities from Exercise 4."
+    "modules.isa.data_entry.instructions.ex5": {
+      "en": "Add the drivers that lead people to carry out these activities. In \"Linked to Activity\", choose the activities from Exercise 4 that each driver leads to.",
+      "es": "Añada los impulsores que llevan a las personas a realizar estas actividades. En «Vinculado a actividad», elija las actividades del Ejercicio 4 a las que da lugar cada impulsor.",
+      "fr": "Ajoutez les moteurs qui amènent les personnes à mener ces activités. Dans « Lié à l'activité », choisissez les activités de l'Exercice 4 auxquelles conduit chaque moteur.",
+      "de": "Fügen Sie die Treiber hinzu, die Menschen zu diesen Aktivitäten veranlassen. Wählen Sie unter „Verknüpft mit Aktivität“ die Aktivitäten aus Übung 4, zu denen jeder Treiber führt.",
+      "lt": "Pridėkite varomąsias jėgas, kurios skatina žmones vykdyti šias veiklas. Lauke „Susieta su veikla“ pasirinkite 4 pratimo veiklas, kurias lemia kiekviena varomoji jėga.",
+      "pt": "Adicione os fatores determinantes que levam as pessoas a realizar estas atividades. Em «Ligado a atividade», escolha as atividades do Exercício 4 a que cada fator conduz.",
+      "it": "Aggiungere i fattori determinanti che spingono le persone a svolgere queste attività. In «Collegato all'attività», scegliere le attività dell'Esercizio 4 a cui porta ciascun fattore.",
+      "no": "Legg til drivkreftene som får folk til å utføre disse aktivitetene. Under «Koblet til aktivitet» velger du aktivitetene fra øvelse 4 som hver drivkraft fører til.",
+      "el": "Προσθέστε τους κινητήριους παράγοντες που οδηγούν τους ανθρώπους σε αυτές τις δραστηριότητες. Στο «Συνδεδεμένο με δραστηριότητα», επιλέξτε τις δραστηριότητες της Άσκησης 4 στις οποίες οδηγεί κάθε παράγοντας."
     },
-    "modules.isa.complete_columns_l_r_in_the_master_dat_sheet_link_": {
-      "en": "Complete columns L-R in the Master Data Sheet. Link ES to the G&B identified in Exercise 1.",
-      "es": "Complete las columnas L-R en la Hoja de Datos Maestra. Vincule SE con los B&B identificados en el Ejercicio 1.",
-      "fr": "Remplissez les colonnes L-R dans la Feuille de Données Principale. Liez les SE aux B&A identifiés dans l'Exercice 1.",
-      "de": "Vervollständigen Sie die Spalten L-R im Master-Datenblatt. Verknüpfen Sie ÖL mit den in Übung 1 identifizierten G&V.",
-      "lt": "Užpildykite L-R stulpelius Pagrindinėje duomenų lentelėje. Susieti EP su Pratime 1 nustatytomis G&N.",
-      "pt": "Complete as colunas L-R na Folha de Dados Mestre. Ligue SE aos B&B identificados no Exercício 1.",
-      "it": "Completare le colonne L-R nel Foglio Dati Principale. Collegare i SE ai B&B identificati nell'Esercizio 1.",
-      "no": "Fyll ut kolonnene L-R i hoveddataarket. Koble ØT til G&F identifisert i øvelse 1.",
-      "el": "Ολοκληρώθηκε columns L-R in the Master Data Sheet. Link ES to the G&B identified in Exercise 1."
+    "modules.isa.data_entry.instructions.ex2a": {
+      "en": "Add the ecosystem services that produce these goods and benefits. In \"Linked to G&B\", choose the goods and benefits from Exercise 1 that each service supports.",
+      "es": "Añada los servicios ecosistémicos que producen estos bienes y beneficios. En «Vinculado a G&B», elija los bienes y beneficios del Ejercicio 1 a los que contribuye cada servicio.",
+      "fr": "Ajoutez les services écosystémiques qui produisent ces biens et avantages. Dans « Lié aux G&B », choisissez les biens et avantages de l'Exercice 1 auxquels contribue chaque service.",
+      "de": "Fügen Sie die Ökosystemleistungen hinzu, die diese Güter und Nutzen erbringen. Wählen Sie unter „Verknüpft mit G&B“ die Güter und Nutzen aus Übung 1, zu denen jede Leistung beiträgt.",
+      "lt": "Pridėkite ekosistemų paslaugas, kurios teikia šias gėrybes ir naudą. Lauke „Susieta su G&B“ pasirinkite 1 pratimo gėrybes ir naudą, kurias teikia kiekviena paslauga.",
+      "pt": "Adicione os serviços ecossistémicos que produzem estes bens e benefícios. Em «Ligado a G&B», escolha os bens e benefícios do Exercício 1 para os quais cada serviço contribui.",
+      "it": "Aggiungere i servizi ecosistemici che producono questi beni e benefici. In «Collegato a G&B», scegliere i beni e benefici dell'Esercizio 1 a cui contribuisce ciascun servizio.",
+      "no": "Legg til økosystemtjenestene som gir disse godene og fordelene. Under «Koblet til G&F» velger du godene og fordelene fra øvelse 1 som hver tjeneste bidrar til.",
+      "el": "Προσθέστε τις οικοσυστημικές υπηρεσίες που παράγουν αυτά τα αγαθά και οφέλη. Στο «Συνδεδεμένο με Α&Ο», επιλέξτε τα αγαθά και οφέλη της Άσκησης 1 στα οποία συμβάλλει κάθε υπηρεσία."
     },
-    "modules.isa.complete_columns_u_aa_in_the_master_dat_sheet_link": {
-      "en": "Complete columns U-AA in the Master Data Sheet. Link MPF to ES from Exercise 2a.",
-      "es": "Complete las columnas U-AA en la Hoja de Datos Maestra. Vincule PFM con SE del Ejercicio 2a.",
-      "fr": "Remplissez les colonnes U-AA dans la Feuille de Données Principale. Liez PFM aux SE de l'Exercice 2a.",
-      "de": "Vervollständigen Sie die Spalten U-AA im Master-Datenblatt. Verknüpfen Sie MPF mit ÖL aus Übung 2a.",
-      "lt": "Užpildykite U-AA stulpelius Pagrindinėje duomenų lentelėje. Susieti JPF su EP iš Pratimo 2a.",
-      "pt": "Complete as colunas U-AA na Folha de Dados Mestre. Ligue PFM aos SE do Exercício 2a.",
-      "it": "Completare le colonne U-AA nel Foglio Dati Principale. Collegare PFM ai SE dell'Esercizio 2a.",
-      "no": "Fyll ut kolonnene U-AA i hoveddataarket. Koble MPF til ØT fra øvelse 2a.",
-      "el": "Ολοκληρώθηκε columns U-AA in the Master Data Sheet. Link MPF to ES from Exercise 2a."
+    "modules.isa.data_entry.instructions.ex2b": {
+      "en": "Add the marine processes and functions that sustain these ecosystem services. In \"Linked to ES\", choose the ecosystem services from Exercise 2a that each process supports.",
+      "es": "Añada los procesos y funciones marinos que sostienen estos servicios ecosistémicos. En «Vinculado a ES», elija los servicios ecosistémicos del Ejercicio 2a que sostiene cada proceso.",
+      "fr": "Ajoutez les processus et fonctions marins qui soutiennent ces services écosystémiques. Dans « Lié aux ES », choisissez les services écosystémiques de l'Exercice 2a que soutient chaque processus.",
+      "de": "Fügen Sie die marinen Prozesse und Funktionen hinzu, die diese Ökosystemleistungen tragen. Wählen Sie unter „Verknüpft mit ES“ die Ökosystemleistungen aus Übung 2a, die jeder Prozess trägt.",
+      "lt": "Pridėkite jūrinius procesus ir funkcijas, kurie palaiko šias ekosistemų paslaugas. Lauke „Susieta su ES“ pasirinkite 2a pratimo ekosistemų paslaugas, kurias palaiko kiekvienas procesas.",
+      "pt": "Adicione os processos e funções marinhos que sustentam estes serviços ecossistémicos. Em «Ligado a ES», escolha os serviços ecossistémicos do Exercício 2a que cada processo sustenta.",
+      "it": "Aggiungere i processi e le funzioni marine che sostengono questi servizi ecosistemici. In «Collegato a ES», scegliere i servizi ecosistemici dell'Esercizio 2a sostenuti da ciascun processo.",
+      "no": "Legg til de marine prosessene og funksjonene som opprettholder disse økosystemtjenestene. Under «Koblet til ØT» velger du økosystemtjenestene fra øvelse 2a som hver prosess opprettholder.",
+      "el": "Προσθέστε τις θαλάσσιες διεργασίες και λειτουργίες που στηρίζουν αυτές τις οικοσυστημικές υπηρεσίες. Στο «Συνδεδεμένο με ΥΟ», επιλέξτε τις οικοσυστημικές υπηρεσίες της Άσκησης 2a που στηρίζει κάθε διεργασία."
     },
     "modules.isa.complete_the_feedback_loop_by_linking_drivers_back": {
       "en": "Complete the feedback loop by linking Drivers back to Goods & Benefits.",
