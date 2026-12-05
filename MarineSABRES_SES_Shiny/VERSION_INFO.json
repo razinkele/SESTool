@@ -1,5 +1,5 @@
 {
-  "version": "1.37.4",
+  "version": "1.37.5",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
   "release_date": "2026-12-05",
   "release_type": "patch",
@@ -12,6 +12,7 @@
   "breaking_changes": false,
   "security_updates": false,
   "features": [
+    "Sign dialog: 'Remove this link' for each link (feedback P42) (1.37.5).",
     "SES Models library: the Martinique DA model (27 elements, 31 connections) (1.37.2).",
     "AI assistant: the connection review has a Back button; coming back with the same elements keeps the suggestions, amendments and approvals (1.37.2).",
     "Related Marine SABRES tools: the Dashboard, the About box and the guidebook link to the Demonstration Area Viewer (DA Viewer) and the LifeWatch ERIC HG&OG governance tool, each opening in a new tab; short pointers appear next to the PIMS demonstration-area selector, in the Getting Started recommendations, in the Governance context (D5.4) tab and in the AI assistant's country step (1.37.0).",
@@ -59,6 +60,8 @@
       "ML connection suggestions: batch graph-feature extraction computes paths, neighbours and centrality once per call instead of per pair; 2000 pairs on a 200-node network went from 35 s to 0.2 s with identical output (1.26.1)."
     ],
     "high": [
+      "AI assistant: Save merges its changes into the project instead of rewriting it; Standard Entry fields, IDs and links are kept (1.37.5).",
+      "Connection review: a changed list no longer replays the last Approve/Reject click onto another connection (1.37.5).",
       "AI assistant: an assistant with no changes of its own reloads the project after Standard Entry saves, so its Save no longer writes an old copy over that work (1.37.4).",
       "Network diagram PNG downloads are sharp and include labels (feedback P49) (1.37.4).",
       "AI assistant: loading a project into the assistant in the background triggered its auto-save, which rewrote the element tables and matrices; Standard Entry projects lost Stakeholder, Importance, Trend, Type and Mechanism on the first save of a session and on every reload (feedback P33) (1.37.3).",
@@ -112,7 +115,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.3",
+  "previous_version": "1.37.4",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }

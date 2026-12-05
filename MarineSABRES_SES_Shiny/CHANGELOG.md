@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.5] - 2026-12-05
+
+### Added
+- Sign dialog (Standard Entry and Import Data): each link has a "Remove this link" box. A removed link is left out and unticked from its Linked-to list (feedback P42).
+- Standard Entry: Exercise 0 has a line under its heading explaining that it sets the context (feedback P31).
+
+### Fixed
+- AI assistant: Save merges the assistant's changes into the project instead of rewriting it. Elements are matched by name; Stakeholder, Importance, Trend, Type, Mechanism, IDs and links made in Standard Entry are kept, and only what changed in the assistant is written. This fixes the known issue of 1.37.3 and 1.37.4. The first Save of a model built in the assistant, and the first Save after Start over, still write the whole model. Renaming an element in the assistant counts as removing it and adding a new one.
+- AI assistant: saving part-way no longer jumps to the last step, suggestions still waiting for review survive a Save, and responses saved by the assistant get IDs (Standard Entry no longer reports "IDs repaired" for them).
+- Connection review: when the list of suggested connections changes, the last Approve or Reject click is no longer replayed onto whichever connection now has that row number.
+- Model simplification: no stray "NULL" under the "no simplification yet" text.
+
 ## [1.37.4] - 2026-12-05
 
 ### Added
