@@ -2003,8 +2003,11 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
       }
       gb_d <- isa_data$adjacency_matrices$gb_d
       if (is.matrix(gb_d)) {
+        kept <- lc[-sel, , drop = FALSE]
+        kept_pairs <- paste(kept$GBID, kept$DriverID)
         for (i in sel) {
           g <- as.character(lc$GBID[i]); d <- as.character(lc$DriverID[i])
+          if (paste(g, d) %in% kept_pairs) next   # the same pair is still listed
           if (g %in% rownames(gb_d) && d %in% colnames(gb_d)) gb_d[g, d] <- ""
         }
         isa_data$adjacency_matrices$gb_d <- gb_d

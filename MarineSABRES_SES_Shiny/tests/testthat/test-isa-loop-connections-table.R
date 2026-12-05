@@ -78,3 +78,17 @@ test_that("the Strength header has no trailing colon", {
   tab <- format_loop_connections_table(loops, drivers, gbs, colon_i18n)
   expect_equal(names(tab)[3], "Stärke")
 })
+
+test_that("deleting one of two rows for the same pair keeps the saved cell", {
+  pd <- reactiveVal(list(data = list(isa_data = list())))
+  testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = tag_i18n), {
+    isa_data$drivers <- drivers
+    isa_data$goods_benefits <- gbs
+    isa_data$loop_connections <- rbind(loops, loops[1, ])   # D001 -> GB001 listed twice
+    session$setInputs(save_ex6 = 1)
+    session$setInputs(loop_connections_table_rows_selected = 3L)
+    session$setInputs(delete_loop = 1)
+    expect_equal(nrow(isa_data$loop_connections), 2)
+    expect_equal(isa_data$adjacency_matrices$gb_d["GB001", "D001"], "+medium:3")
+  })
+})
