@@ -638,6 +638,17 @@
       "no": "Velg fortegn for nye forbindelser",
       "el": "Επιλέξτε το πρόσημο των νέων συνδέσεων"
     },
+    "common.polarity.remove_link": {
+      "en": "Remove this link",
+      "es": "Eliminar este vínculo",
+      "fr": "Supprimer ce lien",
+      "de": "Diese Verbindung entfernen",
+      "lt": "Pašalinti šį ryšį",
+      "pt": "Remover esta ligação",
+      "it": "Rimuovi questo collegamento",
+      "no": "Fjern denne koblingen",
+      "el": "Αφαίρεση αυτής της σύνδεσης"
+    },
     "common.polarity.direct_import_blocked": {
       "en": "%d connections in the file have no sign. Use Review to choose them.",
       "es": "%d conexiones del archivo no tienen signo. Use Revisar para elegirlos.",

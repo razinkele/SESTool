@@ -310,16 +310,20 @@ import_data_server <- function(id, project_data_reactive, i18n, parent_session =
               # runs from the dialog's observer, outside the upload tryCatch
               tryCatch({
                 el <- recov$elements; am <- recov$adjacency_matrices
-                if (is.null(signs)) {
-                  for (k in seq_len(nrow(links))) {
-                    spec <- SIGN_LINK_SPECS[[links$matrix_key[k]]]
-                    if (is.null(spec)) next
-                    el[[spec$src]] <- untick_linked(el[[spec$src]], links$src_id[k], spec$col,
-                                                    links$tgt_id[k], target_df = el[[spec$tgt]])
-                  }
+                # Cancel leaves every link out; "remove" leaves out the ticked ones
+                parts <- if (is.null(signs)) {
+                  list(removed = links, signed = links[0, , drop = FALSE], signs = character(0))
                 } else {
-                  am <- apply_chosen_signs(am, links, signs)
+                  split_removed_links(links, signs)
                 }
+                rl <- parts$removed
+                for (k in seq_len(nrow(rl))) {
+                  spec <- SIGN_LINK_SPECS[[rl$matrix_key[k]]]
+                  if (is.null(spec)) next
+                  el[[spec$src]] <- untick_linked(el[[spec$src]], rl$src_id[k], spec$col,
+                                                  rl$tgt_id[k], target_df = el[[spec$tgt]])
+                }
+                am <- apply_chosen_signs(am, parts$signed, parts$signs)
                 finish_se_import(el, am)
               }, error = function(e) {
                 debug_log(paste("Import after sign choice failed:", e$message), "ERROR")
