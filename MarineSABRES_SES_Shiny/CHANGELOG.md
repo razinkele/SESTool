@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.2] - 2026-12-05
+
+### Added
+- SES Models library: the Martinique DA model (27 elements, 31 connections), with its source workbook and the script that builds it (`scripts/build_martinique_model.R`).
+- AI assistant: the connection review step has a Back button. Coming back with the same elements keeps the suggested connections, their amendments and the approvals (D6.2 #16).
+
+### Fixed
+- Standard Entry: auto-save stored only Exercise 1 (Goods & Benefits). Later exercises reached the project but never triggered a save, so a recovered or reloaded session came back with Goods & Benefits only. Every save now triggers the auto-save (feedback P46, P38).
+- Standard Entry: open "Linked to" fields kept their old choices when the exercise they point at changed. A renamed element kept its old name there, and a Pressure added before Exercise 2b was saved offered no MPFs. The fields now refresh, and ticks follow the element under its new name (feedback P41, P37).
+- AI assistant: when the elements changed after the connection review, old approvals could point at different connections in the regenerated list. They are now cleared with the list, and the assistant says so. Back also closes an open "Other" text box that hid the step's buttons (D6.2 #16).
+- CLD: links stored in a reverse-named adjacency matrix were left out of the diagram (3 of the Martinique model's 31 links).
+- SES Models library: the load confirmation dialog sat under the page backdrop and could not be clicked; it is now a standard dialog.
+- AI assistant: auto-saving a model loaded from the SES Models library rebuilt its connections from the assistant's own link types and dropped the rest (the Martinique model went from 31 links to 13). Library models now keep their connections, as Excel imports already did.
+- CI: the test runner installs libwebp, which the `ragg` package needs to build; without it the docx/pptx report tests could not run.
+
 ## [1.37.1] - 2026-11-20
 
 ### Changed

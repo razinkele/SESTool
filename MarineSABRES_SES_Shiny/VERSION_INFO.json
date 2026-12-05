@@ -1,7 +1,7 @@
 {
-  "version": "1.37.1",
+  "version": "1.37.2",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
-  "release_date": "2026-11-20",
+  "release_date": "2026-12-05",
   "release_type": "patch",
   "status": "stable",
   "minimum_r_version": "4.4.1",
@@ -12,6 +12,8 @@
   "breaking_changes": false,
   "security_updates": false,
   "features": [
+    "SES Models library: the Martinique DA model (27 elements, 31 connections) (1.37.2).",
+    "AI assistant: the connection review has a Back button; coming back with the same elements keeps the suggestions, amendments and approvals (1.37.2).",
     "Related Marine SABRES tools: the Dashboard, the About box and the guidebook link to the Demonstration Area Viewer (DA Viewer) and the LifeWatch ERIC HG&OG governance tool, each opening in a new tab; short pointers appear next to the PIMS demonstration-area selector, in the Getting Started recommendations, in the Governance context (D5.4) tab and in the AI assistant's country step (1.37.0).",
     "Evidenced polarity: a connection's sign is filled in only from evidence (an exact knowledge-base match with a source, a template, a sign in an imported file); otherwise you choose positive or negative before the connection is accepted, in the AI assistant review, import, Standard Entry, graphical creator and CLD editor (1.36.0).",
     "PowerPoint report: graphs. The CLD section adds a network diagram, the loops section the Loop Strength, Loop Types and Element Participation charts, and the leverage section a top-10 leverage chart (1.35.6).",
@@ -27,6 +29,10 @@
   ],
   "fixes": {
     "medium": [
+      "Standard Entry: open 'Linked to' fields kept old choices after the target exercise changed (a renamed element kept its old name; a Pressure added before Exercise 2b offered no MPFs); they now refresh and ticks follow the element (feedback P41, P37) (1.37.2).",
+      "AI assistant: after the elements changed, old approvals could point at different connections in the regenerated review; they are cleared with the list and the user is told (1.37.2).",
+      "CLD: links stored in a reverse-named adjacency matrix were left out of the diagram (1.37.2).",
+      "SES Models library: the load confirmation dialog sat under the page backdrop and could not be clicked (1.37.2).",
       "Reports: the PowerPoint loop slide and the Word and PowerPoint executive summaries always counted 2 feedback loops; they now count the detected loops (1.35.6).",
       "Card headers: titles in the blue card headers were dark blue on blue; they now take the header's white text (1.35.5).",
       "Loop Strength chart: the axis stopped below the longest bars so they ran past it; the legend no longer covers the bottom bar, bars show their score, and the dominance table is rounded to one decimal (1.35.5).",
@@ -53,6 +59,8 @@
       "ML connection suggestions: batch graph-feature extraction computes paths, neighbours and centrality once per call instead of per pair; 2000 pairs on a 200-node network went from 35 s to 0.2 s with identical output (1.26.1)."
     ],
     "high": [
+      "Standard Entry: auto-save stored only Exercise 1 (Goods & Benefits), so a recovered or reloaded session came back with Goods & Benefits only; every save now triggers the auto-save (feedback P46, P38) (1.37.2).",
+      "AI assistant: auto-saving a model loaded from the SES Models library dropped the connections the assistant does not propose (Martinique went from 31 links to 13); library models now keep their connections (1.37.2).",
       "CLD: a drag saved only the dragged node's position, and a reload then scattered every other node; a drag now saves every node's position, and partly saved positions (older projects) get the selected layout instead (1.36.3).",
       "Leverage analysis: calculating leverage points replaced the stored CLD with the full network, losing a saved simplification and every saved node position; the scores are now added to the stored CLD (1.36.3).",
       "SES Models library: signed connections that could not be placed (an element type the toolbox does not recognise, a type pair that is not a DAPSIWRM link, a repeated row) were dropped without a message; a warning now counts them (1.36.3).",
@@ -100,7 +108,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.0",
+  "previous_version": "1.37.1",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }
