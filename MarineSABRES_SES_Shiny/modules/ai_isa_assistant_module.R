@@ -237,6 +237,15 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
       # rewrites rv and must not re-trigger this observer.
       untouched <- isolate(!is.null(rv$recovered_snapshot) &&
                              identical(recovery_snapshot(rv), rv$recovered_snapshot))
+      # Nothing to reload when the project holds what the assistant holds,
+      # e.g. right after the assistant's own Save: a reload would renumber the
+      # rows under the review panel's approvals and rejections.
+      if (has_elements && untouched &&
+          isolate(isTRUE(tryCatch(project_matches_assistant(recovered_data$data$isa_data, rv),
+                                  error = function(e) FALSE)))) {
+        debug_log("[AI ISA] Project matches the assistant: no reload")
+        return()
+      }
 
       if (!has_elements || untouched) {
 

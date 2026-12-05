@@ -910,3 +910,47 @@ carry_pending_suggestions <- function(suggested, pending, elements) {
   }
   suggested
 }
+
+#' Does the project already hold exactly what the assistant holds?
+#'
+#' TRUE when every category has the same element names in the same order and
+#' the project's matrices have the same links (by element name, same sign) as
+#' the assistant's approved connections. The assistant then skips the reload
+#' after its own Save: rebuilding its lists would renumber the rows, and the
+#' review panel's approvals and rejections are row numbers. Descriptions,
+#' strength and confidence are not compared; a later assistant Save writes only
+#' what changed in the assistant, so a newer value in the project is kept.
+project_matches_assistant <- function(isa, rv) {
+  if (is.null(isa)) return(FALSE)
+  elements <- rv$elements
+  id2name <- character(0)
+  for (cat in names(AI_ISA_PROJECT_TABLES)) {
+    df <- isa[[AI_ISA_PROJECT_TABLES[[cat]]$key]]
+    proj <- character(0)
+    if (is.data.frame(df) && nrow(df)) {
+      nm_col <- intersect(c("Name", "name"), names(df))[1]
+      id_col <- intersect(c("ID", "id"), names(df))[1]
+      if (is.na(nm_col)) return(FALSE)
+      proj <- as.character(df[[nm_col]])
+      if (!is.na(id_col)) id2name[as.character(df[[id_col]])] <- proj
+    }
+    mine <- vapply(elements[[cat]] %||% list(), function(x) as.character(x$name %||% "")[1], character(1))
+    if (!identical(unname(proj), unname(mine))) return(FALSE)
+  }
+  sign_of <- function(v) substr(trimws(as.character(v)), 1, 1)
+  want <- .ai_isa_connection_cells(elements, rv$suggested_connections, rv$approved_connections)
+  want <- setNames(sign_of(want), names(want))
+  have <- character(0)
+  for (k in names(isa$adjacency_matrices %||% list())) {
+    x <- isa$adjacency_matrices[[k]]
+    if (!is.matrix(x) || length(x) == 0) next
+    lab <- function(v) ifelse(v %in% names(id2name), id2name[v], v)
+    idx <- which(!is.na(x) & nzchar(trimws(x)), arr.ind = TRUE)
+    for (i in seq_len(nrow(idx))) {
+      have[paste(k, lab(rownames(x)[idx[i, 1]]), lab(colnames(x)[idx[i, 2]]), sep = "|")] <-
+        sign_of(x[idx[i, 1], idx[i, 2]])
+    }
+  }
+  length(want) == length(have) && setequal(names(want), names(have)) &&
+    identical(unname(want[sort(names(want))]), unname(have[sort(names(have))]))
+}

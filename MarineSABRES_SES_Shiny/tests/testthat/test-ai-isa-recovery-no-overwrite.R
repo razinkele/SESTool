@@ -553,3 +553,41 @@ test_that("merge gives IDs to a table that has none instead of rewriting the pro
   expect_equal(out$data$isa_data$responses$id, "R001")   # the table's own (lowercase) column style
   expect_equal(out$data$isa_data$goods_benefits$Stakeholder, "Fishers")
 })
+
+test_that("the assistant's own Save does not reload it: rows keep their positions, a second Save changes nothing", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("noreload")), {
+    for (i in 1:3) session$flushReact()
+    add_ai_element(rv, "activities", "Fishing")
+    add_ai_element(rv, "pressures", "Abrasion")
+    add_ai_element(rv, "drivers", "Food security")
+    mk <- function(ft, fn, tt, tn, m) list(from_type = ft, from_index = 1, from_name = fn,
+                                         to_type = tt, to_index = 1, to_name = tn, polarity = "+",
+                                         strength = "medium", confidence = 3, matrix = m)
+    n0 <- length(rv$suggested_connections)
+    rv$suggested_connections <- c(rv$suggested_connections,
+      list(mk("activities", "Fishing", "pressures", "Abrasion", "a_p"),
+           mk("drivers", "Food security", "activities", "Fishing", "d_a"),
+           mk("welfare", "Fish catch", "drivers", "Food security", "gb_d")))
+    rv$approved_connections <- c(rv$approved_connections, n0 + 1:3)
+    session$setInputs(save_to_isa = 1)
+    for (i in 1:3) session$flushReact()
+    expect_gte(length(unlist(rv$approved_connections)), 3)
+    # the review panel rejects the second of the approved links (on_reject)
+    mid <- sort(unlist(rv$approved_connections))[2]
+    rv$approved_connections <- setdiff(unlist(rv$approved_connections), mid)
+    sug_before <- rv$suggested_connections
+    appr_before <- rv$approved_connections
+    session$setInputs(save_to_isa = 2)
+    for (i in 1:3) session$flushReact()
+    key <- function(cn) paste(cn$from_name, cn$to_name)
+    expect_identical(vapply(rv$suggested_connections, key, ""), vapply(sug_before, key, ""))
+    expect_identical(sort(unlist(rv$approved_connections)), sort(unlist(appr_before)))
+    after2 <- isolate(pd())$data$isa_data
+    session$setInputs(save_to_isa = 3)
+    for (i in 1:3) session$flushReact()
+    expect_identical(isolate(pd())$data$isa_data$adjacency_matrices, after2$adjacency_matrices)
+  })
+})
