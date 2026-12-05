@@ -375,10 +375,51 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
   # - Cell [i,j]: Connection from SOURCE[i] to TARGET[j]
   # DAPSIWRM FORWARD CAUSAL FLOW: Drivers → Activities → Pressures → Marine Processes → Ecosystem Services → Welfare
 
-  # Helper: get matrix by primary or alternate name
+  # Reverse-direction names (a_d = A->D, p_a = P->A, ...) are also the legacy
+  # aliases of the forward matrices. Classify each one present (see
+  # classify_reverse_matrix()):
+  #   "genuine" - SOURCE x TARGET in its own direction: drawn by step 13
+  #   "alias"   - forward links stored SOURCE x TARGET under the reverse name
+  #               (example_isa_data layout): drawn once as the forward matrix
+  #   "unknown" - no row/column names to tell: legacy handling, unchanged
+  #   "ignored" - forward twin present and the reverse is not genuine
+  reverse_pairs <- list(
+    list(rev = "a_d",    fwd = "d_a",    from = "A",   to = "D"),
+    list(rev = "p_a",    fwd = "a_p",    from = "P",   to = "A"),
+    list(rev = "mpf_p",  fwd = "p_mpf",  from = "MPF", to = "P"),
+    list(rev = "es_mpf", fwd = "mpf_es", from = "ES",  to = "MPF"),
+    list(rev = "gb_es",  fwd = "es_gb",  from = "GB",  to = "ES"),
+    list(rev = "d_gb",   fwd = "gb_d",   from = "D",   to = "GB"),
+    list(rev = "p_r",    fwd = "r_p",    from = "P",   to = "R")
+  )
+  prefix_key <- c(D = "drivers", A = "activities", P = "pressures", MPF = "marine_processes",
+                  ES = "ecosystem_services", GB = "goods_benefits", R = "responses")
+  prefix_n <- c(D = n_d, A = n_a, P = n_p, MPF = n_mpf, ES = n_es, GB = n_gb, R = n_r)
+  rev_class <- list()
+  for (rp in reverse_pairs) {
+    rev_mat <- adjacency_matrices[[rp$rev]]
+    if (is.null(rev_mat)) next
+    from_names <- isa_category_names(isa_data[[prefix_key[[rp$from]]]])
+    to_names <- isa_category_names(isa_data[[prefix_key[[rp$to]]]])
+    fwd_mat <- adjacency_matrices[[rp$fwd]]
+    rev_class[[rp$rev]] <- if (!is.null(fwd_mat)) {
+      if (is_genuine_reverse_matrix(rev_mat, fwd_mat, from_names, to_names)) "genuine" else "ignored"
+    } else {
+      classify_reverse_matrix(rev_mat, from_names, to_names)
+    }
+    debug_log(sprintf("Reverse-named matrix '%s': %s", rp$rev, rev_class[[rp$rev]]), "VISNETWORK")
+  }
+  # Legacy transposed handling applies only when the layout cannot be told
+  legacy_transpose <- function(rev) identical(rev_class[[rev]], "unknown")
+
+  # Helper: get matrix by primary or alternate name. A reverse-named alternate
+  # stands in for the forward matrix only when it is an alias (or unknown).
   get_matrix <- function(primary, alternate = NULL) {
     if (!is.null(adjacency_matrices[[primary]])) return(adjacency_matrices[[primary]])
-    if (!is.null(alternate) && !is.null(adjacency_matrices[[alternate]])) return(adjacency_matrices[[alternate]])
+    if (!is.null(alternate) && !is.null(adjacency_matrices[[alternate]]) &&
+        (is.null(rev_class[[alternate]]) || rev_class[[alternate]] %in% c("alias", "unknown"))) {
+      return(adjacency_matrices[[alternate]])
+    }
     NULL
   }
 
@@ -502,9 +543,11 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
   }
 
   # 10. Responses → Pressures (direct pressure mitigation)
-  if (!is.null(adjacency_matrices$r_p)) {
+  # A lone "p_r" alias (R x P links under the reverse name) stands in for r_p
+  mat_r_p <- if (identical(rev_class[["p_r"]], "alias")) adjacency_matrices$p_r else adjacency_matrices$r_p
+  if (!is.null(mat_r_p)) {
     edges_r_p <- process_adjacency_matrix(
-      adjacency_matrices$r_p,  # R×P (rows=R, cols=P): R→P connections
+      mat_r_p,  # R×P (rows=R, cols=P): R→P connections
       from_prefix = "R",
       to_prefix = "P",
       expected_rows = n_r,
@@ -537,6 +580,23 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
     edges <- bind_rows(edges, edges_r_r)
   }
 
+  # 13. Reverse-direction links (A->D, P->A, ...) classified "genuine" above:
+  # the Excel importer writes an off-framework link under its SOURCE_TARGET
+  # name (e.g. Pollution -> Local fisheries into "p_a"), with or without a
+  # forward twin. Drawn in their own direction, untransposed.
+  for (rp in reverse_pairs) {
+    if (identical(rev_class[[rp$rev]], "genuine")) {
+      debug_log(sprintf("Reading '%s' as %s -> %s links", rp$rev, rp$from, rp$to), "VISNETWORK")
+      edges <- bind_rows(edges, process_adjacency_matrix(
+        adjacency_matrices[[rp$rev]],
+        from_prefix = rp$from,
+        to_prefix = rp$to,
+        expected_rows = prefix_n[[rp$from]],
+        expected_cols = prefix_n[[rp$to]]
+      ))
+    }
+  }
+
   # === LEGACY MEASURE MATRICES ===
   # Support old m_* matrices from before measures were merged into responses
   # These should not appear in new templates, but handle them for backward compatibility
@@ -560,7 +620,7 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
   # === LEGACY/BACKWARD COMPATIBILITY ===
   # Support old matrix names for existing projects (will be converted on load)
   
-  if (!is.null(adjacency_matrices$gb_es) && is.null(adjacency_matrices$es_gb)) {
+  if (!is.null(adjacency_matrices$gb_es) && is.null(adjacency_matrices$es_gb) && legacy_transpose("gb_es")) {
     debug_log("WARNING: Found legacy matrix 'gb_es' - treating as forward flow 'es_gb'", "VISNETWORK")
     edges_legacy <- process_adjacency_matrix(
       t(adjacency_matrices$gb_es),  # Transpose to convert GB→ES to ES→GB
@@ -572,7 +632,7 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
     edges <- bind_rows(edges, edges_legacy)
   }
 
-  if (!is.null(adjacency_matrices$es_mpf) && is.null(adjacency_matrices$mpf_es)) {
+  if (!is.null(adjacency_matrices$es_mpf) && is.null(adjacency_matrices$mpf_es) && legacy_transpose("es_mpf")) {
     debug_log("WARNING: Found legacy matrix 'es_mpf' - treating as forward flow 'mpf_es'", "VISNETWORK")
     edges_legacy <- process_adjacency_matrix(
       t(adjacency_matrices$es_mpf),  # Transpose
@@ -584,7 +644,7 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
     edges <- bind_rows(edges, edges_legacy)
   }
 
-  if (!is.null(adjacency_matrices$mpf_p) && is.null(adjacency_matrices$p_mpf)) {
+  if (!is.null(adjacency_matrices$mpf_p) && is.null(adjacency_matrices$p_mpf) && legacy_transpose("mpf_p")) {
     debug_log("WARNING: Found legacy matrix 'mpf_p' - treating as forward flow 'p_mpf'", "VISNETWORK")
     edges_legacy <- process_adjacency_matrix(
       t(adjacency_matrices$mpf_p),  # Transpose
@@ -596,7 +656,7 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
     edges <- bind_rows(edges, edges_legacy)
   }
 
-  if (!is.null(adjacency_matrices$p_a) && is.null(adjacency_matrices$a_p)) {
+  if (!is.null(adjacency_matrices$p_a) && is.null(adjacency_matrices$a_p) && legacy_transpose("p_a")) {
     debug_log("WARNING: Found legacy matrix 'p_a' - treating as forward flow 'a_p'", "VISNETWORK")
     edges_legacy <- process_adjacency_matrix(
       t(adjacency_matrices$p_a),  # Transpose
@@ -608,7 +668,7 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
     edges <- bind_rows(edges, edges_legacy)
   }
 
-  if (!is.null(adjacency_matrices$a_d) && is.null(adjacency_matrices$d_a)) {
+  if (!is.null(adjacency_matrices$a_d) && is.null(adjacency_matrices$d_a) && legacy_transpose("a_d")) {
     debug_log("WARNING: Found legacy matrix 'a_d' - treating as forward flow 'd_a'", "VISNETWORK")
     edges_legacy <- process_adjacency_matrix(
       t(adjacency_matrices$a_d),  # Transpose
@@ -620,7 +680,7 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
     edges <- bind_rows(edges, edges_legacy)
   }
 
-  if (!is.null(adjacency_matrices$d_gb) && is.null(adjacency_matrices$gb_d)) {
+  if (!is.null(adjacency_matrices$d_gb) && is.null(adjacency_matrices$gb_d) && legacy_transpose("d_gb")) {
     debug_log("WARNING: Found legacy matrix 'd_gb' - treating as feedback 'gb_d'", "VISNETWORK")
     edges_legacy <- process_adjacency_matrix(
       t(adjacency_matrices$d_gb),  # Transpose
@@ -632,7 +692,7 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
     edges <- bind_rows(edges, edges_legacy)
   }
 
-  if (!is.null(adjacency_matrices$p_r) && is.null(adjacency_matrices$r_p)) {
+  if (!is.null(adjacency_matrices$p_r) && is.null(adjacency_matrices$r_p) && legacy_transpose("p_r")) {
     debug_log("WARNING: Found legacy matrix 'p_r' - treating as 'r_p'", "VISNETWORK")
     edges_legacy <- process_adjacency_matrix(
       t(adjacency_matrices$p_r),  # Transpose
@@ -721,6 +781,58 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
 
   debug_log(sprintf("Total edges: %d", nrow(edges)), "VISNETWORK")
   return(edges)
+}
+
+#' Element names of an ISA category frame ("Name" or "name" column)
+#' @keywords internal
+isa_category_names <- function(df) {
+  if (!is.data.frame(df) || !nrow(df)) return(character())
+  col <- intersect(c("Name", "name"), names(df))[1]
+  if (is.na(col)) character() else as.character(df[[col]])
+}
+
+#' Is a reverse-named matrix (e.g. "a_d") a genuine SOURCE x TARGET matrix?
+#'
+#' True only when the forward twin ("d_a") holds links, the reverse matrix holds
+#' links, its row names are all source elements and its column names all target
+#' elements, and its links are not just the forward links transposed (the legacy
+#' alias layout, see test-visnetwork-helpers.R).
+#' @keywords internal
+is_genuine_reverse_matrix <- function(rev_mat, fwd_mat, from_names, to_names) {
+  filled <- function(m) !is.na(m) & m != ""
+  if (!is.matrix(rev_mat) || !is.matrix(fwd_mat)) return(FALSE)
+  if (!any(filled(rev_mat)) || !any(filled(fwd_mat))) return(FALSE)
+  rn <- rownames(rev_mat); cn <- colnames(rev_mat)
+  if (is.null(rn) || is.null(cn) || !length(from_names) || !length(to_names)) return(FALSE)
+  if (!all(rn %in% from_names) || !all(cn %in% to_names)) return(FALSE)
+  # Mirror check: every reverse link equals the forward link at the transposed cell
+  fwd_t <- t(fwd_mat)
+  if (identical(dim(fwd_t), dim(rev_mat))) {
+    idx <- which(filled(rev_mat), arr.ind = TRUE)
+    if (all(filled(fwd_t)[idx] & fwd_t[idx] == rev_mat[idx])) return(FALSE)
+  }
+  TRUE
+}
+
+#' Classify a reverse-named matrix (e.g. "gb_es") that has no forward twin
+#'
+#' @param rev_mat the matrix stored under the reverse name
+#' @param from_names element names of the reverse name's source category (GB)
+#' @param to_names element names of its target category (ES)
+#' @return "genuine" (rows are source elements: GB -> ES links), "alias" (rows
+#'   are target elements: forward ES -> GB links stored SOURCE x TARGET, the
+#'   example_isa_data layout) or "unknown" (no names, no evidence, or both
+#'   readings fit). One matching axis is enough when the other reading has no
+#'   matching axis: example_isa_data's mpf_p names its rows "Physical
+#'   Disturbance" while the element is "Physical Disturbance from Anchoring".
+#' @keywords internal
+classify_reverse_matrix <- function(rev_mat, from_names, to_names) {
+  if (!is.matrix(rev_mat)) return("unknown")
+  rn <- rownames(rev_mat); cn <- colnames(rev_mat)
+  if (is.null(rn) || is.null(cn) || !length(from_names) || !length(to_names)) return("unknown")
+  genuine <- (all(rn %in% from_names)) + (all(cn %in% to_names))
+  alias <- (all(rn %in% to_names)) + (all(cn %in% from_names))
+  if (genuine > 0 && alias == 0) "genuine" else if (alias > 0 && genuine == 0) "alias" else "unknown"
 }
 
 #' Process adjacency matrix into edges dataframe
