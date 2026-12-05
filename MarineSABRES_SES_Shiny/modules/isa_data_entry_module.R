@@ -372,7 +372,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
       }
     }
 
-    # Ask for the signs of `links`; Confirm writes them, Cancel unticks them.
+    # Ask for the signs of `links`; Confirm writes them (and unticks the ones
+    # ticked "remove"), Cancel unticks them all.
     # Then every pending `after_done()` runs, the module syncs to project data,
     # and every pending `after_sync()` runs. `from_load = TRUE` (the load
     # observer) skips a link set that is already being asked. Returns FALSE
@@ -399,8 +400,10 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
           if (is.null(signs)) {
             untick_unsigned(links)
           } else {
+            parts <- split_removed_links(links, signs)
+            if (nrow(parts$removed) > 0) untick_unsigned(parts$removed)
             isa_data$adjacency_matrices <- apply_chosen_signs(isa_data$adjacency_matrices,
-                                                              links, signs)
+                                                              parts$signed, parts$signs)
           }
           for (f in afters) f()
           sync_to_project_data()
