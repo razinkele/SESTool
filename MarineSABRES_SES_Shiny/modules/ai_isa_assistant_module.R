@@ -177,6 +177,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
       last_save_time = NULL,  # Track last save timestamp
       auto_save_enabled = TRUE,  # Auto-save toggle
       auto_saved_step_10 = FALSE,  # Flag to prevent auto-save infinite loop
+      recovered_snapshot = NULL,   # state recovered from the project (Save skips it unchanged)
       show_text_input = FALSE,  # Flag to show text input when "Other" is selected
       render_counter = 0,  # Counter to force UI re-render for selection highlighting
       pending_sea_key = NULL   # Staging slot for confirm-regional-sea-change once-observer
@@ -385,6 +386,17 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
 
             # Set to step 11 (completed) since data was recovered
             rv$current_step <- 11
+            # The recovered state is the project itself: nothing new to save.
+            # Without this, reaching step 11 fired the one-time auto-save,
+            # which rewrote every element table and rebuilt the matrices in
+            # the assistant's format, even when the assistant was never
+            # opened (P33: a Standard Entry save lost Stakeholder, Importance,
+            # Trend, Type and Mechanism). The Save button still saves once
+            # something changes in the assistant.
+            rv$auto_saved_step_10 <- TRUE
+            # What was recovered: Save compares against this and writes
+            # nothing while the assistant holds only the project's own data.
+            rv$recovered_snapshot <- recovery_snapshot(rv)
 
             total_recovered <- sum(
               length(rv$elements$drivers),
@@ -2599,6 +2611,17 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
     # step-11 auto-save from re-firing; it used to block this save too, so
     # approvals and edits made after the auto-save were silently dropped.
     .do_manual_save <- function() {
+      # Nothing changed since the assistant loaded the project: writing it
+      # back would only convert it to the assistant's format and drop the
+      # fields the assistant does not keep (Stakeholder, Importance, Trend,
+      # Type, Mechanism, matrices keyed by ID).
+      if (!is.null(rv$recovered_snapshot) &&
+          identical(recovery_snapshot(rv), rv$recovered_snapshot)) {
+        debug_log("[AI ISA] Save skipped: nothing changed since recovery\n")
+        showNotification(i18n$t("modules.isa.ai_assistant.nothing_new_to_save"),
+                         type = "message", duration = 5)
+        return(invisible(NULL))
+      }
       tryCatch({
         current_data <- project_data_reactive()
         debug_log("[AI ISA] Retrieved project data for manual save\n")

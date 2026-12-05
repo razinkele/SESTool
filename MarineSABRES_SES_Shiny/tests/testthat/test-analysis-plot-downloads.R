@@ -45,6 +45,6 @@ test_that("simplify: the impact chart can be saved as PNG, and networks offer PN
     p <- impact_plot_obj()
     expect_s3_class(p, "ggplot")
     expect_gt(png_bytes(p), 1000)
-    expect_match(output$original_network, '"export"', fixed = TRUE)
+    expect_match(output$original_network, 'ses-png-export', fixed = TRUE)   # vis_export_png_hd (P49)
   })
 })

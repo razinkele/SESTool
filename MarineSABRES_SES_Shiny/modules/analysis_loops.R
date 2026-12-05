@@ -951,7 +951,7 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
         visEdges(smooth = list(enabled = TRUE, type = "curvedCW")) %>%
         visOptions(highlightNearest = TRUE) %>%
         visLayout(randomSeed = 123) %>%
-        visExport(type = "png", name = "loop", label = i18n$t("common.buttons.download_png"))
+        vis_export_png_hd(name = "loop", label = i18n$t("common.buttons.download_png"))
     })
 
     # Loop Narrative ----

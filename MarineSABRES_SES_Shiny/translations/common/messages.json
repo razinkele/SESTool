@@ -1330,6 +1330,17 @@
       "it": "Riepilogo",
       "no": "Sammendrag",
       "el": "Σύνοψη"
+    },
+    "modules.isa.ai_assistant.nothing_new_to_save": {
+      "en": "Nothing to save: nothing has changed in the assistant since it loaded your project.",
+      "es": "Nada que guardar: nada ha cambiado en el asistente desde que cargó su proyecto.",
+      "fr": "Rien à enregistrer : rien n'a changé dans l'assistant depuis qu'il a chargé votre projet.",
+      "de": "Nichts zu speichern: Im Assistenten hat sich seit dem Laden Ihres Projekts nichts geändert.",
+      "lt": "Nėra ką išsaugoti: asistente niekas nepasikeitė nuo tada, kai jis įkėlė jūsų projektą.",
+      "pt": "Nada para guardar: nada mudou no assistente desde que carregou o seu projeto.",
+      "it": "Niente da salvare: nell'assistente non è cambiato nulla da quando ha caricato il progetto.",
+      "no": "Ingenting å lagre: ingenting er endret i assistenten siden den lastet inn prosjektet ditt.",
+      "el": "Δεν υπάρχει κάτι για αποθήκευση: τίποτα δεν έχει αλλάξει στον βοηθό από τότε που φόρτωσε το έργο σας."
     }
   }
 }

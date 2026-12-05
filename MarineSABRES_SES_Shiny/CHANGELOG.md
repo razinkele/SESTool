@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.3] - 2026-12-05
+
+### Fixed
+- AI assistant: the assistant runs in every session, opened or not, and copies a project with elements into itself. That copy triggered its one-time auto-save, which rewrote every element table in the assistant's format and rebuilt the connection matrices. The first Standard Entry save of a session, and every reload of an existing project, lost Stakeholder, Importance, Trend, the chosen Type and the Exercise 2a Mechanism, and the matrices were re-keyed by element name. A project the assistant only loaded is no longer saved back (feedback P33).
+- AI assistant: pressing Save right after the assistant loaded a project, with nothing changed there, did the same rewrite. Save now writes nothing in that case and says so. Once anything changes in the assistant, Save saves as before.
+
+### Known issue
+- After a change in the AI assistant, its Save still rewrites the element tables in the assistant's format, and it writes the copy the assistant took when it loaded the project, so Standard Entry work done since then is replaced. Save in Standard Entry instead when you work there.
+
 ## [1.37.2] - 2026-12-05
 
 ### Added
