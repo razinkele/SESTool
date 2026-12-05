@@ -987,7 +987,8 @@ format_loop_connections_table <- function(loops, drivers, goods_benefits, i18n) 
                 "common.labels.high", "common.labels.very_high")[
                   suppressWarnings(as.integer(loops$Confidence))]
   connection <- if (n == 0) character() else
-    paste0(label_for(loops$DriverID, drivers), " \u2192 ", label_for(loops$GBID, goods_benefits))
+    # the direction the link is saved in: Goods & Benefits -> Driver (matrix gb_d)
+    paste0(label_for(loops$GBID, goods_benefits), " \u2192 ", label_for(loops$DriverID, drivers))
   out <- data.frame(
     connection,
     tr(unname(effect_key)),
