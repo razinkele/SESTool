@@ -2938,15 +2938,15 @@
       "el": "Ελεγξιμότητα"
     },
     "modules.isa.data_entry.common.effect": {
-      "en": "Climate change effects on marine ecosystems",
-      "es": "Efectos del cambio climático en ecosistemas marinos",
-      "fr": "Effets du changement climatique sur les écosystèmes marins",
-      "de": "Klimawandeleffekte auf marine Ökosysteme",
-      "lt": "Klimato kaitos poveikis jūrų ekosistemoms",
-      "pt": "Efeitos das mudanças climáticas em ecossistemas marinhos",
-      "it": "Effetti del cambiamento climatico sugli ecosistemi marini",
-      "no": "Klimaendringseffekter på marine økosystemer",
-      "el": "Επιπτώσεις κλιματικής αλλαγής στα θαλάσσια οικοσυστήματα"
+      "en": "Effect",
+      "es": "Efecto",
+      "fr": "Effet",
+      "de": "Wirkung",
+      "lt": "Poveikis",
+      "pt": "Efeito",
+      "it": "Effetto",
+      "no": "Effekt",
+      "el": "Επίδραση"
     },
     "modules.isa.data_entry.common.eg_commercial_fishing": {
       "en": "e.g., Commercial fishing",
@@ -4894,6 +4894,50 @@
       "it": "%1$d Risposte non sono collegate da alcun elemento di Beni e Benefici, quindi non rispondono a nessun risultato.",
       "no": "%1$d Respons(er) er ikke koblet fra noen Goder og fordeler, og reagerer derfor ikke på noe utfall.",
       "el": "%1$d Απόκριση(εις) δεν συνδέονται από κανένα Αγαθό & Όφελος, επομένως δεν ανταποκρίνονται σε κανένα αποτέλεσμα."
+    },
+    "modules.isa.data_entry.ex6.delete_selected": {
+      "en": "Delete selected",
+      "es": "Eliminar seleccionadas",
+      "fr": "Supprimer la sélection",
+      "de": "Auswahl löschen",
+      "lt": "Ištrinti pasirinktas",
+      "pt": "Eliminar selecionadas",
+      "it": "Elimina selezionate",
+      "no": "Slett valgte",
+      "el": "Διαγραφή επιλεγμένων"
+    },
+    "modules.isa.data_entry.ex6.no_loop_connections": {
+      "en": "No loop connections yet",
+      "es": "Todavía no hay conexiones de cierre del bucle",
+      "fr": "Aucune connexion de bouclage pour l'instant",
+      "de": "Noch keine Schleifenverbindungen",
+      "lt": "Ciklo ryšių dar nėra",
+      "pt": "Ainda não há ligações de fecho do ciclo",
+      "it": "Ancora nessuna connessione di chiusura del ciclo",
+      "no": "Ingen sløyfekoblinger ennå",
+      "el": "Δεν υπάρχουν ακόμη συνδέσεις κλεισίματος βρόχου"
+    },
+    "modules.isa.data_entry.ex6.select_loops_to_delete": {
+      "en": "Select one or more connections in the table first.",
+      "es": "Seleccione primero una o más conexiones en la tabla.",
+      "fr": "Sélectionnez d'abord une ou plusieurs connexions dans le tableau.",
+      "de": "Wählen Sie zuerst eine oder mehrere Verbindungen in der Tabelle aus.",
+      "lt": "Pirmiausia lentelėje pasirinkite vieną ar kelis ryšius.",
+      "pt": "Selecione primeiro uma ou mais ligações na tabela.",
+      "it": "Selezionare prima una o più connessioni nella tabella.",
+      "no": "Velg først én eller flere koblinger i tabellen.",
+      "el": "Επιλέξτε πρώτα μία ή περισσότερες συνδέσεις στον πίνακα."
+    },
+    "modules.isa.data_entry.ex6.loop_connections_deleted": {
+      "en": "loop connection(s) deleted",
+      "es": "conexión(es) del bucle eliminada(s)",
+      "fr": "connexion(s) de bouclage supprimée(s)",
+      "de": "Schleifenverbindung(en) gelöscht",
+      "lt": "ciklo ryšys (-iai) ištrintas (-i)",
+      "pt": "ligação(ões) do ciclo eliminada(s)",
+      "it": "connessione/i del ciclo eliminata/e",
+      "no": "sløyfekobling(er) slettet",
+      "el": "σύνδεση(-εις) βρόχου διαγράφηκε(-αν)"
     }
   }
 }
