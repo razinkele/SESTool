@@ -23,8 +23,9 @@ loops <- data.frame(DriverID = c("D001", "D002"), GBID = c("GB001", "GB002"),
 
 test_that("P44: the loop table names both elements next to their codes", {
   tab <- format_loop_connections_table(loops, drivers, gbs, tag_i18n)
-  expect_equal(tab[[1]], c("D001: Food demand → GB001: Fish catch",
-                           "D002: Jobs → GB002: Tourism income"))
+  # the saved direction: Goods & Benefits -> Driver (matrix gb_d)
+  expect_equal(tab[[1]], c("GB001: Fish catch → D001: Food demand",
+                           "GB002: Tourism income → D002: Jobs"))
   expect_equal(nrow(tab), 2)
 })
 
@@ -40,7 +41,7 @@ test_that("the loop table is translated: headers and values", {
 
 test_that("a connection to an element that no longer exists still shows its code", {
   tab <- format_loop_connections_table(loops, drivers[1, ], gbs, tag_i18n)
-  expect_equal(tab[[1]][2], "D002 → GB002: Tourism income")
+  expect_equal(tab[[1]][2], "GB002: Tourism income → D002")
 })
 
 test_that("P43: selected loop connections can be deleted, and their saved cells are cleared", {
