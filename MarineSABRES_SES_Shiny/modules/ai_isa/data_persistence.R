@@ -124,6 +124,9 @@ convert_to_isa_dataframe <- function(elements, element_type, id_prefix, type_lab
 convert_responses_to_isa <- function(elements) {
   if (length(elements$responses) > 0) {
     data.frame(
+      # an ID like every other table: without one Standard Entry "repaired"
+      # the IDs on every load and a later assistant Save could not merge
+      id = generate_element_id(ELEMENT_ID_PREFIX$responses, seq_along(elements$responses)),
       name = sapply(elements$responses, function(x) x$name),
       description = sapply(elements$responses, function(x) x$description %||% ""),
       indicator = ""
@@ -131,6 +134,7 @@ convert_responses_to_isa <- function(elements) {
     )
   } else {
     data.frame(
+      id = character(),
       name = character(),
       description = character(),
       indicator = character()
@@ -685,8 +689,13 @@ merge_into_project <- function(rv, current_data, base) {
                        stringsAsFactors = FALSE)
     }
     id_col <- col_of(df, c("ID", "id")); nm_col <- col_of(df, c("Name", "name"))
-    if (nrow(df) > 0 && (is.null(id_col) || is.null(nm_col))) return(NULL)
-    if (is.null(id_col)) { id_col <- "ID"; df$ID <- character(nrow(df)) }
+    if (nrow(df) > 0 && is.null(nm_col)) return(NULL)
+    if (is.null(id_col)) {
+      # a table saved without IDs (older assistant responses): number its rows
+      id_col <- if ("name" %in% names(df)) "id" else "ID"
+      df[[id_col]] <- if (nrow(df)) paste0(ELEMENT_ID_PREFIX[[cat]], sprintf("%03d", seq_len(nrow(df)))) else character()
+      df <- df[, c(id_col, setdiff(names(df), id_col)), drop = FALSE]
+    }
     if (is.null(nm_col)) { nm_col <- "Name"; df$Name <- character(nrow(df)) }
     ds_col <- col_of(df, c("Description", "description"))
     rows_nm <- as.character(df[[nm_col]])

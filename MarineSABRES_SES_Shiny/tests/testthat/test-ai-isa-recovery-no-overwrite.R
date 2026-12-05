@@ -509,3 +509,47 @@ test_that("suggestions still waiting for review survive a Save and the reload af
     expect_identical(isolate(pd())$data$isa_data, before$data$isa_data)
   })
 })
+
+test_that("an assistant-built model with responses: responses get IDs and later Saves still merge", {
+  pd <- shiny::reactiveVal(list(project_id = "resp", data = list(isa_data = list())))
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("resp")), {
+    for (i in 1:2) session$flushReact()
+    add_ai_element(rv, "welfare", "Fish catch")
+    add_ai_element(rv, "responses", "Fishing quotas")
+    session$setInputs(save_to_isa = 1)
+    for (i in 1:3) session$flushReact()
+    r <- isolate(pd())$data$isa_data$responses
+    idc <- intersect(c("ID", "id"), names(r))[1]
+    expect_false(is.na(idc))
+    expect_match(r[[idc]], "^R0*1$")
+    p <- isolate(pd()); gb <- p$data$isa_data$goods_benefits
+    sc <- intersect(c("Stakeholder", "stakeholder"), names(gb))[1]
+    gb[[sc]] <- "Fishers"; p$data$isa_data$goods_benefits <- gb; pd(p)
+    for (i in 1:3) session$flushReact()
+    add_ai_element(rv, "activities", "Fishing")
+    session$setInputs(save_to_isa = 2)
+    for (i in 1:3) session$flushReact()
+  })
+  a <- isolate(pd())$data$isa_data
+  sc <- intersect(c("Stakeholder", "stakeholder"), names(a$goods_benefits))[1]
+  expect_equal(a$goods_benefits[[sc]], "Fishers")
+})
+
+test_that("merge gives IDs to a table that has none instead of rewriting the project", {
+  p <- standard_entry_project()
+  p$data$isa_data$responses <- data.frame(name = "Fishing quotas", description = "", indicator = "",
+                                          stringsAsFactors = FALSE)
+  isa <- p$data$isa_data
+  base <- snapshot_of(isa)
+  base$elements$responses <- list(list(name = "Fishing quotas", description = "", timestamp = Sys.time()))
+  cur <- base
+  cur$elements$activities <- list(list(name = "Fishing", description = "", timestamp = Sys.time()))
+  rv <- list(elements = cur$elements, suggested_connections = list(), approved_connections = list(),
+             context = list())
+  out <- merge_into_project(rv, p, base)
+  expect_false(is.null(out))
+  expect_equal(out$data$isa_data$responses$id, "R001")   # the table's own (lowercase) column style
+  expect_equal(out$data$isa_data$goods_benefits$Stakeholder, "Fishers")
+})
