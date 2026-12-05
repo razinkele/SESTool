@@ -982,7 +982,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         ),
         wellPanel(
           p(strong(i18n$t("common.labels.purpose")), " ", i18n$t("modules.isa.identify_and_classify_the_goods_and_benefits_deriv")),
-          p(i18n$t("modules.isa.complete_columns_b_h_in_the_master_dat_sheet_each_"))
+          p(i18n$t("modules.isa.data_entry.instructions.ex1"))
         ),
 
         fluidRow(
@@ -1015,7 +1015,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         ),
         wellPanel(
           p(strong(i18n$t("common.labels.purpose")), " ", i18n$t("modules.isa.identify_ecosystem_services_that_contribute_to_eac")),
-          p(i18n$t("modules.isa.complete_columns_l_r_in_the_master_dat_sheet_link_"))
+          p(i18n$t("modules.isa.data_entry.instructions.ex2a"))
         ),
 
         fluidRow(
@@ -1048,7 +1048,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         ),
         wellPanel(
           p(strong(i18n$t("common.labels.purpose")), " ", i18n$t("modules.isa.identify_marine_processes_that_support_ecosystem_s")),
-          p(i18n$t("modules.isa.complete_columns_u_aa_in_the_master_dat_sheet_link"))
+          p(i18n$t("modules.isa.data_entry.instructions.ex2b"))
         ),
 
         fluidRow(
@@ -1081,7 +1081,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         ),
         wellPanel(
           p(strong(i18n$t("common.labels.purpose")), " ", i18n$t("modules.isa.identify_pressures_that_affect_marine_processes_an")),
-          p(i18n$t("modules.isa.complete_columns_ac_am_in_the_master_dat_sheet_lin"))
+          p(i18n$t("modules.isa.data_entry.instructions.ex3"))
         ),
 
         fluidRow(
@@ -1114,7 +1114,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         ),
         wellPanel(
           p(strong(i18n$t("common.labels.purpose")), " ", i18n$t("modules.isa.identify_human_activities_that_generate_pressures_")),
-          p(i18n$t("modules.isa.complete_columns_ao_ay_in_the_master_dat_sheet_lin"))
+          p(i18n$t("modules.isa.data_entry.instructions.ex4"))
         ),
 
         fluidRow(
@@ -1147,7 +1147,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         ),
         wellPanel(
           p(strong(i18n$t("common.labels.purpose")), " ", i18n$t("modules.isa.identify_the_underlying_drivers_that_motivate_huma")),
-          p(i18n$t("modules.isa.complete_columns_bc_bk_in_the_master_dat_sheet_lin"))
+          p(i18n$t("modules.isa.data_entry.instructions.ex5"))
         ),
 
         fluidRow(
