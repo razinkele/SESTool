@@ -4642,6 +4642,17 @@
       "no": "Elementene dine er endret, så forbindelsene er foreslått på nytt. Gå gjennom dem igjen.",
       "el": "Τα στοιχεία σας άλλαξαν, οπότε οι συνδέσεις προτάθηκαν ξανά. Ελέγξτε τες πάλι."
     },
+    "modules.isa.ai_assistant.connections_regenerated_kept_count": {
+      "en": "Your elements changed, so the connections were suggested again. The %d connections you had approved are kept; please review the new suggestions.",
+      "es": "Sus elementos cambiaron, así que las conexiones se han sugerido de nuevo. Se conservan las %d conexiones que había aprobado; revise las nuevas sugerencias.",
+      "fr": "Vos éléments ont changé : les connexions ont été proposées à nouveau. Les %d connexions que vous aviez approuvées sont conservées ; veuillez revoir les nouvelles suggestions.",
+      "de": "Ihre Elemente haben sich geändert, daher wurden die Verbindungen neu vorgeschlagen. Die %d Verbindungen, die Sie genehmigt hatten, bleiben erhalten; bitte prüfen Sie die neuen Vorschläge.",
+      "lt": "Jūsų elementai pasikeitė, todėl ryšiai pasiūlyti iš naujo. Jūsų patvirtinti ryšiai (%d) išsaugoti; peržiūrėkite naujus pasiūlymus.",
+      "pt": "Os seus elementos mudaram, por isso as conexões foram sugeridas novamente. As %d conexões que tinha aprovado são mantidas; reveja as novas sugestões.",
+      "it": "I vostri elementi sono cambiati, quindi le connessioni sono state proposte di nuovo. Le %d connessioni che avevate approvato sono mantenute; rivedete i nuovi suggerimenti.",
+      "no": "Elementene dine er endret, så forbindelsene er foreslått på nytt. De %d forbindelsene du hadde godkjent, beholdes; gå gjennom de nye forslagene.",
+      "el": "Τα στοιχεία σας άλλαξαν, οπότε οι συνδέσεις προτάθηκαν ξανά. Οι %d συνδέσεις που είχατε εγκρίνει διατηρούνται· ελέγξτε τις νέες προτάσεις."
+    },
     "modules.isa_data_entry.loop_diagram_title": {
       "en": "DAPSI(W)R(M) Loop Closure Diagram",
       "es": "Diagrama de Cierre de Bucle DAPSI(W)R(M)",

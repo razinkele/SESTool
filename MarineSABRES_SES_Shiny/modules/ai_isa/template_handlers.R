@@ -114,6 +114,14 @@ setup_template_handlers <- function(input, session, rv, i18n) {
     )
 
     rv$approved_connections <- seq_along(rv$suggested_connections)
+    # the fields the review, its lists and the Save read (templates write from/to)
+    rv$suggested_connections <- lapply(rv$suggested_connections, function(cn) {
+      cn$from_name <- cn$from_name %||% cn$from; cn$to_name <- cn$to_name %||% cn$to
+      cn$from_type <- cn$from_type %||% cn$from_category; cn$to_type <- cn$to_type %||% cn$to_category
+      cn
+    })
+    # the review step reuses these connections while the elements stay the same
+    rv$connections_elements_key <- ai_isa_elements_key(rv$elements)
     rv$current_step <- 11
     removeModal()
     showNotification(i18n$t("modules.isa.overfishing_template_loaded_with_example_connectio"), type = "message", duration = 5)
@@ -192,6 +200,14 @@ setup_template_handlers <- function(input, session, rv, i18n) {
     )
 
     rv$approved_connections <- seq_along(rv$suggested_connections)
+    # the fields the review, its lists and the Save read (templates write from/to)
+    rv$suggested_connections <- lapply(rv$suggested_connections, function(cn) {
+      cn$from_name <- cn$from_name %||% cn$from; cn$to_name <- cn$to_name %||% cn$to
+      cn$from_type <- cn$from_type %||% cn$from_category; cn$to_type <- cn$to_type %||% cn$to_category
+      cn
+    })
+    # the review step reuses these connections while the elements stay the same
+    rv$connections_elements_key <- ai_isa_elements_key(rv$elements)
     rv$current_step <- 11
     removeModal()
     showNotification(i18n$t("modules.isa.marine_pollution_template_loaded_with_example_conn"), type = "message", duration = 5)
@@ -267,6 +283,14 @@ setup_template_handlers <- function(input, session, rv, i18n) {
     )
 
     rv$approved_connections <- seq_along(rv$suggested_connections)
+    # the fields the review, its lists and the Save read (templates write from/to)
+    rv$suggested_connections <- lapply(rv$suggested_connections, function(cn) {
+      cn$from_name <- cn$from_name %||% cn$from; cn$to_name <- cn$to_name %||% cn$to
+      cn$from_type <- cn$from_type %||% cn$from_category; cn$to_type <- cn$to_type %||% cn$to_category
+      cn
+    })
+    # the review step reuses these connections while the elements stay the same
+    rv$connections_elements_key <- ai_isa_elements_key(rv$elements)
     rv$current_step <- 11
     removeModal()
     showNotification(i18n$t("modules.isa.coastal_tourism_template_loaded_with_example_conne"), type = "message", duration = 5)
@@ -344,6 +368,14 @@ setup_template_handlers <- function(input, session, rv, i18n) {
     )
 
     rv$approved_connections <- seq_along(rv$suggested_connections)
+    # the fields the review, its lists and the Save read (templates write from/to)
+    rv$suggested_connections <- lapply(rv$suggested_connections, function(cn) {
+      cn$from_name <- cn$from_name %||% cn$from; cn$to_name <- cn$to_name %||% cn$to
+      cn$from_type <- cn$from_type %||% cn$from_category; cn$to_type <- cn$to_type %||% cn$to_category
+      cn
+    })
+    # the review step reuses these connections while the elements stay the same
+    rv$connections_elements_key <- ai_isa_elements_key(rv$elements)
     rv$current_step <- 11
     removeModal()
     showNotification(i18n$t("modules.isa.ai_assistant.climate_change_template_loaded_with_example_connections"), type = "message", duration = 5)

@@ -23,6 +23,40 @@ ai_isa_elements_key <- function(elements) {
   }, character(1), USE.NAMES = FALSE)
 }
 
+# One key per connection: category and element name at both ends
+ai_isa_conn_key <- function(cn) {
+  paste(cn$from_type %||% cn$from_category %||% "", cn$from_name %||% cn$from %||% "",
+        cn$to_type %||% cn$to_category %||% "", cn$to_name %||% cn$to %||% "", sep = "|")
+}
+
+#' The approved connections that survive a change of the element set
+#'
+#' Approvals are positions in the suggested list. When the elements change and
+#' the list is suggested again, the approved connections whose two elements
+#' are still there are carried over by name (re-pointed at their elements'
+#' new positions), so no approval can land on a different connection and no
+#' approved link is dropped from the project on the next Save.
+carry_approved_connections <- function(suggested, approved, elements) {
+  names_of <- function(cat) vapply(elements[[cat]] %||% list(),
+                                   function(x) as.character(x$name %||% "")[1], character(1))
+  idx <- as.integer(unlist(approved))
+  idx <- idx[idx >= 1 & idx <= length(suggested)]
+  kept <- list(); seen <- character(0)
+  for (cn in suggested[idx]) {
+    cn$from_type <- cn$from_type %||% cn$from_category
+    cn$to_type   <- cn$to_type %||% cn$to_category
+    cn$from_name <- cn$from_name %||% cn$from
+    cn$to_name   <- cn$to_name %||% cn$to
+    if (is.null(cn$from_type) || is.null(cn$to_type) ||
+        !((cn$from_name %||% "") %in% names_of(cn$from_type)) ||
+        !((cn$to_name %||% "") %in% names_of(cn$to_type))) next
+    k <- ai_isa_conn_key(cn)
+    if (k %in% seen) next
+    kept <- c(kept, list(cn)); seen <- c(seen, k)
+  }
+  reindex_connections(kept, elements)
+}
+
 #' Setup Step Navigation Functions
 #'
 #' Creates and returns move_to_next_step and move_to_previous_step closures
@@ -110,15 +144,20 @@ setup_step_navigation <- function(rv, session, i18n, QUESTION_FLOW) {
             i18n$t("modules.isa.please_go_back_through_the_previous_steps_and_add_")
           )
         } else {
-          # A new set of connections starts a fresh review: approvals are
-          # positions in the suggested list, so old ones would name other
-          # connections (the review panel resets its own state the same way).
+          # A new set of connections: approvals are positions in the
+          # suggested list, so they are not reused as positions. The approved
+          # connections whose elements are still there are carried over by
+          # name, first in the new list and still approved; the rest is
+          # suggested afresh (the review panel starts a fresh review).
           had_review <- length(rv$approved_connections) > 0
+          kept <- carry_approved_connections(rv$suggested_connections, rv$approved_connections, rv$elements)
           rv$approved_connections <- list()
           rv$connections_elements_key <- elements_key
           if (had_review) {
-            showNotification(i18n$t("modules.isa.ai_assistant.connections_regenerated_after_change"),
-                             type = "warning", duration = 8)
+            showNotification(
+              if (length(kept)) sprintf(i18n$t("modules.isa.ai_assistant.connections_regenerated_kept_count"), length(kept))
+              else i18n$t("modules.isa.ai_assistant.connections_regenerated_after_change"),
+              type = "warning", duration = 8)
           }
 
           # Generate connections with progress indicator
@@ -133,17 +172,17 @@ setup_step_navigation <- function(rv, session, i18n, QUESTION_FLOW) {
             all_connections <- generate_connections(rv$elements, i18n = i18n)
             debug_log(sprintf("[AI ISA] generate_connections() returned %d connections\n", length(all_connections)))
 
+            # Carried-over approvals first; generated duplicates of them dropped
+            kept_keys <- vapply(kept, ai_isa_conn_key, character(1))
+            all_connections <- Filter(function(cn) !(ai_isa_conn_key(cn) %in% kept_keys), all_connections)
+
             # Limit to 200 connections for tabbed display (distributed across tabs)
             max_connections <- 200
-            if (length(all_connections) > max_connections) {
-              rv$suggested_connections <- all_connections[1:max_connections]
-              conn_count <<- max_connections
-              too_many <<- TRUE
-            } else {
-              rv$suggested_connections <- all_connections
-              conn_count <<- length(rv$suggested_connections)
-              too_many <<- FALSE
-            }
+            room <- max(0L, max_connections - length(kept))
+            too_many <<- length(all_connections) > room
+            rv$suggested_connections <- c(kept, utils::head(all_connections, room))
+            rv$approved_connections <- seq_along(kept)
+            conn_count <<- length(rv$suggested_connections)
 
             # Add a generation timestamp to force UI refresh
             attr(rv$suggested_connections, "generated_at") <- Sys.time()

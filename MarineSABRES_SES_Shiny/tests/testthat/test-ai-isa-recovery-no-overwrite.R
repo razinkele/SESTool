@@ -600,3 +600,27 @@ test_that("the assistant's own Save does not reload it: rows keep their position
     expect_identical(isolate(pd())$data$isa_data$adjacency_matrices, after2$adjacency_matrices)
   })
 })
+
+test_that("adding an element and going through the review again keeps the project's links on Save", {
+  pd <- shiny::reactiveVal(standard_entry_project())
+  cells_before <- local({
+    m <- isolate(pd())$data$isa_data$adjacency_matrices
+    sum(vapply(m, function(x) sum(nzchar(x[!is.na(x)])), 0))
+  })
+  expect_gt(cells_before, 0)
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n(),
+                         event_bus = create_event_bus("regen")), {
+    for (i in 1:3) session$flushReact()
+    review <- which(vapply(QUESTION_FLOW, function(s) s$type, "") == "connection_review") - 1L
+    rv$current_step <- review
+    move_to_previous_step()
+    add_ai_element(rv, "activities", "Fishing")
+    move_to_next_step()
+    expect_equal(rv$current_step, review)
+    session$setInputs(save_to_isa = 1)
+    for (i in 1:3) session$flushReact()
+  })
+  m <- isolate(pd())$data$isa_data$adjacency_matrices
+  expect_gte(sum(vapply(m, function(x) sum(nzchar(x[!is.na(x)])), 0)), cells_before)
+})
