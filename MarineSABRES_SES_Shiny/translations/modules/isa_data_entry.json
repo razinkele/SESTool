@@ -2090,6 +2090,17 @@
       "no": "Øvelse 0: Kompleksitet",
       "el": "Άσκηση 0: Πολυπλοκότητα"
     },
+    "modules.isa.data_entry.ex0.sets_context": {
+      "en": "This first step sets the context of your case: its scope, the period it covers, the people involved and how their welfare is affected. You add the elements and their links in the exercises that follow.",
+      "es": "Este primer paso establece el contexto de su caso: su alcance, el periodo que abarca, las personas implicadas y cómo se ve afectado su bienestar. Los elementos y sus vínculos se añaden en los ejercicios siguientes.",
+      "fr": "Cette première étape fixe le contexte de votre cas : son périmètre, la période couverte, les personnes concernées et la manière dont leur bien-être est affecté. Vous ajoutez les éléments et leurs liens dans les exercices suivants.",
+      "de": "Dieser erste Schritt legt den Rahmen Ihres Falls fest: seinen Umfang, den betrachteten Zeitraum, die beteiligten Menschen und wie ihr Wohlergehen betroffen ist. Die Elemente und ihre Verbindungen fügen Sie in den folgenden Übungen hinzu.",
+      "lt": "Šis pirmasis žingsnis nustato jūsų atvejo kontekstą: jo apimtį, laikotarpį, susijusius žmones ir tai, kaip paveikiama jų gerovė. Elementus ir jų ryšius pridėsite tolesniuose pratimuose.",
+      "pt": "Este primeiro passo define o contexto do seu caso: o seu âmbito, o período abrangido, as pessoas envolvidas e a forma como o seu bem-estar é afetado. Os elementos e as suas ligações são adicionados nos exercícios seguintes.",
+      "it": "Questo primo passo definisce il contesto del vostro caso: il suo ambito, il periodo considerato, le persone coinvolte e come ne viene influenzato il benessere. Gli elementi e i loro collegamenti si aggiungono negli esercizi successivi.",
+      "no": "Dette første steget fastsetter rammene for caset ditt: omfanget, perioden det gjelder, menneskene som er involvert og hvordan velferden deres påvirkes. Elementene og koblingene mellom dem legger du til i øvelsene som følger.",
+      "el": "Αυτό το πρώτο βήμα ορίζει το πλαίσιο της περίπτωσής σας: το εύρος της, την περίοδο που καλύπτει, τους ανθρώπους που εμπλέκονται και πώς επηρεάζεται η ευημερία τους. Τα στοιχεία και τις συνδέσεις τους τα προσθέτετε στις ασκήσεις που ακολουθούν."
+    },
     "modules.isa.data_entry.ex0.save_exercise_0": {
       "en": "Save Exercise 0",
       "es": "Guardar Ejercicio 0",
