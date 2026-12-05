@@ -62,6 +62,8 @@ analysis_simplify_ui <- function(id, i18n) {
             label = strong(i18n$t("modules.analysis.simplify.siso_encapsulation")),
             value = FALSE
           ),
+          # Plain explanation, visible before ticking (feedback P48)
+          helpText(style = "margin-top: -8px;", i18n$t("modules.analysis.simplify.plain_siso")),
           conditionalPanel(
             condition = sprintf("input['%s']", ns("method_siso")),
             div(
@@ -87,6 +89,8 @@ analysis_simplify_ui <- function(id, i18n) {
             label = strong(i18n$t("modules.analysis.simplify.remove_exogenous")),
             value = FALSE
           ),
+          # Plain explanation, visible before ticking (feedback P48)
+          helpText(style = "margin-top: -8px;", i18n$t("modules.analysis.simplify.plain_exogenous")),
           conditionalPanel(
             condition = sprintf("input['%s']", ns("method_exogenous")),
             div(
@@ -117,6 +121,8 @@ analysis_simplify_ui <- function(id, i18n) {
             label = strong(i18n$t("modules.analysis.simplify.filter_weak_connections")),
             value = FALSE
           ),
+          # Plain explanation, visible before ticking (feedback P48)
+          helpText(style = "margin-top: -8px;", i18n$t("modules.analysis.simplify.plain_weak")),
           conditionalPanel(
             condition = sprintf("input['%s']", ns("method_weak_edges")),
             div(
@@ -152,6 +158,8 @@ analysis_simplify_ui <- function(id, i18n) {
             label = strong(i18n$t("modules.analysis.simplify.remove_low_centrality")),
             value = FALSE
           ),
+          # Plain explanation, visible before ticking (feedback P48)
+          helpText(style = "margin-top: -8px;", i18n$t("modules.analysis.simplify.plain_low_centrality")),
           conditionalPanel(
             condition = sprintf("input['%s']", ns("method_low_centrality")),
             div(
@@ -195,6 +203,8 @@ analysis_simplify_ui <- function(id, i18n) {
             label = strong(i18n$t("modules.analysis.simplify.filter_by_element_type")),
             value = FALSE
           ),
+          # Plain explanation, visible before ticking (feedback P48)
+          helpText(style = "margin-top: -8px;", i18n$t("modules.analysis.simplify.plain_element_type")),
           conditionalPanel(
             condition = sprintf("input['%s']", ns("method_element_filter")),
             div(
@@ -353,6 +363,22 @@ analysis_simplify_ui <- function(id, i18n) {
                     tableOutput(ns("removed_edges_table"))
                   )
                 )
+              ),
+              # What the method names in the Reason column mean (feedback P48)
+              wellPanel(
+                h5(icon("info-circle"), i18n$t("modules.analysis.simplify.methods_explained")),
+                  tags$dl(
+                    tags$dt(i18n$t("modules.analysis.simplify.siso_encapsulation")),
+                    tags$dd(i18n$t("modules.analysis.simplify.plain_siso")),
+                    tags$dt(i18n$t("modules.analysis.simplify.remove_exogenous")),
+                    tags$dd(i18n$t("modules.analysis.simplify.plain_exogenous")),
+                    tags$dt(i18n$t("modules.analysis.simplify.filter_weak_connections")),
+                    tags$dd(i18n$t("modules.analysis.simplify.plain_weak")),
+                    tags$dt(i18n$t("modules.analysis.simplify.remove_low_centrality")),
+                    tags$dd(i18n$t("modules.analysis.simplify.plain_low_centrality")),
+                    tags$dt(i18n$t("modules.analysis.simplify.filter_by_element_type")),
+                    tags$dd(i18n$t("modules.analysis.simplify.plain_element_type"))
+                  )
               )
             ),
 
