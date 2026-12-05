@@ -41,6 +41,7 @@ some_elements <- function() {
   )
 }
 
+conn_key <- function(cn) paste(cn$from_type, cn$from_name, cn$to_type, cn$to_name, sep = "|")
 review_step <- function(flow) which(vapply(flow, function(s) s$type, "") == "connection_review") - 1L
 
 test_that("D6.2 #16: Back is offered on the connection review step", {
@@ -76,13 +77,14 @@ test_that("D6.2 #16: leaving the review and coming back unchanged keeps connecti
   })
 })
 
-test_that("D6.2 #16: a changed element set starts a fresh review, with no stale approvals", {
+test_that("D6.2 #16: a changed element set keeps the approvals on the same connections", {
   testServer(ai_isa_assistant_server,
              args = list(project_data_reactive = empty_project(), i18n = i18n_stub), {
     rv$elements <- some_elements()
     rv$current_step <- review_step(QUESTION_FLOW) - 1L
     move_to_next_step()
     rv$approved_connections <- c(1L, 2L)
+    kept_keys <- vapply(rv$suggested_connections[1:2], conn_key, "")
 
     move_to_previous_step()
     els <- rv$elements
@@ -90,9 +92,55 @@ test_that("D6.2 #16: a changed element set starts a fresh review, with no stale 
     rv$elements <- els
     move_to_next_step()
 
-    expect_length(unlist(rv$approved_connections), 0)
     expect_true(any(vapply(rv$suggested_connections,
                            function(cn) identical(cn$from_name, "Coastal development"), TRUE)))
+    # approvals follow their connections by name, never by position
+    approved_keys <- vapply(rv$suggested_connections[unlist(rv$approved_connections)], conn_key, "")
+    expect_setequal(approved_keys, kept_keys)
+    # and no connection is listed twice
+    all_keys <- vapply(rv$suggested_connections, conn_key, "")
+    expect_false(any(duplicated(all_keys)))
+  })
+})
+
+
+test_that("a changed element set drops only the approvals whose element is gone", {
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = empty_project(), i18n = i18n_stub), {
+    rv$elements <- some_elements()
+    rv$current_step <- review_step(QUESTION_FLOW) - 1L
+    move_to_next_step()
+    rv$approved_connections <- seq_along(rv$suggested_connections)
+    gone <- "Litter"
+    move_to_previous_step()
+    els <- rv$elements
+    els$pressures <- Filter(function(e) e$name != gone, els$pressures)
+    els$drivers <- c(els$drivers, list(list(name = "Coastal development")))
+    rv$elements <- els
+    move_to_next_step()
+    approved <- rv$suggested_connections[unlist(rv$approved_connections)]
+    expect_gt(length(approved), 0)
+    expect_false(any(vapply(approved, function(cn) gone %in% c(cn$from_name, cn$to_name), TRUE)))
+    # new suggestions wait for review
+    expect_gt(length(rv$suggested_connections), length(approved))
+  })
+})
+
+test_that("after a template load, Back and Finish with no change keep the connections and approvals", {
+  testServer(ai_isa_assistant_server,
+             args = list(project_data_reactive = empty_project(), i18n = i18n_stub), {
+    session$setInputs(template_overfishing = 1)
+    session$flushReact()
+    n <- length(rv$suggested_connections)
+    expect_gt(n, 0)
+    appr <- as.integer(unlist(rv$approved_connections))
+    before <- vapply(rv$suggested_connections, function(cn) paste(cn$from_name %||% cn$from, cn$to_name %||% cn$to), "")
+    rv$current_step <- review_step(QUESTION_FLOW)
+    move_to_previous_step()
+    move_to_next_step()
+    after <- vapply(rv$suggested_connections, function(cn) paste(cn$from_name %||% cn$from, cn$to_name %||% cn$to), "")
+    expect_identical(after, before)
+    expect_identical(as.integer(unlist(rv$approved_connections)), appr)
   })
 })
 

@@ -432,6 +432,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
               rv$suggested_connections <- carry_pending_suggestions(
                 rv$suggested_connections, pending_review, rv$elements)
             }
+            rv$connections_elements_key <- ai_isa_elements_key(rv$elements)
             rv$recovered_snapshot <- recovery_snapshot(rv)
 
             total_recovered <- sum(
