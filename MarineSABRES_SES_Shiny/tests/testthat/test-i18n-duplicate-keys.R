@@ -41,7 +41,7 @@ test_that("labels that collided now resolve to their own text", {
   expect_identical(tr[["modules.isa.data_entry.common.stakeholder"]]$en, "Stakeholder")
   expect_identical(tr[["modules.isa.data_entry.common.documentation"]]$en, "Documentation")
   expect_identical(tr[["modules.entry_point.role"]]$en, "Role:")
-  expect_identical(tr[["common.labels.driver_type"]]$lt, "Varomosios jėgos tipas")
+  expect_identical(tr[["common.labels.driver_type"]]$lt, "Veiksnio tipas")
 })
 
 test_that("the batch approve/reject messages take a count and a category in every language", {

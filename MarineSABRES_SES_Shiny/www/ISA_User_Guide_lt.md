@@ -93,7 +93,7 @@ ISA modulio sąsają sudaro:
 
 DAPSI(W)R(M) yra priežastinė sistema jūrinių socialinių-ekologinių sistemų analizei:
 
-- **D** - **Varomosios jėgos (Drivers):** Pagrindinės jėgos, motyvuojančios žmogaus veiklą (ekonominės, socialinės, technologinės, politinės)
+- **D** - **Veiksniai (Drivers):** Pagrindiniai veiksniai, skatinantys žmogaus veiklą (ekonominės, socialinės, technologinės, politinės)
 - **A** - **Veiklos (Activities):** Žmogaus naudojimasis jūrine ir pakrančių aplinka
 - **P** - **Spaudimai (Pressures):** Tiesioginiai stresoriai jūrinei aplinkai
 - **S** - **Būsenos pokyčiai (State Changes):** Ekosistemos būklės pokyčiai, pateikiami per:
@@ -108,7 +108,7 @@ DAPSI(W)R(M) yra priežastinė sistema jūrinių socialinių-ekologinių sistem�
 Sistema atvaizduoja priežastinę grandinę:
 
 ```
-Varomosios jėgos → Veiklos → Spaudimai → Būsenos pokyčiai (MPF → ES → Gerovė) → Atsakai
+Veiksniai → Veiklos → Spaudimai → Būsenos pokyčiai (MPF → ES → Gerovė) → Atsakai
     ↑                                                                                 ↓
     └──────────────────────── Grįžtamojo ryšio kilpa ──────────────────────────────────┘
 ```
@@ -133,16 +133,16 @@ Atlikite pratimus iš eilės geriausiam rezultatui:
 - Apibrėžkite savo atvejo studijos ribas ir kontekstą
 
 **2 fazė: Priežastinės grandinės sudarymas (Exercises 1-5)**
-- Dirbkite atgal nuo gerovės poveikio iki pagrindinių varomųjų jėgų
+- Dirbkite atgal nuo gerovės poveikio iki pagrindinių veiksnių
 - Exercise 1: Gėrybės ir nauda (ką žmonės vertina)
 - Exercise 2a: Ekosistemos paslaugos (kaip ekosistemos teikia naudą)
 - Exercise 2b: Jūriniai procesai (pagrindinės ekologinės funkcijos)
 - Exercise 3: Spaudimai (stresoriai ekosistemoje)
 - Exercise 4: Veiklos (žmogaus naudojimasis jūrine aplinka)
-- Exercise 5: Varomosios jėgos (jėgos, motyvuojančios veiklas)
+- Exercise 5: Veiksniai (veiksniai, skatinantys veiklas)
 
 **3 fazė: Kilpos uždarymas (Exercise 6)**
-- Sujunkite gėrybes ir naudą atgal su varomosiomis jėgomis, kurias jos veikia, kad sukurtumėte grįžtamojo ryšio kilpas
+- Sujunkite gėrybes ir naudą atgal su veiksniais, kuriuos jos veikia, kad sukurtumėte grįžtamojo ryšio kilpas
 
 **4 fazė: Vizualizacija (Exercises 7-9)**
 - Sukurkite Priežastinių Kilpų Diagramas Kumu programoje
@@ -410,11 +410,11 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 
 ---
 
-### Exercise 5: Varomosios jėgos, sukeliančios veiklas
+### Exercise 5: Veiksniai, sukeliantys veiklas
 
 **Tikslas:** Nustatyti pagrindines jėgas, motyvuojančias veiklas.
 
-**Ką įvesti kiekvienai varomajai jėgai:**
+**Ką įvesti kiekvienam veiksniui:**
 - **Pavadinimas:** Aiškus pavadinimas
 - **Tipas:** Ekonominis / Socialinis / Technologinis / Politinis / Aplinkos / Demografinis
 - **Aprašymas:** Kas yra ši jėga ir kaip ji veikia
@@ -422,16 +422,16 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 - **Tendencija:** Didėjanti / Stabili / Mažėjanti / Ciklinė / Neaiški
 - **Kontroliuojamumas:** Aukštas / Vidutinis / Žemas / Jokio
 
-**Varomųjų jėgų tipai:**
+**Veiksnių tipai:**
 - **Ekonominiai:** Rinkos paklausa, kainos, subsidijos, ekonominis augimas
 - **Socialiniai:** Kultūrinės tradicijos, vartotojų pasirinkimai, socialinės normos
 - **Technologiniai:** Žvejybos įrankių inovacijos, laivų efektyvumas, naujos technikos
 - **Politiniai:** Reguliavimas, valdymas, tarptautiniai susitarimai
-- **Aplinkos:** Klimato kaita, ekstremalūs orai (kaip prisitaikymo varomosios jėgos)
+- **Aplinkos:** Klimato kaita, ekstremalūs orai (kaip prisitaikymo veiksniai)
 - **Demografiniai:** Gyventojų skaičiaus augimas, urbanizacija, migracija
 
 **Kaip naudoti:**
-1. Spustelėkite „Pridėti varomąją jėgą"
+1. Spustelėkite „Pridėti veiksnį"
 2. Užpildykite laukus
 3. Pasirinkite, kokią veiklą(-as) motyvuoja ši jėga
 4. Įvertinkite tendenciją ir kontroliuojamumą
@@ -448,19 +448,19 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 **Patarimai:**
 - Pagalvokite, KODĖL žmonės užsiima veiklomis
 - Apsvarstykite ir stūmimo, ir traukimo veiksnius
-- Varomosios jėgos dažnai sąveikauja (ekonominė + technologinė + politinė)
+- Veiksniai dažnai sąveikauja (ekonominė + technologinė + politinė)
 - Vertinkite kontroliuojamumą sąžiningai
-- Varomosios jėgos dažnai yra geriausi intervencijos taškai
+- Veiksniai dažnai yra geriausi intervencijos taškai
 
 ---
 
-### Exercise 6: Kilpos uždarymas - Gėrybės ir nauda su Varomosiomis jėgomis
+### Exercise 6: Kilpos uždarymas - Gėrybės ir nauda su Veiksniais
 
-**Tikslas:** Sukurti grįžtamojo ryšio kilpas, sujungiant gėrybes ir naudą atgal su varomosiomis jėgomis, kurias jos veikia.
+**Tikslas:** Sukurti grįžtamojo ryšio kilpas, sujungiant gėrybes ir naudą atgal su veiksniais, kuriuos jos veikia.
 
 **Ką nustatyti:**
-- Kaip Gėrybių ir Naudos pokyčiai veikia Varomąsias jėgas?
-- Kaip Varomosios jėgos reaguoja į ekosistemos sąlygas?
+- Kaip Gėrybių ir Naudos pokyčiai veikia Veiksnius?
+- Kaip Veiksniai reaguoja į ekosistemos sąlygas?
 - Kurie grįžtamieji ryšiai yra stiprinantys (stiprinami)?
 - Kurie yra balansuojantys (stabilizuojantys)?
 
@@ -474,20 +474,20 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 
 **Kaip naudoti:**
 1. Peržiūrėkite kilpų jungčių sąsają
-2. Pasirinkite G&B-varomoji jėga jungtis, kuriančias reikšmingus grįžtamuosius ryšius
+2. Pasirinkite G&B-veiksnio jungtis, kuriančias reikšmingus grįžtamuosius ryšius
 3. Dokumentuokite, ar grįžtamieji ryšiai yra stiprinantys ar balansuojantys
 4. Spustelėkite „Išsaugoti Exercise 6"
 
 **Pavyzdžiai:**
 
-| Iš (G&B) | Į (Varomoji jėga) | Tipas | Paaiškinimas |
+| Iš (G&B) | Į (Veiksnys) | Tipas | Paaiškinimas |
 |-----------|--------------------|-------|--------------|
 | Mažėjanti žuvų žvejyba | Sumažėjusi žvejybos pajėgumas | Balansuojantis | Mažas pelnas stumia žvejus iš pramonės |
 | Pagerėjusi vandens kokybė | Politinė parama gamtosaugai | Stiprinantis | Sėkmė gimdo daugiau gamtosauginės politikos |
 | Pakrančių audrų žala | Ekosistemų atkūrimo politika | Balansuojantis | Nuostoliai sukelia apsaugines priemones |
 
 **Patarimai:**
-- Ne visos varomosios jėgos turi būti sujungtos atgal
+- Ne visi veiksniai turi būti sujungti atgal
 - Apsvarstykite laiko vėlavimus (metai, kol pasireiškia)
 - Suinteresuotųjų šalių žinios yra labai svarbios
 - Dokumentuokite kilpos tipą (R arba B)
@@ -516,7 +516,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 - Jūriniai procesai: Šviesiai mėlynos kapsulės
 - Spaudimai: Oranžiniai rombai
 - Veiklos: Žali šešiakampiai
-- Varomosios jėgos: Violetiniai aštuonkampiai
+- Veiksniai: Violetiniai aštuonkampiai
 
 #### Exercise 8: Nuo priežastinės logikos grandinių prie priežastinių kilpų
 
@@ -556,7 +556,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 **Endogenizacija:** Išorinių veiksnių įtraukimas į sistemos ribas
 
 **Ką daryti:**
-1. Peržiūrėkite išorines varomąsias jėgas
+1. Peržiūrėkite išorinius veiksnius
 2. Ar kurios nors gali būti paaiškintos veiksniais jūsų sistemos viduje?
 3. Pridėkite šiuos vidinius grįžtamuosius ryšius
 4. Dokumentuokite „Endogenizacijos pastabose"
@@ -578,7 +578,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 1. Naudokite „Pagrindinių priežasčių" sąsają
 2. Identifikuokite elementus su daug išeinančių jungčių
 3. Atsekite nuo problemų iki pagrindinių priežasčių
-4. Sutelkite dėmesį į varomąsias jėgas ir veiklas
+4. Sutelkite dėmesį į veiksnius ir veiklas
 
 **Svertų taškų identifikavimas:**
 1. Naudokite „Svertų taškų" sąsają
@@ -628,7 +628,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 
 **Kaip sukurti BOT grafikus:**
 
-1. **Pasirinkite elemento tipą:** Rinkitės iš išskleidžiamojo sąrašo (Gėrybės ir Nauda / ES / MPF / Spaudimai / Veiklos / Varomosios jėgos)
+1. **Pasirinkite elemento tipą:** Rinkitės iš išskleidžiamojo sąrašo (Gėrybės ir Nauda / ES / MPF / Spaudimai / Veiklos / Veiksniai)
 2. **Pasirinkite konkretų elementą:** Pasirinkite, kurį elementą grafiškai atvaizduoti
 3. **Pridėkite duomenų taškus:**
    - Metai
@@ -701,7 +701,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 - Jūriniai procesai: Šviesiai mėlynos kapsulės
 - Spaudimai: Oranžiniai rombai
 - Veiklos: Žali šešiakampiai
-- Varomosios jėgos: Violetiniai aštuonkampiai
+- Veiksniai: Violetiniai aštuonkampiai
 
 ### Darbas su diagrama
 
@@ -709,7 +709,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 - Automatinis išdėstymas: Leiskite Kumu surikiuoti elementus
 - Rankinis: Vilkite elementus į norimas pozicijas
 - Žiedinis: Pabrėžkite kilpų struktūrą
-- Hierarchinis: Parodykite priežastinį srautą nuo varomųjų jėgų iki gerovės
+- Hierarchinis: Parodykite priežastinį srautą nuo veiksnių iki gerovės
 
 **Informacijos pridėjimas:**
 - Spustelėkite bet kurį elementą, kad redaguotumėte savybes
@@ -723,7 +723,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 4. Pažymėkite kilpas (pvz., „R1: Peržvejojimo spiralė", „B1: Kokybės atstatymas")
 
 **Filtrai ir peržiūros:**
-- Filtruokite pagal elemento tipą (rodyti tik Varomąsias jėgas)
+- Filtruokite pagal elemento tipą (rodyti tik Veiksnius)
 - Filtruokite pagal svarbą, patikimumą ir kt.
 - Sukurkite kelias peržiūras (visa sistema, pagrindinės kilpos, posistemės)
 - Išsaugokite peržiūras pristatymams
@@ -879,7 +879,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 ### CLD kūrimo patarimai
 
 **Išdėstymas:**
-- Išdėstykite priežastiniu srautu: Varomosios jėgos → Veiklos → Spaudimai → Būsena → Gerovė
+- Išdėstykite priežastiniu srautu: Veiksniai → Veiklos → Spaudimai → Būsena → Gerovė
 - Aiškiai parodykite grįžtamojo ryšio kilpas
 - Minimizuokite briaunų susikirtimus skaitomumui
 
@@ -1015,13 +1015,13 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 
 **BOT (Elgsena laike) grafikas:** Laiko eilutės grafikas, rodantis, kaip rodiklis keičiasi laikui bėgant
 
-**Priežastinė grandinė:** Linijinė priežasties-pasekmės ryšių seka (pvz., Varomosios jėgos → Veiklos → Spaudimai)
+**Priežastinė grandinė:** Linijinė priežasties-pasekmės ryšių seka (pvz., Veiksniai → Veiklos → Spaudimai)
 
 **Priežastinių kilpų diagrama (CLD):** Vizualinis tinklas, rodantis elementus ir jų priežastinius ryšius, įskaitant grįžtamojo ryšio kilpas
 
-**DAPSI(W)R(M):** Varomosios jėgos-Veiklos-Spaudimai-Būsena(Gerovė)-Atsakai(Priemonės) sistema
+**DAPSI(W)R(M):** Veiksniai-Veiklos-Spaudimai-Būsena(Gerovė)-Atsakai(Priemonės) sistema
 
-**Varomosios jėgos (D):** Pagrindinės jėgos, motyvuojančios veiklas (ekonominės, socialinės, politinės, technologinės)
+**Veiksniai (D):** Pagrindiniai veiksniai, skatinantys veiklas (ekonominės, socialinės, politinės, technologinės)
 
 **Ekosistemos paslaugos (ES):** Ekosistemų gebėjimas generuoti naudą žmonėms
 
@@ -1051,7 +1051,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 
 **Atsakai (R):** Visuomenės veiksmai problemoms spręsti
 
-**Pagrindinė priežastis:** Fundamentali varomoji jėga arba veikla priežastinės grandinės pradžioje
+**Pagrindinė priežastis:** Fundamentalus veiksnys arba veikla priežastinės grandinės pradžioje
 
 **Socialinė-ekologinė sistema (SES):** Integruota žmonių ir gamtos sistema su abipusiais grįžtamaisiais ryšiais
 
@@ -1071,7 +1071,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 - [ ] Exercise 2b: Identifikuoti Jūrinius procesus ir funkcionavimą
 - [ ] Exercise 3: Identifikuoti Spaudimus
 - [ ] Exercise 4: Identifikuoti Veiklas
-- [ ] Exercise 5: Identifikuoti Varomąsias jėgas
+- [ ] Exercise 5: Identifikuoti Veiksnius
 - [ ] Exercise 6: Uždaryti grįžtamojo ryšio kilpas
 - [ ] Exercise 7: Sukurti CLD Kumu
 - [ ] Exercise 8: Identifikuoti priežastines kilpas

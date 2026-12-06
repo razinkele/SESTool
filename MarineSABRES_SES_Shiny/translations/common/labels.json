@@ -27,7 +27,7 @@
       "es": "Impulsores",
       "fr": "Facteurs",
       "de": "Treiber",
-      "lt": "Varomosios jėgos",
+      "lt": "Veiksniai",
       "pt": "Fatores",
       "it": "Fattori",
       "no": "Drivkrefter",
@@ -343,7 +343,7 @@
     },
     "common.labels.driver_type": {
       "en": "Driver type",
-      "lt": "Varomosios jėgos tipas",
+      "lt": "Veiksnio tipas",
       "es": "Tipo de impulsor",
       "fr": "Type de facteur",
       "de": "Treibertyp",

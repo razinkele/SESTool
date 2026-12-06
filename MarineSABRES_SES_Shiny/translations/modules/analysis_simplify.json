@@ -1831,7 +1831,7 @@
       "es": "Elimina elementos que afectan a otros pero no son afectados por nada del modelo (solo tienen vínculos de salida), como impulsores externos. Exógeno significa que viene de fuera del sistema.",
       "fr": "Supprime les éléments qui agissent sur d'autres mais ne subissent rien dans le modèle (ils n'ont que des liens sortants), comme des moteurs externes. Exogène signifie venant de l'extérieur du système.",
       "de": "Entfernt Elemente, die andere beeinflussen, aber im Modell von nichts beeinflusst werden (nur ausgehende Verbindungen), etwa externe Treiber. Exogen bedeutet von außerhalb des Systems kommend.",
-      "lt": "Pašalina elementus, kurie veikia kitus, bet modelyje jų niekas neveikia (turi tik išeinančius ryšius), pvz., išorines varomąsias jėgas. Egzogeninis reiškia ateinantis iš sistemos išorės.",
+      "lt": "Pašalina elementus, kurie veikia kitus, bet modelyje jų niekas neveikia (turi tik išeinančius ryšius), pvz., išorinius veiksnius. Egzogeninis reiškia ateinantis iš sistemos išorės.",
       "pt": "Remove elementos que afetam outros mas não são afetados por nada no modelo (só têm ligações de saída), como fatores externos. Exógeno significa que vem de fora do sistema.",
       "it": "Rimuove gli elementi che influenzano altri ma non sono influenzati da nulla nel modello (hanno solo collegamenti in uscita), come i fattori esterni. Esogeno significa proveniente dall'esterno del sistema.",
       "no": "Fjerner elementer som påvirker andre, men ikke påvirkes av noe i modellen (de har bare utgående koblinger), som eksterne drivkrefter. Eksogen betyr som kommer utenfra systemet.",
