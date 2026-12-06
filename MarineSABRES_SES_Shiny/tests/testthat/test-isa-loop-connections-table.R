@@ -93,3 +93,17 @@ test_that("deleting one of two rows for the same pair keeps the saved cell", {
     expect_equal(isa_data$adjacency_matrices$gb_d["GB001", "D001"], "+medium:3")
   })
 })
+
+test_that("the Exercise 6 form puts the good/benefit before the driver, the saved direction", {
+  pd <- reactiveVal(list(data = list(isa_data = list())))
+  testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = tag_i18n), {
+    isa_data$drivers <- drivers
+    isa_data$goods_benefits <- gbs
+    html <- as.character(output$loop_connections$html %||% output$loop_connections)
+    gb_at <- regexpr("loop_gb\"", html, fixed = TRUE)
+    driver_at <- regexpr("loop_driver\"", html, fixed = TRUE)
+    expect_gt(gb_at, 0)
+    expect_gt(driver_at, 0)
+    expect_lt(gb_at, driver_at)   # read left to right: Goods/Benefit -> Driver
+  })
+})

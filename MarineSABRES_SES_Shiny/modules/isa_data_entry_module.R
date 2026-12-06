@@ -1908,15 +1908,16 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
                             paste0(isa_data$goods_benefits$ID, ": ", isa_data$goods_benefits$Name))
 
       tagList(
+        # Goods/Benefit first: the link is saved from the benefit to the driver (gb_d)
         fluidRow(
           column(3,
-            selectInput(ns("loop_driver"), i18n$t("modules.isa.data_entry.ex1.driver"), choices = driver_choices)
+            selectInput(ns("loop_gb"), i18n$t("modules.isa.data_entry.ex789.goodsbenefit"), choices = gb_choices)
           ),
           column(1,
             div(style = "text-align: center; padding-top: 25px;", "→")
           ),
           column(3,
-            selectInput(ns("loop_gb"), i18n$t("modules.isa.data_entry.ex789.goodsbenefit"), choices = gb_choices)
+            selectInput(ns("loop_driver"), i18n$t("modules.isa.data_entry.ex1.driver"), choices = driver_choices)
           ),
           column(2,
             selectInput(ns("loop_effect"), i18n$t("modules.isa.data_entry.common.effect"),

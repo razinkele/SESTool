@@ -142,7 +142,7 @@ Folgen Sie den Übungen der Reihe nach für beste Ergebnisse:
 - Exercise 5: Treibende Kräfte (Kräfte, die Aktivitäten motivieren)
 
 **Phase 3: Schließen der Schleife (Exercise 6)**
-- Verbinden Sie Güter und Vorteile zurück mit den treibenden Kräften, die sie beeinflussen, um Rückkopplungsschleifen zu erstellen
+- Verbinden Sie Güter und Vorteile zurück mit den treibenden Kräften, auf die sie Einfluss haben, um Rückkopplungsschleifen zu erstellen
 
 **Phase 4: Visualisierung (Exercises 7-9)**
 - Erstellen Sie Kausale Schleifendiagramme in Kumu
@@ -456,7 +456,7 @@ Interessengruppen: Kommerzielle Fischer, Küstengemeinden, Verarbeiter,
 
 ### Exercise 6: Schließen der Schleife - Güter und Vorteile zu treibenden Kräften
 
-**Zweck:** Rückkopplungsschleifen erstellen, indem Güter und Vorteile zurück mit den treibenden Kräften verbunden werden, die sie beeinflussen.
+**Zweck:** Rückkopplungsschleifen erstellen, indem Güter und Vorteile zurück mit den treibenden Kräften verbunden werden, auf die sie Einfluss haben.
 
 **Was zu identifizieren ist:**
 - Wie beeinflussen Veränderungen bei Gütern und Vorteilen die treibenden Kräfte?
