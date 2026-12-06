@@ -204,3 +204,88 @@ test_that("Start over allows pre-selection again", {
       expect_length(rv$prefilled, 0)
     }))
 })
+
+test_that("an assistant holding a recovered project pre-selects nothing", {
+  with_fixed_suggestions(
+    testServer(ai_isa_assistant_server,
+               args = list(project_data_reactive = project_with(list(needs = "employment")), i18n = i18n_stub), {
+      rv$context$regional_sea <- "baltic"
+      rv$recovered_snapshot <- list(elements = list())     # following a recovered project
+      rv$current_step <- step_of("drivers", QUESTION_FLOW)
+      session$flushReact()
+      expect_length(rv$elements$drivers, 0)
+    }))
+})
+
+test_that("a saved and reloaded assistant session keeps the user's deselections", {
+  with_fixed_suggestions(
+    testServer(ai_isa_assistant_server,
+               args = list(project_data_reactive = project_with(list(needs = "employment")), i18n = i18n_stub), {
+      rv$context$regional_sea <- "baltic"
+      rv$current_step <- step_of("drivers", QUESTION_FLOW)
+      session$flushReact()
+      rv$elements$drivers <- list()                        # the user removed them all
+      saved <- get_session_data(rv)
+      rv$prefill_applied <- character(0); rv$prefilled <- list()
+      rv$current_step <- 0; session$flushReact()
+      restore_session_data(rv, saved)
+      session$flushReact()
+      expect_length(rv$elements$drivers, 0)
+      expect_true("drivers" %in% rv$prefill_applied)
+      # a session saved before the record existed counts as done
+      old <- saved; old$prefill_applied <- NULL
+      rv$current_step <- 0; session$flushReact()
+      restore_session_data(rv, old)
+      session$flushReact()
+      expect_length(rv$elements$drivers, 0)
+    }))
+})
+
+test_that("answers changed while a step is open do not reorder its buttons", {
+  proj <- project_with(list(needs = "employment"))
+  with_fixed_suggestions(
+    testServer(ai_isa_assistant_server, args = list(project_data_reactive = proj, i18n = i18n_stub), {
+      rv$context$regional_sea <- "baltic"
+      rv$current_step <- step_of("drivers", QUESTION_FLOW)
+      session$flushReact()
+      pd <- proj(); pd$data$entry_point <- list(needs = "welfare"); proj(pd)   # Getting Started redone
+      rv$render_counter <- rv$render_counter + 1                               # a re-render
+      session$flushReact()
+      html <- paste(as.character(output$quick_options$html), collapse = "")
+      expect_match(html, paste0(session$ns("quick_opt_1"), "[^>]*>[^<]*Employment"))
+    }))
+})
+
+test_that("the notice names the Getting Started page as the menu does", {
+  i18n_pg <- list(t = function(key, ...) switch(key,
+    common.misc.step_d_of_d = "Step %d of %d",
+    ui.sidebar.getting_started = "Kom i gang",
+    modules.isa.ai_assistant.prefilled_from_getting_started = "Fra {page}.",
+    key), get_translation_language = function() "no")
+  with_fixed_suggestions(
+    testServer(ai_isa_assistant_server,
+               args = list(project_data_reactive = project_with(list(needs = "employment")), i18n = i18n_pg), {
+      rv$context$regional_sea <- "baltic"
+      rv$current_step <- step_of("drivers", QUESTION_FLOW)
+      session$flushReact()
+      html <- paste(as.character(output$quick_options$html), collapse = "")
+      expect_match(html, "Fra Kom i gang.", fixed = TRUE)
+    }))
+})
+
+test_that("at beginner level pre-selection stops at the per-category limit", {
+  skip_if_not(exists("get_level_config"), "user level config not loaded")
+  lim <- get_level_config("beginner")$max_elements_per_category
+  skip_if(is.null(lim) || lim == 0L, "no beginner limit")
+  with_fixed_suggestions(
+    testServer(ai_isa_assistant_server,
+               args = list(project_data_reactive = project_with(list(needs = c("employment", "welfare", "enjoyment"))),
+                           i18n = i18n_stub, user_level_reactive = reactive("beginner")), {
+      rv$context$regional_sea <- "baltic"
+      rv$current_step <- step_of("drivers", QUESTION_FLOW)
+      session$flushReact()
+      expect_length(rv$elements$drivers, lim)
+      expect_identical(names_of(rv$elements$drivers),
+                       head(c("Coastal protection", "Employment", "Recreation and tourism", "Trade and commerce"), lim))
+    }))
+})

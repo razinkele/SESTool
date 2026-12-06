@@ -1569,7 +1569,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
             return_sources = TRUE
           )
           suggestions <- order_by_entry_point(suggestion_result$suggestions,
-                                              step_info$target, getting_started_answers())
+                                              step_info$target, answers_for(step_info$target))
           suggestion_sources <- suggestion_result$sources
 
           debug_log(sprintf("Context suggestions: %d for %s", length(suggestions), step_info$target),
@@ -1748,6 +1748,21 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
     getting_started_answers <- function() {
       tryCatch(isolate(project_data_reactive())$data$entry_point, error = function(e) NULL)
     }
+    # The answers are read once per category, the first time its step needs
+    # them, and that copy is used by the renderer, the click handler and the
+    # pre-selection: answers changed while a step is open cannot make button i
+    # a different suggestion than the one shown at i. Start over forgets them.
+    prefill_cache <- new.env(parent = emptyenv())
+    answers_for <- function(key) {
+      if (is.null(key)) return(NULL)
+      if (!exists(key, envir = prefill_cache, inherits = FALSE)) {
+        assign(key, getting_started_answers(), envir = prefill_cache)
+      }
+      get(key, envir = prefill_cache, inherits = FALSE)
+    }
+    observeEvent(input$confirm_start_over, {
+      rm(list = ls(prefill_cache), envir = prefill_cache)
+    }, ignoreInit = TRUE)
     prefill_key <- function(step) {
       if (is.null(step) || step < 0 || step >= length(QUESTION_FLOW)) return(NULL)
       info <- QUESTION_FLOW[[step + 1]]
@@ -1772,7 +1787,9 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
                else intersect(hits, vapply(rv$elements[[key]], function(e) e$name, ""))
       if (length(still) == 0) return(NULL)
       div(class = "alert alert-info", style = "padding: 6px 10px; margin: 8px 0; font-size: 0.9em;",
-          icon("magic"), " ", i18n$t("modules.isa.ai_assistant.prefilled_from_getting_started"), " ",
+          icon("magic"), " ",
+          sub("{page}", i18n$t("ui.sidebar.getting_started"),
+              i18n$t("modules.isa.ai_assistant.prefilled_from_getting_started"), fixed = TRUE), " ",
           actionLink(session$ns("prefill_clear"), i18n$t("modules.isa.ai_assistant.clear_prefill")))
     }
 
@@ -1783,9 +1800,13 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
     observeEvent(rv$current_step, {
       key <- prefill_key(rv$current_step)
       if (is.null(key) || is.null(prefill_source(key)) || key %in% rv$prefill_applied) return()
-      answers <- getting_started_answers()
+      answers <- answers_for(key)
       if (!is.list(answers)) return()
       rv$prefill_applied <- c(rv$prefill_applied, key)
+      # An assistant holding a recovered project follows that project (see the
+      # recovery observer); pre-selected elements would make it stop following
+      # it, and a later assistant Save could overwrite Standard Entry work.
+      if (!is.null(rv$recovered_snapshot)) return()
       hits <- character(0)
       if (key == "main_issue") {
         sea <- rv$context$regional_sea
@@ -2173,7 +2194,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
               countries = rv$context$countries
             )
             suggestions <- order_by_entry_point(suggestions, step_info$target,
-                                                getting_started_answers())
+                                                answers_for(step_info$target))
 
             if (length(suggestions) > 0) {
               # Limit to first 12 suggestions to match UI
