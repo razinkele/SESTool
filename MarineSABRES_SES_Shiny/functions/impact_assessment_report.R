@@ -334,7 +334,7 @@ impact_report_data <- function(project, ia, i18n) {
 }
 
 # ---- Word report -----------------------------------------------------------------
-# Same officer + flextable style as generate_word_report() (prepare_report_module.R:620).
+# Plain officer + flextable Word style (heading 1/2, Normal, flextable tables).
 .ia_docx_table <- function(doc, df, labels, t) {
   if (!is.data.frame(df) || nrow(df) == 0) return(officer::body_add_par(doc, t("modules.impact_assessment.report.empty"), style = "Normal"))
   names(df) <- vapply(names(df), function(n) labels[[n]] %||% n, character(1))
@@ -393,7 +393,7 @@ build_impact_report_docx <- function(report, i18n, file, writer = function(doc, 
   par <- function(doc, text) officer::body_add_par(doc, text, style = "Normal")
 
   doc <- officer::read_docx()
-  doc <- officer::body_add_par(doc, t(paste0(K, "title")), style = "heading 1")   # same style set as generate_word_report()
+  doc <- officer::body_add_par(doc, t(paste0(K, "title")), style = "heading 1")   # same style set as the table helper above
   doc <- par(doc, t(paste0(K, "subtitle")))
   doc <- par(doc, paste0(t(paste0(K, "project")), ": ", r$meta$project_name))
   doc <- par(doc, paste0(t(paste0(K, "da")), ": ", r$meta$da_label))
