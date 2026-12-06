@@ -1080,9 +1080,13 @@ report_isa_elements_section <- function(data) {
             goods_benefits = "Goods & Benefits", responses = "Responses")
   parts <- vapply(names(cats), function(k) {
     df <- isa[[k]]
-    if (!is.data.frame(df) || !nrow(df) || !"name" %in% names(df)) return("")
+    if (!is.data.frame(df) || !nrow(df)) return("")
+    # Standard Entry and the assistant store "name"; templates and Excel
+    # imports store "Name".
+    col <- match("name", tolower(names(df)))
+    if (is.na(col)) return("")
     paste0("### ", cats[[k]], " (", nrow(df), ")\n\n",
-           paste0("- ", .report_md_text(df$name), collapse = "\n"), "\n\n")
+           paste0("- ", .report_md_text(df[[col]]), collapse = "\n"), "\n\n")
   }, "")
   body <- paste(parts, collapse = "")
   paste0("## DAPSI(W)R(M) Elements\n\n",
