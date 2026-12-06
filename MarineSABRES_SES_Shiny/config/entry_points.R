@@ -523,3 +523,83 @@ EP5_MANAGEMENT_TENETS <- list(
     principle = "Communication, literacy, transparency"
   )
 )
+
+# =============================================================================
+# GETTING STARTED ANSWERS -> AI ASSISTANT SUGGESTIONS (proposal step 2)
+# =============================================================================
+# Keywords that link a Getting Started answer to the assistant's suggestions.
+# Suggestions are English names (knowledge base or fixed lists) in every UI
+# language. A keyword matches whole words, with an optional plural "s", case
+# ignored ("port" matches "ports" but not "transport"; "sand" does not match
+# "sandeel"), so list each word form needed. Keywords hold lower-case
+# letters, digits and spaces only. An id with no keywords suggests nothing.
+# A domain expert should review these tables.
+
+# Basic needs (EP1) -> Drivers
+ENTRY_POINT_DRIVER_KEYWORDS <- list(
+  welfare = c("protection", "flood", "erosion", "storm", "hurricane", "water quality",
+              "climate vulnerability", "risk management", "adaptation"),
+  resource_provision = c("food", "seafood", "shellfish", "fishery", "fisheries", "fish market",
+                         "cod", "herring", "anchovy", "tuna", "energy", "electricity",
+                         "water supply", "water demand", "freshwater", "desalination",
+                         "aggregate", "sand", "gravel", "mineral", "hydrocarbon",
+                         "oil and gas"),
+  employment = c("employment", "livelihood", "economic", "economy", "revenue", "poverty",
+                 "trade", "industrial transition"),
+  enjoyment = c("tourism", "recreation", "boating", "cultural", "heritage", "tradition",
+                "traditional", "beach", "diving", "watching", "cottage", "recreational")
+)
+
+# Activity sectors (EP2) -> Activities
+ENTRY_POINT_ACTIVITY_KEYWORDS <- list(
+  physical_restructuring = c("dredging", "reclamation", "coastal construction",
+                             "coastal defence", "flood defence", "sea wall", "seawall",
+                             "groyne", "shoreline", "jetty", "nourishment",
+                             "infrastructure"),
+  nonliving_extraction = c("aggregate", "sand", "gravel", "mining", "quarrying",
+                           "oil and gas", "gas extraction", "mineral", "seismic"),
+  energy_production = c("wind", "tidal energy", "wave", "energy", "hydropower",
+                        "turbine", "oil and gas platform"),
+  living_extraction = c("fishing", "fisheries", "fishery", "trawling", "trawl",
+                        "longline", "purse seine", "harvesting", "gleaning", "hunting",
+                        "angling", "gillnet", "spearfishing", "collection"),
+  cultivation = c("aquaculture", "mariculture", "farming", "hatchery", "stocking",
+                  "cultivation", "raft"),
+  transport = c("shipping", "ferry", "port", "navigation", "vessel traffic", "cruise",
+                "container", "tanker"),
+  urban_industrial = c("wastewater", "sewage", "industrial", "urban", "urbanization", "residential",
+                       "desalination", "cooling water", "cable", "pipeline", "land reclamation"),
+  tourism_leisure = c("tourism", "recreation", "recreational", "beach", "diving",
+                      "snorkeling", "snorkelling", "sailing", "boating", "yacht",
+                      "kayaking", "watching", "bathing", "surfing", "resort",
+                      "excursions", "marina"),
+  security_defense = c("military", "sonar"),
+  education_research = c("research", "monitoring", "survey", "scientific"),
+  conservation_restoration = c("realignment", "removal", "remediation", "saltmarsh creation"),
+  mixed_use = character(0)
+)
+
+# Risks and hazards (EP3) -> main issue (the regional "common issues")
+ENTRY_POINT_ISSUE_KEYWORDS <- list(
+  hydro_flood = c("hurricane"),
+  physio_natural_chronic = c("coastal erosion"),
+  physio_human_chronic = c("coastal development", "tourism pressure"),
+  physio_acute = character(0),
+  climate_acute = c("hurricane"),
+  climate_chronic = c("climate", "acidification", "sea ice", "coral bleaching"),
+  tectonic_acute = character(0),
+  tectonic_chronic = character(0),
+  bio_micro = c("pollution", "eutrophication"),
+  bio_macro = c("invasive", "sargassum"),
+  tech_introduced = c("wind energy", "coastal development", "shipping"),
+  tech_extractive = c("overfishing", "illegal fishing", "oil and gas", "mining",
+                      "arctic fisheries"),
+  chem_acute = c("oil and gas"),
+  chem_chronic = c("pollution", "marine litter", "plastic", "eutrophication"),
+  geopolitical_acute = character(0),
+  geopolitical_chronic = character(0),
+  social_inequality = character(0),
+  food_insecurity = character(0),
+  health_wellbeing = character(0),
+  cultural_heritage = character(0)
+)
