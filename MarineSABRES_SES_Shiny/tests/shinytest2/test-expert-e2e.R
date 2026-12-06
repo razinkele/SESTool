@@ -1030,10 +1030,8 @@ test_that("Expert E2E: All PIMS modules render correctly", {
 
   pims_tabs <- list(
     list(tab = "pims_project", prefix = "pims_proj", name = "PIMS Project"),
-    list(tab = "pims_stakeholders", prefix = "pims_stake", name = "PIMS Stakeholders"),
-    list(tab = "pims_resources", prefix = "pims_res", name = "PIMS Resources"),
-    list(tab = "pims_data", prefix = "pims_dm", name = "PIMS Data"),
-    list(tab = "pims_evaluation", prefix = "pims_eval", name = "PIMS Evaluation")
+    list(tab = "pims_stakeholders", prefix = "pims_stake", name = "PIMS Stakeholders")
+    # Resources, Data management and Evaluation are hidden placeholders (WP3 review)
   )
 
   for (pims in pims_tabs) {
