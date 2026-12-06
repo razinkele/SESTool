@@ -103,3 +103,33 @@ test_that("strategic recommendations follow the Recommendations checkbox", {
   expect_true(grepl("### Strategic Recommendations", with, fixed = TRUE))
   expect_true(grepl("### Strategic Recommendations", generate_full_content(report_project()), fixed = TRUE))
 })
+
+# WP3 tool review (March 2026): the Executive Summary should open with an
+# introduction explaining the report, naming only the sections it contains.
+test_that("the Executive Summary opens with an introduction to the report", {
+  out <- generate_full_content(report_project())
+  expect_true(grepl("### About this report", out, fixed = TRUE))
+  expect_true(grepl("MarineSABRES SES Toolbox", out, fixed = TRUE))
+  for (s in c("The loop analysis", "The network metrics", "The leverage points",
+              "management recommendations bring")) {
+    expect_true(grepl(s, out, fixed = TRUE), info = s)
+  }
+  intro_at <- regexpr("### About this report", out, fixed = TRUE)
+  expect_true(intro_at > regexpr("## Executive Summary", out, fixed = TRUE))
+  expect_true(intro_at < regexpr("This report presents a comprehensive analysis", out, fixed = TRUE))
+})
+
+test_that("the introduction names only the chosen sections", {
+  out <- generate_full_content(report_project(), sections = c("summary", "loops"))
+  expect_true(grepl("The loop analysis", out, fixed = TRUE))
+  for (s in c("The network metrics", "The leverage points", "management recommendations bring")) {
+    expect_false(grepl(s, out, fixed = TRUE), info = s)
+  }
+  out2 <- generate_full_content(report_project(), sections = c("loops", "leverage"))
+  expect_false(grepl("About this report", out2, fixed = TRUE))   # no summary, no introduction
+})
+
+test_that("the executive report type also has the introduction", {
+  out <- real_generate_report_content(report_project(), report_type = "executive")
+  expect_true(grepl("### About this report", out, fixed = TRUE))
+})
