@@ -4698,15 +4698,15 @@
       "el": "Αποκρίσεις και μέτρα"
     },
     "modules.isa.data_entry.responses.purpose": {
-      "en": "Responses/Measures (R) are management actions that address the system — distinct from Exercise 6 Closing Loop (Drivers → Goods & Benefits).",
-      "es": "Las respuestas/medidas (R) son acciones de gestión que actúan sobre el sistema, distintas del Ejercicio 6 «Cierre del bucle» (Motores → Bienes y beneficios).",
-      "fr": "Les réponses/mesures (R) sont des actions de gestion qui agissent sur le système, distinctes de l'Exercice 6 « Boucle de rétroaction » (Moteurs → Biens et bénéfices).",
-      "de": "Reaktionen/Maßnahmen (R) sind Managementmaßnahmen, die auf das System einwirken – im Unterschied zu Übung 6 „Schließen des Kreislaufs“ (Antriebskräfte → Güter und Nutzen).",
-      "lt": "Atsakai/priemonės (R) yra valdymo veiksmai, veikiantys sistemą; jie skiriasi nuo 6 pratimo „Ciklo užbaigimas“ (Varikliai → Gėrybės ir nauda).",
-      "pt": "As respostas/medidas (R) são ações de gestão que atuam sobre o sistema, distintas do Exercício 6 «Fecho do ciclo» (Motores → Bens e benefícios).",
-      "it": "Le risposte/misure (R) sono azioni di gestione che agiscono sul sistema, distinte dall'Esercizio 6 «Chiusura del ciclo» (Driver → Beni e benefici).",
-      "no": "Responser/tiltak (R) er forvaltningstiltak som virker på systemet – i motsetning til Øvelse 6 «Lukke sløyfen» (Drivkrefter → Goder og fordeler).",
-      "el": "Οι αποκρίσεις/μέτρα (R) είναι ενέργειες διαχείρισης που επιδρούν στο σύστημα — διακριτές από την Άσκηση 6 «Κλείσιμο του βρόχου» (Κινητήριες δυνάμεις → Αγαθά και οφέλη)."
+      "en": "Responses/Measures (R) are management actions that address the system — distinct from Exercise 6 Closing Loop (Goods & Benefits → Drivers).",
+      "es": "Las respuestas/medidas (R) son acciones de gestión que actúan sobre el sistema, distintas del Ejercicio 6 «Cierre del bucle» (Bienes y beneficios → Motores).",
+      "fr": "Les réponses/mesures (R) sont des actions de gestion qui agissent sur le système, distinctes de l'Exercice 6 « Boucle de rétroaction » (Biens et bénéfices → Moteurs).",
+      "de": "Reaktionen/Maßnahmen (R) sind Managementmaßnahmen, die auf das System einwirken – im Unterschied zu Übung 6 „Schließen des Kreislaufs“ (Güter und Nutzen → Antriebskräfte).",
+      "lt": "Atsakai/priemonės (R) yra valdymo veiksmai, veikiantys sistemą; jie skiriasi nuo 6 pratimo „Ciklo užbaigimas“ (Gėrybės ir nauda → Varikliai).",
+      "pt": "As respostas/medidas (R) são ações de gestão que atuam sobre o sistema, distintas do Exercício 6 «Fecho do ciclo» (Bens e benefícios → Motores).",
+      "it": "Le risposte/misure (R) sono azioni di gestione che agiscono sul sistema, distinte dall'Esercizio 6 «Chiusura del ciclo» (Beni e benefici → Driver).",
+      "no": "Responser/tiltak (R) er forvaltningstiltak som virker på systemet – i motsetning til Øvelse 6 «Lukke sløyfen» (Goder og fordeler → Drivkrefter).",
+      "el": "Οι αποκρίσεις/μέτρα (R) είναι ενέργειες διαχείρισης που επιδρούν στο σύστημα — διακριτές από την Άσκηση 6 «Κλείσιμο του βρόχου» (Αγαθά και οφέλη → Κινητήριες δυνάμεις)."
     },
     "modules.isa.data_entry.responses.add": {
       "en": "Add Response",
