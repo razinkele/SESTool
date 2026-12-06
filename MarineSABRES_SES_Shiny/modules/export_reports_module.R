@@ -383,7 +383,7 @@ export_reports_server <- function(id, project_data_reactive, i18n, event_bus = N
             export_list$cld_loops <- data$data$cld$loops
           }
           if ("analysis" %in% components)  export_list$analysis_results  <- data$data$analysis
-          if ("responses" %in% components) export_list$response_measures <- data$data$responses
+          if ("responses" %in% components) export_list <- c(export_list, response_export_components(data))
 
           # Drop NULL/empty components so we never emit an empty/garbage file.
           export_list <- Filter(function(x) !is.null(x) && length(x) > 0, export_list)
