@@ -837,15 +837,15 @@
       "el": "Αυτόχθονες ομάδες"
     },
     "modules.pims.stakeholder.industry": {
-      "en": "Fishers as industry influencers",
-      "es": "Pescadores como influyentes de la industria",
-      "fr": "Pêcheurs comme influenceurs de l'industrie",
-      "de": "Fischer als Branchenbeeinflussende",
-      "lt": "Žvejai kaip pramonės įtakos asmenys",
-      "pt": "Pescadores como influenciadores da indústria",
-      "it": "Pescatori come influencer del settore",
-      "no": "Fiskere som bransjepåvirkere",
-      "el": "Αλιείς ως παράγοντες επιρροής στον κλάδο"
+      "en": "Industry",
+      "es": "Industria",
+      "fr": "Industrie",
+      "de": "Industrie",
+      "lt": "Pramonė",
+      "pt": "Indústria",
+      "it": "Industria",
+      "no": "Næringsliv",
+      "el": "Βιομηχανία"
     },
     "modules.pims.stakeholder.industrybusiness": {
       "en": "Industry/Business",
@@ -859,15 +859,15 @@
       "el": "Βιομηχανία/επιχειρήσεις"
     },
     "modules.pims.stakeholder.inform": {
-      "en": "How often a node lies on the shortest path between other nodes. Important for information flow.",
-      "es": "Con qué frecuencia un nodo se encuentra en el camino más corto entre otros nodos. Importante para el flujo de información.",
-      "fr": "À quelle fréquence un nœud se trouve sur le chemin le plus court entre d'autres nœuds. Important pour le flux d'informations.",
-      "de": "Wie oft ein Knoten auf dem kürzesten Pfad zwischen anderen Knoten liegt. Wichtig für den Informationsfluss.",
-      "lt": "Kaip dažnai mazgas yra trumpiausiame kelyje tarp kitų mazgų. Svarbu informacijos srautui.",
-      "pt": "Com que frequência um nó está no caminho mais curto entre outros nós. Importante para o fluxo de informações.",
-      "it": "Quanto spesso un nodo si trova sul percorso più breve tra altri nodi. Importante per il flusso di informazioni.",
-      "no": "Informere - Hvor ofte en node ligger på korteste sti mellom andre noder.",
-      "el": "Ενημέρωση - Πόσο συχνά ένας κόμβος βρίσκεται στη συντομότερη διαδρομή μεταξύ άλλων κόμβων."
+      "en": "Inform",
+      "es": "Informar",
+      "fr": "Informer",
+      "de": "Informieren",
+      "lt": "Informuoti",
+      "pt": "Informar",
+      "it": "Informare",
+      "no": "Informere",
+      "el": "Ενημέρωση"
     },
     "modules.pims.stakeholder.interest": {
       "en": "What topic areas are you interested in? (Select all that apply)",
@@ -1101,15 +1101,15 @@
       "el": "Μηνιαία"
     },
     "modules.pims.stakeholder.multiple": {
-      "en": "Select all that apply (multiple selection allowed)",
-      "es": "Seleccione todos los que correspondan (se permite selección múltiple)",
-      "fr": "Sélectionnez tout ce qui s'applique (sélection multiple autorisée)",
-      "de": "Wählen Sie alle zutreffenden aus (Mehrfachauswahl möglich)",
-      "lt": "Pasirinkite visus tinkamus (galima kelių pasirinkimas)",
-      "pt": "Selecione todos os que se aplicam (seleção múltipla permitida)",
-      "it": "Seleziona tutte quelle applicabili (selezione multipla consentita)",
-      "no": "Velg alle som gjelder (flervalg tillatt)",
-      "el": "Επιλογή Όλα that apply (multiple selection allowed)"
+      "en": "Multiple sectors",
+      "es": "Varios sectores",
+      "fr": "Plusieurs secteurs",
+      "de": "Mehrere Sektoren",
+      "lt": "Keli sektoriai",
+      "pt": "Vários setores",
+      "it": "Più settori",
+      "no": "Flere sektorer",
+      "el": "Πολλοί τομείς"
     },
     "modules.pims.stakeholder.name_email_phone": {
       "en": "Name, email, phone",
@@ -1123,15 +1123,15 @@
       "el": "Όνομα, email, τηλέφωνο"
     },
     "modules.pims.stakeholder.neutral": {
-      "en": "neutral",
-      "es": "neutral",
-      "fr": "neutre",
-      "de": "neutral",
-      "lt": "neutralus",
-      "pt": "neutro",
-      "it": "neutro",
-      "no": "nøytral",
-      "el": "ουδέτερο"
+      "en": "Neutral",
+      "es": "Neutral",
+      "fr": "Neutre",
+      "de": "Neutral",
+      "lt": "Neutralus",
+      "pt": "Neutro",
+      "it": "Neutro",
+      "no": "Nøytral",
+      "el": "Ουδέτερος"
     },
     "modules.pims.stakeholder.newsletter": {
       "en": "Newsletter",
@@ -1783,15 +1783,15 @@
       "el": "Ποιος ηγείται αυτού;"
     },
     "modules.pims.stakeholder.workshop": {
-      "en": "Record stakeholder feedback, validation workshop results, expert reviews...",
-      "es": "Registre la retroalimentación de las partes interesadas, resultados de talleres de validación, revisiones de expertos...",
-      "fr": "Enregistrez les commentaires des parties prenantes, les résultats des ateliers de validation, les examens d'experts...",
-      "de": "Erfassen Sie Stakeholder-Feedback, Ergebnisse von Validierungsworkshops, Expertenbewertungen...",
-      "lt": "Užrašykite suinteresuotųjų subjektų atsiliepimus, patvirtinimo dirbtuvių rezultatus, ekspertų vertinimus...",
-      "pt": "Registe o feedback das partes interessadas, resultados de workshops de validação, revisões de especialistas...",
-      "it": "Registrare il feedback delle parti interessate, i risultati dei workshop di validazione, le revisioni degli esperti...",
-      "no": "Registrer tilbakemeldinger fra interessenter, valideringsverksteder, fagfellevurderinger...",
-      "el": "Καταγράψτε ανατροφοδότηση ενδιαφερομένων, αποτελέσματα εργαστηρίων επικύρωσης, αξιολογήσεις εμπειρογνωμόνων..."
+      "en": "Workshop",
+      "es": "Taller",
+      "fr": "Atelier",
+      "de": "Workshop",
+      "lt": "Seminaras",
+      "pt": "Workshop",
+      "it": "Workshop",
+      "no": "Arbeidsmøte",
+      "el": "Εργαστήριο"
     },
     "modules.pims.visualize_stakeholders_based_on_their_powerinfluen": {
       "en": "Visualize stakeholders based on their power/influence and level of interest/impact. This helps prioritize engagement strategies.",

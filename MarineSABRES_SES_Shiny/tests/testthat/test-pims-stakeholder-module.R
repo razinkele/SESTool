@@ -190,3 +190,35 @@ test_that("adding two engagements gives two rows with distinct ids", {
     expect_equal(stakeholder_data$engagements$ID, c("ENG001", "ENG002"))
   })
 })
+
+# WP3 review (March 2026): several drop-down options showed unrelated text,
+# e.g. Engagement Level "How often a node lies on the shortest path..." and a
+# Primary Sector option "Select all that apply" in a single-choice box.
+test_that("PIMS stakeholder drop-down options are short labels in every language", {
+  root <- normalizePath(file.path(getwd(), "..", ".."))
+  tr <- jsonlite::fromJSON(file.path(root, "translations", "modules", "pims_stakeholder.json"),
+                           simplifyVector = FALSE)$translation
+  src <- paste(readLines(file.path(root, "modules", "pims_stakeholder_module.R"),
+                         encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  chars <- strsplit(src, "")[[1]]
+  keys <- character(0)
+  for (st in gregexpr("choices = c(", src, fixed = TRUE)[[1]]) {
+    i <- st + nchar("choices = c("); depth <- 1L
+    while (depth > 0L) {
+      if (chars[i] == "(") depth <- depth + 1L
+      if (chars[i] == ")") depth <- depth - 1L
+      i <- i + 1L
+    }
+    seg <- substr(src, st, i)
+    keys <- c(keys, regmatches(seg, gregexpr("modules[.]pims[.]stakeholder[.][a-z_]+", seg))[[1]])
+  }
+  keys <- unique(keys)
+  expect_true(all(paste0("modules.pims.stakeholder.", c("inform", "multiple", "workshop", "industry")) %in% keys))
+  for (k in keys) {
+    for (lang in names(tr[[k]])) {
+      expect_lt(nchar(tr[[k]][[lang]]), 40, label = paste(k, lang, tr[[k]][[lang]]))
+    }
+  }
+  expect_equal(tr[["modules.pims.stakeholder.inform"]]$en, "Inform")
+  expect_equal(tr[["modules.pims.stakeholder.multiple"]]$en, "Multiple sectors")
+})
