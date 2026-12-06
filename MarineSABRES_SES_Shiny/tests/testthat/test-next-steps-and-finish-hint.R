@@ -80,3 +80,22 @@ test_that("the end-of-review hint names no host-specific button", {
   # the old text quoted the AI assistant's button label in every language
   for (lang in langs) expect_false(grepl("'", entry[[lang]], fixed = TRUE), info = lang)
 })
+
+# WP3 review (March 2026): PIMS Resources & Risks, Data management and
+# Evaluation were empty "not yet implemented" pages in the sidebar.
+test_that("the PIMS placeholder pages are not in any sidebar", {
+  for (level in c("beginner", "intermediate", "expert")) {
+    tabs <- tabs_for(level)
+    expect_false(any(c("pims_resources", "pims_data", "pims_evaluation") %in% tabs), info = level)
+  }
+  expect_true(all(c("pims_project", "pims_stakeholders", "pims_workshops") %in% tabs_for("expert")))
+})
+
+test_that("every sidebar page has a tab in app.R", {
+  app <- paste(readLines(file.path(app_root(), "app.R"), warn = FALSE), collapse = "
+")
+  # bs4Dash gives parent menu items (those holding sub-items) data-value "null"
+  for (tab in setdiff(tabs_for("expert"), "null")) {
+    expect_true(grepl(sprintf('tabName = "%s"', tab), app, fixed = TRUE), info = tab)
+  }
+})

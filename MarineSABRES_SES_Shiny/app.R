@@ -573,9 +573,6 @@ bs4DashPage(
       bs4TabItem(tabName = "pims_stakeholders", pims_stakeholder_ui("pims_stake", i18n)),
       bs4TabItem(tabName = "pims_readiness", wp5_readiness_ui("pims_ready", i18n)),
       bs4TabItem(tabName = "pims_workshops", wp5_workshop_ui("pims_ws", i18n)),
-      bs4TabItem(tabName = "pims_resources", pims_resources_ui("pims_res", i18n)),
-      bs4TabItem(tabName = "pims_data", pims_data_ui("pims_dm", i18n)),
-      bs4TabItem(tabName = "pims_evaluation", pims_evaluation_ui("pims_eval", i18n)),
 
       # ==================== CREATE SES ====================
       # Choose Method
@@ -1119,9 +1116,6 @@ server <- function(input, output, session) {
   pims_project_data <- pims_project_server("pims_proj", project_data, session_i18n)
   pims_stakeholders_data <- pims_stakeholder_server("pims_stake", project_data, session_i18n)
   pims_readiness_data <- wp5_readiness_server("pims_ready", project_data, session_i18n)
-  pims_resources_data <- pims_resources_server("pims_res", project_data, session_i18n)
-  pims_data_data <- pims_data_server("pims_dm", project_data, session_i18n)
-  pims_evaluation_data <- pims_evaluation_server("pims_eval", project_data, session_i18n)
 
   # ==================== CREATE SES MODULES ====================
   # Main Create SES module (method selector)
