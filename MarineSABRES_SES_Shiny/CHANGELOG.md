@@ -7,10 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.11] - 2026-12-06
+
+### Added
+- Getting Started answers (role, needs, sectors, risks, topics) are saved in the project and restored when it is opened; Start over removes them.
+- AI assistant: suggestions that match your Getting Started answers are shown first and pre-selected on the main issue, Drivers and Activities steps (once, and only when the step is still empty). A notice offers "Clear pre-selection" (WP3 tool review: the same information was entered twice).
+- Reports: the Executive Summary opens with an "About this report" paragraph explaining the report, naming only the sections it contains (WP3 tool review).
+
+### Fixed
+- Create SES page: the three "Need help choosing?" tips were half English in every other language (e.g. "Πρότυπα to jumpstart your analysis"). They are now fully translated.
+
+### Changed
+- Internal: removed the unused Word report builder (no visible change).
+- Correction to 1.37.10: its Word report line described a fix users could not see; see that entry.
+
 ## [1.37.10] - 2026-12-06
 
 ### Fixed
-- Word report: the "Feedback Loop Analysis" section always said "Detected 2 feedback loops" with 0 reinforcing and 0 balancing, and printed a meaningless table. It now counts and lists the detected loops, like the PowerPoint and PDF reports, and says when none were found (WP3 tool review, March 2026).
+- ~~Word report loop count~~ — correction (1.37.11): this entry was wrong. The Word button has used the same builder as the HTML and PDF reports since October 2026, and its loop count was already correct; the change touched an unused function, removed in 1.37.11.
 - PIMS Stakeholders: four drop-down options showed unrelated text in every language. "Multiple" (Primary Sector) read "Select all that apply…", which suggested a multi-select; "Inform" read "How often a node lies on the shortest path…"; "Workshop" and "Industry" had similar mistakes. They now show their own labels (WP3 tool review).
 - Getting Started: the steps read Role, Need, Context, Topic instead of "EP0: Role"…"EP4: Topic", the headings drop "Entry Point N:", and the button reads "Continue" instead of "Continue to EP1". The Standard Entry Activities form and the stakeholder grid label a sector "Sector", not "EP2: Activity Sectors" (WP3 tool review).
 - Getting Started: choosing two or more roles stopped the tool recommendations with an error, and educators/researchers and eNGO workers never got the tools meant for them. Both are fixed.
