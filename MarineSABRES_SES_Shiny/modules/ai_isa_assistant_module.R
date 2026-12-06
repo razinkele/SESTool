@@ -1763,6 +1763,20 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
     observeEvent(input$confirm_start_over, {
       rm(list = ls(prefill_cache), envir = prefill_cache)
     }, ignoreInit = TRUE)
+    # A different project brings its own answers: forget the cached ones and
+    # the record. observeEvent also re-runs on writes to the same project, so
+    # act only when the id changes.
+    prefill_project_id <- NULL
+    observeEvent(tryCatch(project_data_reactive()$project_id, error = function(e) NULL), {
+      id <- isolate(tryCatch(project_data_reactive()$project_id, error = function(e) NULL))
+      if (identical(id, prefill_project_id)) return()
+      first <- is.null(prefill_project_id)
+      prefill_project_id <<- id
+      if (first) return()
+      rm(list = ls(prefill_cache), envir = prefill_cache)
+      rv$prefill_applied <- character(0)
+      rv$prefilled <- list()
+    })
     prefill_key <- function(step) {
       if (is.null(step) || step < 0 || step >= length(QUESTION_FLOW)) return(NULL)
       info <- QUESTION_FLOW[[step + 1]]

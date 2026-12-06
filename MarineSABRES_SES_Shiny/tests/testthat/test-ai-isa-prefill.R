@@ -289,3 +289,41 @@ test_that("at beginner level pre-selection stops at the per-category limit", {
                        head(c("Coastal protection", "Employment", "Recreation and tourism", "Trade and commerce"), lim))
     }))
 })
+
+test_that("the record survives the JSON round-trip of the browser-stored session", {
+  with_fixed_suggestions(
+    testServer(ai_isa_assistant_server,
+               args = list(project_data_reactive = project_with(list(needs = "employment")), i18n = i18n_stub), {
+      rv$context$regional_sea <- "baltic"
+      rv$current_step <- step_of("drivers", QUESTION_FLOW)
+      session$flushReact()
+      rv$elements$drivers <- rv$elements$drivers[1]          # the user removed one
+      js <- jsonlite::toJSON(get_session_data(rv), auto_unbox = TRUE, null = "null", force = TRUE)
+      back <- jsonlite::fromJSON(js, simplifyVector = FALSE)
+      rv$prefill_applied <- character(0); rv$prefilled <- list()
+      restore_session_data(rv, back)
+      expect_true("drivers" %in% rv$prefill_applied)
+      expect_identical(rv$prefilled$drivers, c("Employment", "Trade and commerce"))
+      session$setInputs(prefill_clear = 1)                   # Clear still works on the restored record
+      expect_length(rv$elements$drivers, 0)
+    }))
+})
+
+test_that("opening a different project resets the record; writes to the same one do not", {
+  proj <- shiny::reactiveVal(list(project_id = "A", data = list(isa_data = list(), metadata = list(),
+                                                                 entry_point = list(needs = "employment"))))
+  with_fixed_suggestions(
+    testServer(ai_isa_assistant_server, args = list(project_data_reactive = proj, i18n = i18n_stub), {
+      rv$context$regional_sea <- "baltic"
+      rv$current_step <- step_of("drivers", QUESTION_FLOW)
+      session$flushReact()
+      expect_true("drivers" %in% rv$prefill_applied)
+      pd <- proj(); pd$data$metadata$x <- 1; proj(pd)        # same project, another write
+      session$flushReact()
+      expect_true("drivers" %in% rv$prefill_applied)
+      proj(list(project_id = "B", data = list(isa_data = list(), metadata = list())))
+      session$flushReact()
+      expect_length(rv$prefill_applied, 0)
+      expect_length(rv$prefilled, 0)
+    }))
+})

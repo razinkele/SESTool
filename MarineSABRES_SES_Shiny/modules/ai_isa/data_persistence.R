@@ -68,7 +68,8 @@ restore_session_data <- function(rv, data, i18n = NULL) {
     # counts as done, so loading it never adds suggestions the user removed.
     rv$prefill_applied <- as.character(unlist(data$prefill_applied %||%
                                                 c("main_issue", "drivers", "activities")))
-    rv$prefilled <- data$prefilled %||% list()
+    # (the session goes through JSON in localStorage: lists come back as lists)
+    rv$prefilled <- lapply(data$prefilled %||% list(), function(x) as.character(unlist(x)))
 
     # Show notification - use translated message or fallback key
     msg <- if (!is.null(i18n)) {
