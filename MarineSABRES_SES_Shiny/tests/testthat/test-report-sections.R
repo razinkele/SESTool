@@ -133,3 +133,24 @@ test_that("the executive report type also has the introduction", {
   out <- real_generate_report_content(report_project(), report_type = "executive")
   expect_true(grepl("### About this report", out, fixed = TRUE))
 })
+
+test_that("the isa section lists template elements, whose column is 'Name'", {
+  # Templates (and Excel imports) store ID/Name/... with capitals; the live
+  # 1.37.11 report of the Fisheries template said "No elements have been
+  # entered yet" right after "26 system elements".
+  pd <- list(data = list(isa_data = list(
+    drivers = data.frame(ID = "D1", Name = "Food security", Type = "Driver", stringsAsFactors = FALSE),
+    activities = data.frame(ID = c("A1", "A2"), Name = c("Trawling", "Gillnetting"), stringsAsFactors = FALSE)
+  )))
+  out <- report_isa_elements_section(pd)
+  expect_false(grepl("No elements have been entered yet", out, fixed = TRUE))
+  expect_match(out, "### Drivers (1)", fixed = TRUE)
+  expect_match(out, "### Activities (2)", fixed = TRUE)
+  expect_match(out, "- Gillnetting", fixed = TRUE)
+})
+
+test_that("the isa section still says so when there are no elements", {
+  out <- report_isa_elements_section(list(data = list(isa_data = list(
+    drivers = data.frame(ID = character(0), Name = character(0))))))
+  expect_match(out, "No elements have been entered yet", fixed = TRUE)
+})
