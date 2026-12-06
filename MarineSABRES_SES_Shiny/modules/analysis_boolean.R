@@ -559,9 +559,12 @@ analysis_boolean_server <- function(id, project_data_reactive, i18n, event_bus =
       if (!is.null(rv$laplacian_results)) {
         fiedler <- rv$laplacian_results$fiedler_value
         n_comp <- rv$laplacian_results$n_components
-        stability_class <- if (fiedler > 1) "high" else if (fiedler > 0.1) "moderate" else "low"
+        # More than one component: parts with no links between them, whatever
+        # the Fiedler value (as classify_stability in ses_dynamics.R does).
+        stability_class <- if (isTRUE(n_comp > 1)) "disconnected"
+                           else if (fiedler > 1) "high" else if (fiedler > 0.1) "moderate" else "low"
         stability_color <- switch(stability_class,
-          "high" = "success", "moderate" = "warning", "low" = "danger")
+          "high" = "success", "moderate" = "warning", "danger")
 
         cards <- c(cards, list(
           bs4Card(
@@ -575,9 +578,11 @@ analysis_boolean_server <- function(id, project_data_reactive, i18n, event_bus =
             tags$p(
               strong(i18n$t("modules.analysis_boolean.connected_components")), ": ", n_comp
             ),
-            tags$p(
-              i18n$t(paste0("modules.analysis_boolean.stability_", stability_class))
-            )
+            tags$p(switch(stability_class,
+              "high" = i18n$t("modules.analysis_boolean.stability_high"),
+              "moderate" = i18n$t("modules.analysis_boolean.stability_moderate"),
+              "disconnected" = i18n$t("modules.analysis_boolean.stability_disconnected"),
+              i18n$t("modules.analysis_boolean.stability_low")))
           )
         ))
       }
