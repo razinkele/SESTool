@@ -596,9 +596,9 @@ Each exercise tab has a **Help button** (question mark icon) that opens detailed
 
 ### 5.10 Exercise 6: Loop Closure
 
-**Purpose:** Identify feedback loops where ecosystem changes influence human activities
+**Purpose:** Identify feedback loops where changes in goods & benefits influence the drivers of human activities
 
-**Relationship:** Benefits (Ex 1) → Activities (Ex 4) [feedback]
+**Relationship:** Benefits (Ex 1) → Drivers (Ex 5) [feedback]
 
 **Examples:**
 - Reduced fish catch → Increased fishing effort (compensatory behavior)
