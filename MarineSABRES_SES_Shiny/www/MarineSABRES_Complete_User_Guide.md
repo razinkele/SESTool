@@ -71,7 +71,7 @@ The MarineSABRES Social-Ecological Systems (SES) Analysis Tool is a comprehensiv
 
 ### 1.2 Key Features
 
-- **Project Information Management System (PIMS)**: Manage project metadata, stakeholders, resources, and evaluation
+- **Project Information Management System (PIMS)**: Manage project metadata, stakeholders, governance readiness and workshops
 - **Integrated Systems Analysis (ISA)**: 13-exercise structured approach to SES analysis
 - **Causal Loop Diagram (CLD)**: Interactive visualization of system dynamics
 - **Loop Detection**: Automatic identification of reinforcing and balancing feedback loops
@@ -143,7 +143,7 @@ shiny::runApp()
 
 **Sidebar Menu:**
 - Dashboard
-- PIMS Module (5 sub-menus)
+- PIMS Module (4 sub-menus)
 - ISA Data Entry
 - CLD Visualization
 - Analysis Tools (4 sub-menus)
