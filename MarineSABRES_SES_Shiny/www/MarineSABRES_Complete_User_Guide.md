@@ -601,9 +601,9 @@ Each exercise tab has a **Help button** (question mark icon) that opens detailed
 **Relationship:** Benefits (Ex 1) → Drivers (Ex 5) [feedback]
 
 **Examples:**
-- Reduced fish catch → Increased fishing effort (compensatory behavior)
-- Improved water quality → Increased tourism
-- Habitat degradation → Reduced fishing (adaptive behavior)
+- Recreational fishing tourism revenue → Salmon and sea trout fishery demand (more income keeps the demand up)
+- Fishing fleet economic viability → Demand for Baltic cod and herring
+- Resident quality of life affected by seasonal overcrowding → Mass seasonal tourism demand (pressure for tourism limits)
 
 **Fields:**
 - **From**: Starting element
@@ -614,9 +614,9 @@ Each exercise tab has a **Help button** (question mark icon) that opens detailed
 
 **Link Types:**
 - **Positive (+)**: Both move in same direction
-  - Fish abundance ↑ → Fishing effort ↑
+  - Recreational fishing tourism revenue ↑ → Salmon and sea trout fishery demand ↑
 - **Negative (-)**: Move in opposite directions
-  - Fish abundance ↓ → Fishing effort ↑ (compensation)
+  - Resident quality of life affected by seasonal overcrowding ↑ → Mass seasonal tourism demand ↓ (political pressure for tourism limits)
 
 **Tips:**
 - Focus on significant feedbacks
