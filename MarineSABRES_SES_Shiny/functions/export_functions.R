@@ -44,7 +44,13 @@ save_ggplot_png <- function(plot, file, width = 10, height = 6, dpi = 150) {
 response_export_components <- function(data) {
   rm <- data$data$response_measures
   if (!is.list(rm)) return(list())
-  out <- list(response_measures   = rm$measures,
+  measures <- rm$measures
+  # older JSON saves hold the register as a list of rows
+  if (!is.null(measures) && !is.data.frame(measures) &&
+      exists("normalize_response_measures", mode = "function")) {
+    measures <- normalize_response_measures(measures)
+  }
+  out <- list(response_measures   = measures,
               response_impacts    = rm$impacts,
               response_milestones = rm$milestones)
   Filter(function(x) is.data.frame(x) && nrow(x) > 0, out)
