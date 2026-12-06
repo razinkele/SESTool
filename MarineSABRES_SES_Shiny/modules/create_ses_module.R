@@ -24,6 +24,19 @@
 # UI FUNCTION
 # =============================================================================
 
+# One "Need help choosing?" line: a bold question, then a translated sentence
+# with the bold tool name at its {tool} placeholder (word order differs by
+# language, so the sentence is not built from English fragments). Built as one
+# inline string: separate tag children are printed on new lines, which the
+# browser shows as a space before the punctuation after the name.
+create_ses_help_tip <- function(question, tip, tool) {
+  parts <- strsplit(tip, "{tool}", fixed = TRUE)[[1]]
+  before <- if (length(parts)) parts[1] else ""
+  after <- if (length(parts) > 1) paste(parts[-1], collapse = "") else ""
+  p(HTML(paste0("<strong>", htmltools::htmlEscape(question), "</strong> ", htmltools::htmlEscape(before),
+                "<strong>", htmltools::htmlEscape(tool), "</strong>", htmltools::htmlEscape(after))))
+}
+
 #' Create SES Module UI
 #'
 #' @param id Character. Module namespace ID
@@ -324,12 +337,12 @@ create_ses_server <- function(id, project_data_reactive, i18n, parent_session = 
             wellPanel(
               style = "background: #f8f9fa; border-left: 4px solid #667eea;",
               h5(icon("lightbulb"), " ", i18n$t("modules.ses.creation.need_help_choosing")),
-              p(tags$strong(i18n$t("modules.ses.creation.new_to_ses_modeling")), " Start with the ", tags$strong(i18n$t("ui.sidebar.ai_assistant")),
-                " for guided learning and gentle introduction to the framework."),
-              p(tags$strong(i18n$t("modules.ses.creation.have_existing_framework_knowledge")), " Use ", tags$strong(i18n$t("ui.sidebar.standard_entry")),
-                " for maximum control and detailed customization."),
-              p(tags$strong(i18n$t("modules.ses.creation.working_on_a_time_sensitive_project")), " Try ", tags$strong(i18n$t("ui.sidebar.template_based")),
-                " to jumpstart your analysis with proven structures."),
+              create_ses_help_tip(i18n$t("modules.ses.creation.new_to_ses_modeling"),
+                                  i18n$t("modules.ses.creation.tip_ai_assistant"), i18n$t("ui.sidebar.ai_assistant")),
+              create_ses_help_tip(i18n$t("modules.ses.creation.have_existing_framework_knowledge"),
+                                  i18n$t("modules.ses.creation.tip_standard_entry"), i18n$t("ui.sidebar.standard_entry")),
+              create_ses_help_tip(i18n$t("modules.ses.creation.working_on_a_time_sensitive_project"),
+                                  i18n$t("modules.ses.creation.tip_template_based"), i18n$t("ui.sidebar.template_based")),
               p(strong(i18n$t("modules.ses.creation.not_sure_question")), " ", i18n$t("modules.ses.creation.switch_methods_hint"))
             )
           )
