@@ -729,32 +729,39 @@ generate_word_report <- function(data, title, author, sections, output_file) {
   if ("loops" %in% sections && !is.null(data$data$analysis$loops)) {
     doc <- officer::body_add_par(doc, "Feedback Loop Analysis", style = "heading 2")
 
-    loops <- data$data$analysis$loops
-    if (length(loops) > 0) {
-      doc <- officer::body_add_par(doc, paste("Detected", length(loops), "feedback loops in the system:"), style = "Normal")
-
-      # Count by type (safely handle different loop data structures)
-      n_reinforcing <- tryCatch(sum(sapply(loops, function(l) identical(l$type, "reinforcing"))), error = function(e) 0)
-      n_balancing <- tryCatch(sum(sapply(loops, function(l) identical(l$type, "balancing"))), error = function(e) 0)
-
+    # The loops module stores list(loop_info = <one row per loop>, all_loops = ...);
+    # length() of that list counted its parts ("Detected 2 feedback loops").
+    loop_info <- safe_df(data$data$analysis$loops$loop_info)
+    n_loops <- .report_loop_count(data$data$analysis$loops)
+    if (n_loops > 0 && "Type" %in% names(loop_info)) {
+      n_reinforcing <- sum(loop_info$Type == "Reinforcing", na.rm = TRUE)
+      n_balancing <- sum(loop_info$Type == "Balancing", na.rm = TRUE)
+      doc <- officer::body_add_par(doc, paste("Detected", n_loops, "feedback loops in the system:"), style = "Normal")
       doc <- officer::body_add_par(doc, paste("Reinforcing Loops:", n_reinforcing, "(amplifying changes)"), style = "Normal")
       doc <- officer::body_add_par(doc, paste("Balancing Loops:", n_balancing, "(stabilizing system)"), style = "Normal")
       doc <- officer::body_add_par(doc, "", style = "Normal")
 
-      # Loop details table
+      # Loop details table, one row per detected loop
       if (requireNamespace("flextable", quietly = TRUE)) {
         tryCatch({
           loop_df <- data.frame(
-            Loop_ID = paste("Loop", 1:length(loops)),
-            Type = toupper(sapply(loops, function(l) as.character(l$type)[1])),
-            Length = sapply(loops, function(l) length(l$nodes)),
-            Nodes = sapply(loops, function(l) paste(l$nodes, collapse = " -> "))
+            Loop_ID = paste("Loop", seq_len(n_loops)),
+            Type = toupper(as.character(loop_info$Type)),
+            Length = if ("Length" %in% names(loop_info)) loop_info$Length else NA_integer_,
+            Elements = if ("Elements" %in% names(loop_info)) as.character(loop_info$Elements) else "",
+            stringsAsFactors = FALSE
           )
           ft <- flextable::flextable(loop_df)
           ft <- flextable::theme_vanilla(ft)
           doc <- flextable::body_add_flextable(doc, ft)
-        }, error = function(e) NULL)
+        }, error = function(e) {
+          message("[REPORT] Word loop table failed: ", conditionMessage(e))
+          NULL
+        })
       }
+      doc <- officer::body_add_par(doc, "", style = "Normal")
+    } else {
+      doc <- officer::body_add_par(doc, "No feedback loops were detected in the system.", style = "Normal")
       doc <- officer::body_add_par(doc, "", style = "Normal")
     }
   }
