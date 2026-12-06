@@ -1109,7 +1109,7 @@
       "pt": "Selecione todos os que se aplicam (seleção múltipla permitida)",
       "it": "Seleziona tutte quelle applicabili (selezione multipla consentita)",
       "no": "Velg alle som gjelder (flervalg tillatt)",
-      "el": "Επιλέξτε όσα ισχύουν (επιτρέπεται πολλαπλή επιλογή)"
+      "el": "Επιλογή Όλα that apply (multiple selection allowed)"
     },
     "modules.pims.stakeholder.name_email_phone": {
       "en": "Name, email, phone",
