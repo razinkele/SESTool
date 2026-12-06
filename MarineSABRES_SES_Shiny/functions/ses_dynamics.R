@@ -362,6 +362,20 @@ laplacian_eigenvalues <- function(mat, direction = "cols") {
 ses_laplacian_eigenvalues <- laplacian_eigenvalues
 
 
+#' Number of separate parts of the network (weakly connected components)
+#'
+#' The Laplacian's count of zero eigenvalues is not this: for a directed,
+#' signed matrix it is usually larger (the Fisheries template is one connected
+#' network, but its out-degree Laplacian has 4 zero eigenvalues). Use this
+#' count whenever the user is told how many separate parts the model has.
+#'
+#' @param mat Square numeric adjacency matrix (signed weights allowed)
+#' @return Integer: parts with no link of either direction between them
+network_part_count <- function(mat) {
+  g <- igraph::graph_from_adjacency_matrix((abs(mat) > 0) * 1, mode = "directed")
+  as.integer(igraph::components(g, mode = "weak")$no)
+}
+
 #' Laplacian stability analysis with interpretation
 #'
 #' Wrapper around \code{\link{laplacian_eigenvalues}} that adds stability

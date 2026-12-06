@@ -7,7 +7,7 @@
 library(testthat)
 library(shiny)
 
-source_for_test("modules/analysis_boolean.R")
+source_for_test(c("functions/ses_dynamics.R", "modules/analysis_boolean.R"))
 # helper-stubs.R may shadow the module server; use the real one
 real_boolean_server <- get("analysis_boolean_server", envir = .GlobalEnv)
 
@@ -39,14 +39,16 @@ i18n_en <- list(t = function(key, ...) {
   if (is.null(v)) key else v$en
 }, get_translation_language = function() "en")
 
-for (case in list(list(f = 2, nc = 1L, cls = "high"), list(f = 0.5, nc = 1L, cls = "moderate"),
-                  list(f = 0.01, nc = 1L, cls = "low"),
-                  # live run: Fisheries template gave Fiedler 0.25 with 4 components
-                  list(f = 0.25, nc = 4L, cls = "disconnected"))) {
-  test_that(paste("the Stability card explains a", case$cls, "Fiedler value"), {
+# nc = the Laplacian's zero-eigenvalue count, np = separate parts of the graph
+for (case in list(list(f = 2, nc = 1L, np = 1L, cls = "high"), list(f = 0.5, nc = 1L, np = 1L, cls = "moderate"),
+                  list(f = 0.01, nc = 1L, np = 1L, cls = "low"),
+                  # Fisheries template: Fiedler 0.25, 4 zero eigenvalues, but ONE connected network
+                  list(f = 0.25, nc = 4L, np = 1L, cls = "moderate"),
+                  list(f = 0.25, nc = 4L, np = 2L, cls = "disconnected"))) {
+  test_that(sprintf("the Stability card says %s (Fiedler %s, %d zero eigenvalues, %d parts)", case$cls, case$f, case$nc, case$np), {
     testServer(real_boolean_server,
                args = list(project_data_reactive = reactive(list(data = list())), i18n = i18n_en), {
-      rv$laplacian_results <- list(fiedler_value = case$f, n_components = case$nc)
+      rv$laplacian_results <- list(fiedler_value = case$f, n_components = case$nc, n_parts = case$np)
       rv$analysis_complete <- TRUE
       session$flushReact()
       html <- paste(as.character(output$stability_summary$html), collapse = "")
@@ -55,3 +57,11 @@ for (case in list(list(f = 2, nc = 1L, cls = "high"), list(f = 0.5, nc = 1L, cls
     })
   })
 }
+
+test_that("separate parts come from the graph, not the Laplacian's zero eigenvalues", {
+  m <- function(...) { x <- matrix(0, 4, 4, dimnames = list(letters[1:4], letters[1:4])); for (e in list(...)) x[e[1], e[2]] <- as.numeric(e[3]); x }
+  star <- m(c("a", "b", "1"), c("a", "c", "-1"), c("a", "d", "1"))         # connected, signed, directed
+  expect_gt(ses_laplacian_eigenvalues(star)$n_components, 1L)            # the eigenvalue count overcounts
+  expect_identical(network_part_count(star), 1L)
+  expect_identical(network_part_count(m(c("a", "b", "1"), c("c", "d", "1"))), 2L)
+})

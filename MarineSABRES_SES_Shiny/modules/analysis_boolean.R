@@ -244,6 +244,8 @@ analysis_boolean_server <- function(id, project_data_reactive, i18n, event_bus =
             rv$numeric_matrix,
             direction = input$laplacian_direction
           )
+          # Separate parts of the model, from the graph (not the eigenvalue count)
+          rv$laplacian_results$n_parts <- network_part_count(rv$numeric_matrix)
         }, error = function(e) {
           rv$error_message <- paste("Laplacian error:", e$message)
         })
@@ -404,7 +406,7 @@ analysis_boolean_server <- function(id, project_data_reactive, i18n, event_bus =
           ),
           column(4,
             bs4ValueBox(
-              value = res$n_components,
+              value = res$n_parts %||% res$n_components,
               subtitle = i18n$t("modules.analysis_boolean.connected_components"),
               icon = icon("project-diagram"), color = "info", width = 12
             )
@@ -558,10 +560,11 @@ analysis_boolean_server <- function(id, project_data_reactive, i18n, event_bus =
       # Laplacian interpretation
       if (!is.null(rv$laplacian_results)) {
         fiedler <- rv$laplacian_results$fiedler_value
-        n_comp <- rv$laplacian_results$n_components
-        # More than one component: parts with no links between them, whatever
-        # the Fiedler value (as classify_stability in ses_dynamics.R does).
-        stability_class <- if (isTRUE(n_comp > 1)) "disconnected"
+        n_comp <- rv$laplacian_results$n_parts %||% rv$laplacian_results$n_components
+        # More than one part (no links between them), whatever the Fiedler
+        # value. Only the graph's own count says so: the Laplacian's zero
+        # eigenvalues overcount for directed, signed networks.
+        stability_class <- if (isTRUE(rv$laplacian_results$n_parts > 1)) "disconnected"
                            else if (fiedler > 1) "high" else if (fiedler > 0.1) "moderate" else "low"
         stability_color <- switch(stability_class,
           "high" = "success", "moderate" = "warning", "danger")
