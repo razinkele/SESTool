@@ -273,10 +273,10 @@ test_that("the notice names the Getting Started page as the menu does", {
     }))
 })
 
-test_that("at beginner level pre-selection stops at the per-category limit", {
+test_that("at beginner level pre-selection leaves one slot free for the user's own choice", {
   skip_if_not(exists("get_level_config"), "user level config not loaded")
   lim <- get_level_config("beginner")$max_elements_per_category
-  skip_if(is.null(lim) || lim == 0L, "no beginner limit")
+  skip_if(is.null(lim) || lim < 2L, "no beginner limit above 1")
   with_fixed_suggestions(
     testServer(ai_isa_assistant_server,
                args = list(project_data_reactive = project_with(list(needs = c("employment", "welfare", "enjoyment"))),
@@ -284,9 +284,28 @@ test_that("at beginner level pre-selection stops at the per-category limit", {
       rv$context$regional_sea <- "baltic"
       rv$current_step <- step_of("drivers", QUESTION_FLOW)
       session$flushReact()
-      expect_length(rv$elements$drivers, lim)
+      expect_length(rv$elements$drivers, lim - 1L)
       expect_identical(names_of(rv$elements$drivers),
-                       head(c("Coastal protection", "Employment", "Recreation and tourism", "Trade and commerce"), lim))
+                       head(c("Coastal protection", "Employment", "Recreation and tourism", "Trade and commerce"), lim - 1L))
+      # the user's first own click on an unselected suggestion is accepted
+      html <- paste(as.character(output$quick_options$html), collapse = "")
+      ids <- regmatches(html, gregexpr(paste0(session$ns("quick_opt_"), "[0-9]+"), html))[[1]]
+      n <- as.integer(sub(".*_", "", unique(ids)))
+      free <- setdiff(n, seq_len(lim - 1L))[1]
+      do.call(session$setInputs, setNames(list(1), paste0("quick_opt_", free)))
+      expect_length(rv$elements$drivers, lim)
+    }))
+})
+
+test_that("without a per-category limit pre-selection takes every match", {
+  with_fixed_suggestions(
+    testServer(ai_isa_assistant_server,
+               args = list(project_data_reactive = project_with(list(needs = c("employment", "welfare", "enjoyment"))),
+                           i18n = i18n_stub, user_level_reactive = reactive("expert")), {
+      rv$context$regional_sea <- "baltic"
+      rv$current_step <- step_of("drivers", QUESTION_FLOW)
+      session$flushReact()
+      expect_length(rv$elements$drivers, 4L)
     }))
 })
 

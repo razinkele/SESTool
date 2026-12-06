@@ -1830,12 +1830,17 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
         rv$selected_issues <- hits
       } else {
         if (length(rv$elements[[key]]) > 0) return()
+        # With a per-category limit, keep one slot free: otherwise the user's
+        # first own choice would be refused by the limit warning.
+        limit <- max_elements_now()
+        if (limit == 1L) return()
+        cap <- if (limit > 0L) limit - 1L else 0L
         sugg <- tryCatch(get_context_suggestions(
           category = key, regional_sea = rv$context$regional_sea,
           ecosystem_type = rv$context$ecosystem_type, main_issue = rv$context$main_issue,
           countries = rv$context$countries), error = function(e) character(0))
         shown <- utils::head(order_by_entry_point(sugg, key, answers), 12)
-        hits <- prefill_targets(shown, key, answers, cap = max_elements_now())
+        hits <- prefill_targets(shown, key, answers, cap = cap)
         if (length(hits) == 0) return()
         # Same element shape as a click on a suggestion
         rv$elements[[key]] <- c(rv$elements[[key]], lapply(hits, function(h)
