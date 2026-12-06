@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.8] - 2026-12-06
+
+### Fixed
+- AI assistant: in the connection review, links from a template, a reopened project or an earlier review are shown as approved (the panel listed them as pending, with "0 Approved", though they were already counted and saved as approved).
+
 ## [1.37.7] - 2026-12-06
 
 ### Fixed
