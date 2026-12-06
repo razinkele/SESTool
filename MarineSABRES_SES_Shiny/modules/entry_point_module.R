@@ -263,7 +263,14 @@ entry_point_server <- function(id, project_data_reactive, i18n, parent_session =
       }
     }, ignoreInit = TRUE)
 
+    # observeEvent re-runs on every write to the project, not only when its
+    # id changes; restore only for a different project, or answers being
+    # entered would be wiped by an auto-save or a template load.
+    last_project_id <- NULL
     observeEvent(tryCatch(project_data_reactive()$project_id, error = function(e) NULL), {
+      id <- isolate(tryCatch(project_data_reactive()$project_id, error = function(e) NULL))
+      if (identical(id, last_project_id)) return()
+      last_project_id <<- id
       saved <- normalize_entry_point_answers(
         tryCatch(isolate(project_data_reactive())$data$entry_point, error = function(e) NULL))
       # A project without saved answers starts empty, so finishing Getting

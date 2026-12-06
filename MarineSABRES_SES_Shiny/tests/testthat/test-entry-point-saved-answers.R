@@ -95,3 +95,17 @@ test_that("opening a project without saved answers does not keep the previous pr
     expect_identical(project_data_reactive()$data$entry_point$role, character(0))
   })
 })
+
+test_that("other writes to the same project do not clear answers being entered", {
+  proj <- shiny::reactiveVal(list(project_id = "P1", data = list()))
+  testServer(real_entry_point_server, args = list(project_data_reactive = proj, i18n = i18n), {
+    session$flushReact()
+    rv$ep0_selected <- "fisher"
+    rv$ep2_selected <- "fisheries"
+    pd <- project_data_reactive(); pd$data$isa_data <- list(x = 1)
+    project_data_reactive(pd)               # e.g. a template load or an auto-save
+    session$flushReact()
+    expect_identical(rv$ep0_selected, "fisher")
+    expect_identical(rv$ep2_selected, "fisheries")
+  })
+})
