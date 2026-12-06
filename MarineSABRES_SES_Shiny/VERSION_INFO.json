@@ -1,5 +1,5 @@
 {
-  "version": "1.37.8",
+  "version": "1.37.9",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
   "release_date": "2026-12-06",
   "release_type": "patch",
@@ -85,6 +85,7 @@
       "Auto-save backups wrote empty fields without null, so recovery could drop a whole element category; the loader now binds rows by key union, so older backups recover too (WS-4)."
     ],
     "low": [
+      "Exercise 6 form and wording follow the saved direction, Goods & Benefits → Driver (1.37.9).",
       "AI assistant review panel shows already-approved links as approved (1.37.8).",
       "Exercise 6 loop table shows Goods & Benefits → Driver, the saved direction (1.37.7).",
       "Loop analysis Export: the loop report button said PDF but downloads a Word document; it now says Word (1.35.5).",
@@ -118,7 +119,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.7",
+  "previous_version": "1.37.8",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }

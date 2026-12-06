@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.9] - 2026-12-06
+
+### Fixed
+- Standard Entry, Exercise 6: the form now shows the Goods & Benefits box before the Driver box, so it reads in the direction the link is saved and drawn (Goods & Benefits → Driver). Links already saved are unchanged.
+- Exercise 6 heading, purpose, instruction and help, the Responses purpose and the ISA guide (all 9 languages), and the complete user guide, describe the link as Goods & Benefits → Drivers. The Greek purpose, sub-heading and instruction were half English and are now fully translated.
+
+### Changed
+- Internal: removed an unused "Approve all" handler from the AI assistant (no visible change).
+
 ## [1.37.8] - 2026-12-06
 
 ### Fixed
