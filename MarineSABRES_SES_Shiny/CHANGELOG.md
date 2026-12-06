@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.12] - 2026-12-06
+
+### Fixed
+- Reports: for projects built from a template or imported from Excel, the "DAPSI(W)R(M) Elements" section said "No elements have been entered yet" although the summary counted the elements. It now lists them (the section only recognised the lower-case "name" column).
+- AI assistant: at the default (beginner) level, the Getting Started pre-selection could fill the whole limit of 3 elements, so the first suggestion the user picked was refused. It now leaves one slot free.
+
 ## [1.37.11] - 2026-12-06
 
 ### Added
