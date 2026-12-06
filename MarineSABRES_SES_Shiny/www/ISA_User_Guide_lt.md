@@ -93,7 +93,7 @@ ISA modulio sąsają sudaro:
 
 DAPSI(W)R(M) yra priežastinė sistema jūrinių socialinių-ekologinių sistemų analizei:
 
-- **D** - **Veiksniai (Drivers):** Pagrindiniai veiksniai, skatinantys žmogaus veiklą (ekonominės, socialinės, technologinės, politinės)
+- **D** - **Veiksniai (Drivers):** Pagrindinės jėgos, motyvuojančios žmogaus veiklą (ekonominės, socialinės, technologinės, politinės)
 - **A** - **Veiklos (Activities):** Žmogaus naudojimasis jūrine ir pakrančių aplinka
 - **P** - **Spaudimai (Pressures):** Tiesioginiai stresoriai jūrinei aplinkai
 - **S** - **Būsenos pokyčiai (State Changes):** Ekosistemos būklės pokyčiai, pateikiami per:
@@ -139,7 +139,7 @@ Atlikite pratimus iš eilės geriausiam rezultatui:
 - Exercise 2b: Jūriniai procesai (pagrindinės ekologinės funkcijos)
 - Exercise 3: Spaudimai (stresoriai ekosistemoje)
 - Exercise 4: Veiklos (žmogaus naudojimasis jūrine aplinka)
-- Exercise 5: Veiksniai (veiksniai, skatinantys veiklas)
+- Exercise 5: Veiksniai (jėgos, motyvuojančios veiklas)
 
 **3 fazė: Kilpos uždarymas (Exercise 6)**
 - Sujunkite gėrybes ir naudą atgal su veiksniais, kuriuos jos veikia, kad sukurtumėte grįžtamojo ryšio kilpas
@@ -1021,7 +1021,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 
 **DAPSI(W)R(M):** Veiksniai-Veiklos-Spaudimai-Būsena(Gerovė)-Atsakai(Priemonės) sistema
 
-**Veiksniai (D):** Pagrindiniai veiksniai, skatinantys veiklas (ekonominės, socialinės, politinės, technologinės)
+**Veiksniai (D):** Pagrindinės jėgos, motyvuojančios veiklas (ekonominės, socialinės, politinės, technologinės)
 
 **Ekosistemos paslaugos (ES):** Ekosistemų gebėjimas generuoti naudą žmonėms
 
