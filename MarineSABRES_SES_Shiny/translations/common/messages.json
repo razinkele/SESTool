@@ -251,7 +251,7 @@
       "pt": "Conectado à pasta local: %s",
       "it": "Connesso alla cartella locale: %s",
       "no": "Koblet til lokal mappe: %s",
-      "el": "Συνδεδεμένο to local folder: %s"
+      "el": "Συνδέθηκε ο τοπικός φάκελος: %s"
     },
     "common.messages.directory_access_failed": {
       "en": "Failed to access directory:",
@@ -262,7 +262,7 @@
       "pt": "Falha ao acessar diretório:",
       "it": "Accesso alla directory fallito:",
       "no": "Kunne ikke få tilgang til katalog:",
-      "el": "Απέτυχε to access directory:"
+      "el": "Αποτυχία πρόσβασης στον φάκελο:"
     },
     "common.messages.saved_to_local_file": {
       "en": "Saved to local file: %s",
@@ -284,7 +284,7 @@
       "pt": "Falha ao salvar na pasta local:",
       "it": "Salvataggio nella cartella locale fallito:",
       "no": "Kunne ikke lagre til lokal mappe:",
-      "el": "Απέτυχε to save to local folder:"
+      "el": "Αποτυχία αποθήκευσης στον τοπικό φάκελο:"
     },
     "common.messages.loaded_from_local_file": {
       "en": "Loaded from local file: %s",
@@ -295,7 +295,7 @@
       "pt": "Carregado do arquivo local: %s",
       "it": "Caricato dal file locale: %s",
       "no": "Lastet fra lokal fil: %s",
-      "el": "Φορτώθηκε from local file: %s"
+      "el": "Φορτώθηκε από τοπικό αρχείο: %s"
     },
     "common.messages.error_parsing_file": {
       "en": "Error parsing file:",
@@ -317,7 +317,7 @@
       "pt": "Falha ao carregar da pasta local:",
       "it": "Caricamento dalla cartella locale fallito:",
       "no": "Kunne ikke laste fra lokal mappe:",
-      "el": "Απέτυχε to load from local folder:"
+      "el": "Αποτυχία φόρτωσης από τον τοπικό φάκελο:"
     },
     "common.messages.deleted_local_file": {
       "en": "Deleted local file: %s",
@@ -339,7 +339,7 @@
       "pt": "Falha ao excluir arquivo:",
       "it": "Eliminazione del file fallita:",
       "no": "Kunne ikke slette fil:",
-      "el": "Απέτυχε to delete file:"
+      "el": "Αποτυχία διαγραφής αρχείου:"
     },
     "common.messages.local_directory_disconnected": {
       "en": "Disconnected from local folder",
@@ -350,7 +350,7 @@
       "pt": "Desconectado da pasta local",
       "it": "Disconnesso dalla cartella locale",
       "no": "Frakoblet fra lokal mappe",
-      "el": "Αποσυνδεδεμένο from local folder"
+      "el": "Αποσυνδέθηκε ο τοπικός φάκελος"
     },
     "common.messages.no_local_directory_selected": {
       "en": "No local folder selected. Please select a folder first.",

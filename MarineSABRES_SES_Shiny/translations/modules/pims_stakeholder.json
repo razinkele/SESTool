@@ -328,7 +328,7 @@
       "pt": "Exportar dados e gerar relatórios de análise abrangentes",
       "it": "Esporta dati e genera rapporti di analisi completi",
       "no": "Eksporter data og generer omfattende analyserapporter",
-      "el": "Εξαγωγή Δεδομένα and generate comprehensive analysis reports"
+      "el": "Εξαγάγετε δεδομένα και δημιουργήστε ολοκληρωμένες αναφορές ανάλυσης"
     },
     "modules.pims.stakeholder.annual": {
       "en": "Annual",
@@ -1109,7 +1109,7 @@
       "pt": "Selecione todos os que se aplicam (seleção múltipla permitida)",
       "it": "Seleziona tutte quelle applicabili (selezione multipla consentita)",
       "no": "Velg alle som gjelder (flervalg tillatt)",
-      "el": "Επιλογή Όλα that apply (multiple selection allowed)"
+      "el": "Επιλέξτε όσα ισχύουν (επιτρέπεται πολλαπλή επιλογή)"
     },
     "modules.pims.stakeholder.name_email_phone": {
       "en": "Name, email, phone",

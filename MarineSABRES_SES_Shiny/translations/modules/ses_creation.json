@@ -42,7 +42,7 @@
       "pt": "Todo o trabalho no modelo atual será perdido, incluindo:",
       "it": "Tutto il lavoro sul modello corrente andrà perso, incluso:",
       "no": "Alt arbeid på den nåværende malen vil gå tapt, inkludert:",
-      "el": "Όλα work on the current template will be lost, including:"
+      "el": "Όλη η εργασία στο τρέχον πρότυπο θα χαθεί, συμπεριλαμβανομένων:"
     },
     "modules.ses.creation.and_d_more": {
       "en": "... and %d more",
@@ -75,7 +75,7 @@
       "pt": "Conexões aprovadas e rejeitadas",
       "it": "Connessioni approvate e rifiutate",
       "no": "Godkjente og avviste tilkoblinger",
-      "el": "Εγκρίθηκε and rejected connections"
+      "el": "Εγκεκριμένες και απορριφθείσες συνδέσεις"
     },
     "modules.ses.creation.automatic_element_generation": {
       "en": "Automatic element generation",
@@ -152,7 +152,7 @@
       "pt": "Controle completo sobre todos os elementos",
       "it": "Controllo completo su tutti gli elementi",
       "no": "Full kontroll over alle elementer",
-      "el": "Ολοκληρώθηκε control over all elements"
+      "el": "Πλήρης έλεγχος σε όλα τα στοιχεία"
     },
     "modules.ses.creation.connection_review": {
       "en": "Connection Review",
@@ -174,7 +174,7 @@
       "pt": "Revisões e alterações de conexões",
       "it": "Revisioni e modifiche delle connessioni",
       "no": "Gjennomgang og endring av tilkoblinger",
-      "el": "Σύνδεση reviews and amendments"
+      "el": "Αξιολογήσεις και τροποποιήσεις συνδέσεων"
     },
     "modules.ses.creation.context_aware_suggestions": {
       "en": "Context-aware suggestions",
@@ -669,7 +669,7 @@
       "pt": "Visualize todas as conexões do modelo antes de carregar. Revise as conexões para entender os vínculos causais no modelo SES.",
       "it": "Visualizza in anteprima tutte le connessioni del modello prima del caricamento. Rivedi le connessioni per comprendere i collegamenti causali nel modello SES.",
       "no": "Forhåndsvis alle maltilkoblinger før lasting. Gjennomgå tilkoblinger for å forstå årsakssammenhengene i SES-modellen.",
-      "el": "Προεπισκόπηση Όλα Πρότυπο Συνδέσεις before loading. Review connections to understand the causal links in the SES model."
+      "el": "Προεπισκόπηση όλων των συνδέσεων του προτύπου πριν από τη φόρτωση. Εξετάστε τις συνδέσεις για να κατανοήσετε τους αιτιακούς δεσμούς στο μοντέλο SES."
     },
     "modules.ses.quick_prototyping_common_scenarios_time_constraine": {
       "en": "Quick prototyping, common scenarios, time-constrained projects",
@@ -702,7 +702,7 @@
       "pt": "Comece com modelos pré-construídos baseados em cenários comuns de gestão marinha. Personalize para se adequar ao seu caso específico.",
       "it": "Inizia con modelli predefiniti basati su scenari comuni di gestione marina. Personalizza per adattarli al tuo caso specifico.",
       "no": "Start fra ferdigbygde maler basert på vanlige marine forvaltningsscenarier. Tilpass til din spesifikke sak.",
-      "el": "Έναρξη from pre-built templates based on common marine management scenarios. Customize to fit your specific case."
+      "el": "Ξεκινήστε από έτοιμα πρότυπα που βασίζονται σε συνηθισμένα σενάρια θαλάσσιας διαχείρισης. Προσαρμόστε τα στη δική σας περίπτωση."
     },
     "modules.ses.this_template_includes_d_predefined_connections_be": {
       "en": "This template includes %d predefined connections between elements.",
@@ -757,7 +757,7 @@
       "pt": "Bem-vindo à Caixa de Ferramentas MarineSABRES",
       "it": "Benvenuto nella Toolbox MarineSABRES",
       "no": "Velkommen til MarineSABRES Toolbox",
-      "el": "Καλώς ήρθατε to the MarineSABRES Toolbox"
+      "el": "Καλώς ήρθατε στην εργαλειοθήκη MarineSABRES"
     },
     "modules.ses.creation.gb": {
       "en": "G&B",
@@ -944,7 +944,7 @@
       "pt": "Crie o seu Sistema Socio-Ecológico",
       "it": "Crea il tuo Sistema Socio-Ecologico",
       "no": "Opprett ditt Sosial-Økologiske System",
-      "el": "Δημιουργία Your Social-Ecological System"
+      "el": "Δημιουργήστε το κοινωνικο-οικολογικό σας σύστημα"
     },
     "modules.ses.creation.subtitle": {
       "en": "Choose the method that best fits your experience level and project needs",
@@ -955,7 +955,7 @@
       "pt": "Escolha o método que melhor se adapta ao seu nível de experiência e às necessidades do projeto",
       "it": "Scegli il metodo che meglio si adatta al tuo livello di esperienza e alle esigenze del progetto",
       "no": "Velg metoden som best passer ditt erfaringsnivå og prosjektbehov",
-      "el": "Επιλέξτε the method that best fits your experience level and project needs"
+      "el": "Επιλέξτε τη μέθοδο που ταιριάζει καλύτερα στην εμπειρία σας και στις ανάγκες του έργου σας"
     },
     "modules.ses.template.title": {
       "en": "Template-Based SES Creation",
@@ -977,7 +977,7 @@
       "pt": "Escolha um modelo pré-construído que corresponda ao seu cenário e personalize-o de acordo com suas necessidades",
       "it": "Scegli un modello pre-costruito che corrisponde al tuo scenario e personalizzalo in base alle tue esigenze",
       "no": "Velg en ferdigbygd mal som passer ditt scenario og tilpass den til dine behov",
-      "el": "Επιλέξτε a pre-built template that matches your scenario and customize it to your needs"
+      "el": "Επιλέξτε ένα έτοιμο πρότυπο που ταιριάζει στο σενάριό σας και προσαρμόστε το στις ανάγκες σας"
     },
     "modules.ses.creation.not_sure_question": {
       "en": "Not sure?",

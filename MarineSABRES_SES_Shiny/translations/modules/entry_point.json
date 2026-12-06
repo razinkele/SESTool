@@ -31,7 +31,7 @@
       "pt": "O sistema de propriedades de confiança permite rastrear a qualidade e certeza dos dados. Bordas com baixa confiança aparecem mais transparentes, ajudando a identificar áreas que precisam de mais pesquisa.",
       "it": "Il sistema di proprietà di confidenza ti consente di tracciare qualità e certezza dei dati. I bordi con bassa confidenza appaiono più trasparenti, aiutandoti a identificare aree che necessitano di ulteriori ricerche.",
       "no": "Systemet for tillitsegenskaper lar deg spore datakvalitet og sikkerhet. Kanter med lav tillit vises mer gjennomsiktige, og hjelper deg med å identifisere områder som trenger mer forskning.",
-      "el": "Εμπιστοσύνη property system allows you to track data quality and certainty. Edges with low confidence appear more transparent, helping you identify areas needing more research."
+      "el": "Το σύστημα βαθμού βεβαιότητας σας επιτρέπει να παρακολουθείτε την ποιότητα και τη βεβαιότητα των δεδομένων. Οι συνδέσεις με χαμηλή βεβαιότητα εμφανίζονται πιο διαφανείς, ώστε να εντοπίζετε τα σημεία που χρειάζονται περισσότερη έρευνα."
     },
     "modules.entry_point.continue_to_ep1": {
       "en": "Continue to EP1",
@@ -53,7 +53,7 @@
       "pt": "Crie redes CLD com feedback visual baseado em confiança, filtre por confiança e execute ferramentas de análise",
       "it": "Crea reti CLD con feedback visivo basato sulla confidenza, filtra per confidenza ed esegui strumenti di analisi",
       "no": "Opprett CLD-nettverk med tillitsbasert visuell tilbakemelding, filtrer etter tillit og kjør analyseverktøy",
-      "el": "Δημιουργία CLD networks with confidence-based visual feedback, filter by confidence, and run analysis tools"
+      "el": "Δημιουργήστε δίκτυα CLD με οπτική ένδειξη της βεβαιότητας, φιλτράρετε κατά βεβαιότητα και εκτελέστε εργαλεία ανάλυσης"
     },
     "modules.entry_point.define_your_project_goals_stakeholders_and_timeline": {
       "en": "Define your project goals, stakeholders, and timeline",
@@ -438,7 +438,7 @@
       "pt": "Selecione todos os que se aplicam (seleção múltipla permitida)",
       "it": "Seleziona tutte quelle applicabili (selezione multipla consentita)",
       "no": "Velg alle som gjelder (flervalg tillatt)",
-      "el": "Επιλογή Όλα that apply (multiple selection allowed)"
+      "el": "Επιλέξτε όσα ισχύουν (επιτρέπεται πολλαπλή επιλογή)"
     },
     "modules.entry_point.select_the_knowledge_domains_and_analytical_approa": {
       "en": "Select the knowledge domains and analytical approaches relevant to your question. This helps match you with appropriate analysis tools and frameworks.",
@@ -449,7 +449,7 @@
       "pt": "Selecione os domínios de conhecimento e abordagens analíticas relevantes para a sua questão. Isto ajuda a combiná-lo com ferramentas e quadros de análise apropriados.",
       "it": "Seleziona gli ambiti di conoscenza e gli approcci analitici rilevanti per la tua domanda. Questo aiuta a abbinarti con strumenti e framework di analisi appropriati.",
       "no": "Velg kunnskapsområdene og analytiske tilnærminger som er relevante for spørsmålet ditt. Dette hjelper med å matche deg med passende analyseverktøy og rammeverk.",
-      "el": "Επιλογή the knowledge domains and analytical approaches relevant to your question. This helps match you with appropriate analysis tools and frameworks."
+      "el": "Επιλέξτε τα γνωστικά πεδία και τις αναλυτικές προσεγγίσεις που σχετίζονται με το ερώτημά σας. Έτσι σας προτείνονται τα κατάλληλα εργαλεία και πλαίσια ανάλυσης."
     },
     "modules.entry_point.simplify_models_and_develop_management_scenarios": {
       "en": "Simplify models and develop management scenarios",
@@ -460,7 +460,7 @@
       "pt": "Simplifique modelos e desenvolva cenários de gestão",
       "it": "Semplifica i modelli e sviluppa scenari di gestione",
       "no": "Forenkle modeller og utvikle forvaltningsscenarier",
-      "el": "Απλοποίηση Μοντέλα and develop management scenarios"
+      "el": "Απλοποιήστε μοντέλα και αναπτύξτε σενάρια διαχείρισης"
     },
     "modules.entry_point.skill": {
       "en": "Skill:",
@@ -482,7 +482,7 @@
       "pt": "Ignorar se quiser explorar todas as atividades e riscos",
       "it": "Salta se vuoi esplorare tutte le attività e i rischi",
       "no": "Hopp over hvis du vil utforske alle aktiviteter og risikoer",
-      "el": "Παράλειψη if you want to explore all activities and risks"
+      "el": "Παραλείψτε αν θέλετε να εξερευνήσετε όλες τις δραστηριότητες και τους κινδύνους"
     },
     "modules.entry_point.skip_to_see_all_available_tools": {
       "en": "Skip to see all available tools",
@@ -493,7 +493,7 @@
       "pt": "Ignorar para ver todas as ferramentas disponíveis",
       "it": "Salta per vedere tutti gli strumenti disponibili",
       "no": "Hopp over for å se alle tilgjengelige verktøy",
-      "el": "Παράλειψη to see all available tools"
+      "el": "Παραλείψτε για να δείτε όλα τα διαθέσιμα εργαλεία"
     },
     "modules.entry_point.start_guided_journey": {
       "en": "Start Guided Journey",

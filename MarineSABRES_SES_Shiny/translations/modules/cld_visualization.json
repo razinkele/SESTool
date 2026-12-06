@@ -53,7 +53,7 @@
       "pt": "Escolha entre layouts hierárquicos, baseados em física ou circulares para entender melhor diferentes aspectos do seu sistema",
       "it": "Scegli tra layout gerarchici, basati sulla fisica o circolari per comprendere meglio diversi aspetti del tuo sistema",
       "no": "Velg mellom hierarkiske, fysikkbaserte eller sirkulære oppsett for å bedre forstå ulike aspekter av systemet ditt",
-      "el": "Επιλέξτε between hierarchical, physics-based, or circular layouts to better understand different aspects of your system"
+      "el": "Επιλέξτε ιεραρχική, φυσική (με βάση δυνάμεις) ή κυκλική διάταξη για να κατανοήσετε καλύτερα διάφορες πτυχές του συστήματός σας"
     },
     "modules.cld.represent_elements_in_your_system_drivers_activiti": {
       "en": "Represent elements in your system (drivers, activities, pressures, states, impacts, welfare, responses)",
@@ -75,7 +75,7 @@
       "pt": "Selecione um loop de feedback para visualizar padrões circulares de influência no seu sistema",
       "it": "Seleziona un loop di feedback per visualizzare modelli circolari di influenza nel tuo sistema",
       "no": "Velg en tilbakekoblingsløkke for å visualisere sirkulære påvirkningsmønstre i systemet ditt",
-      "el": "Επιλογή a feedback loop to visualize circular patterns of influence in your system"
+      "el": "Επιλέξτε έναν βρόχο ανατροφοδότησης για να οπτικοποιήσετε κυκλικά μοτίβα επιρροής στο σύστημά σας"
     },
     "modules.cld.show_causal_connections_between_elements_arrow_dir": {
       "en": "Show causal connections between elements. Arrow direction indicates the direction of influence",
@@ -86,7 +86,7 @@
       "pt": "Mostram conexões causais entre elementos. A direção da seta indica a direção da influência",
       "it": "Mostrano connessioni causali tra elementi. La direzione della freccia indica la direzione dell'influenza",
       "no": "Viser årsakssammenhenger mellom elementer. Pilretningen angir påvirkningsretningen",
-      "el": "Εμφάνιση causal connections between elements. Arrow direction indicates the direction of influence"
+      "el": "Εμφάνιση αιτιακών συνδέσεων μεταξύ στοιχείων. Η κατεύθυνση του βέλους δείχνει την κατεύθυνση της επιρροής"
     },
     "modules.cld.toggle_to_highlight_the_most_influential_nodes_whe": {
       "en": "Toggle to highlight the most influential nodes where interventions could have the greatest impact",

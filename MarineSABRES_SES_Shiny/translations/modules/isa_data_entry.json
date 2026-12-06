@@ -174,7 +174,7 @@
       "pt": "Escolha um cenário pré-construído:",
       "it": "Scegli uno scenario predefinito:",
       "no": "Velg et ferdigbygget scenario:",
-      "el": "Επιλέξτε a pre-built scenario:"
+      "el": "Επιλέξτε ένα έτοιμο σενάριο:"
     },
     "modules.isa.ai_assistant.click_to_selectdeselect_multiple_selections_allowed": {
       "en": "Click to select/deselect. Multiple selections allowed.",
@@ -262,7 +262,7 @@
       "pt": "conexões salvas! Navegando para o painel...",
       "it": "connessioni salvate! Navigazione alla dashboard...",
       "no": "tilkoblinger lagret! Navigerer til kontrollpanelet...",
-      "el": "Συνδέσεις saved! Navigating to dashboard..."
+      "el": "συνδέσεις αποθηκεύτηκαν! Μετάβαση στον πίνακα ελέγχου..."
     },
     "modules.isa.ai_assistant.connections_transferred_to_isa_data_entry": {
       "en": "connections saved to the project. Open 'SES Visualization' to see the diagram.",
@@ -350,7 +350,7 @@
       "pt": "Continuar para Mudanças de Estado",
       "it": "Continua con Cambiamenti di stato",
       "no": "Fortsett til tilstandsendringer",
-      "el": "Συνέχεια to State Changes"
+      "el": "Συνέχεια στις αλλαγές κατάστασης"
     },
     "modules.isa.ai_assistant.continue_to_welfare": {
       "en": "Continue to Welfare",
@@ -394,7 +394,7 @@
       "pt": "Você quer restaurá-lo?",
       "it": "Vuoi ripristinarlo?",
       "no": "Vil du gjenopprette den?",
-      "el": "Θέλετε to restore it?"
+      "el": "Θέλετε να την επαναφέρετε;"
     },
     "modules.isa.ai_assistant.drivers_societal_needs": {
       "en": "Drivers - Societal Needs",
@@ -504,7 +504,7 @@
       "pt": "Impactos - Efeitos nos Serviços Ecossistêmicos",
       "it": "Impatti – Effetti sui Servizi Ecosistemici",
       "no": "Påvirkninger - Effekter på økosystemtjenester",
-      "el": "Επιπτώσεις - Effects on Ecosystem Services"
+      "el": "Επιπτώσεις - Επιδράσεις στις υπηρεσίες οικοσυστήματος"
     },
     "modules.isa.ai_assistant.load_example_template": {
       "en": "Load Example Template",
@@ -625,7 +625,7 @@
       "pt": "Outro (insira o seu)",
       "it": "Altro (inserisci il tuo)",
       "no": "Annet (skriv inn eget)",
-      "el": "Άλλο (enter your own)"
+      "el": "Άλλο (εισαγάγετε το δικό σας)"
     },
     "modules.isa.ai_assistant.overfishing_in_coastal_waters": {
       "en": "Overfishing in Coastal Waters",
@@ -713,7 +713,7 @@
       "pt": "Restaure sua última sessão salva",
       "it": "Ripristina l'ultima sessione salvata",
       "no": "Gjenopprett din siste lagrede økt",
-      "el": "Επαναφορά your last saved session"
+      "el": "Επαναφορά της τελευταίας αποθηκευμένης συνεδρίας σας"
     },
     "modules.isa.ai_assistant.review_each_connection_below_and_approve_or_reject_them": {
       "en": "Review each connection below and approve or reject them.",
@@ -779,7 +779,7 @@
       "pt": "Salve seu progresso atual no armazenamento do navegador",
       "it": "Salva i tuoi progressi attuali nella memoria del browser",
       "no": "Lagre din nåværende fremdrift i nettleserlagring",
-      "el": "Αποθήκευση your current progress to browser storage"
+      "el": "Αποθήκευση της τρέχουσας προόδου σας στον χώρο αποθήκευσης του περιηγητή"
     },
     "modules.isa.ai_assistant.seconds_ago": {
       "en": "seconds ago",
@@ -933,7 +933,7 @@
       "pt": "Digite sua resposta aqui...",
       "it": "Scrivi la tua risposta qui...",
       "no": "Skriv inn svaret ditt her...",
-      "el": "Πληκτρολογήστε your answer here..."
+      "el": "Πληκτρολογήστε την απάντησή σας εδώ..."
     },
     "modules.isa.ai_assistant.welfare": {
       "en": "Welfare:",
@@ -955,7 +955,7 @@
       "pt": "Bem-estar - Efeitos no bem-estar humano",
       "it": "Welfare: effetti sul benessere umano",
       "no": "Velferd - Effekter på menneskelig trivsel",
-      "el": "Ευημερία - Human Well-being Effects"
+      "el": "Ευημερία - Επιδράσεις στην ανθρώπινη ευημερία"
     },
     "modules.isa.ai_assistant.what_type_of_marine_ecosystem_are_you_studying": {
       "en": "What type of marine ecosystem are you studying?",
@@ -1010,7 +1010,7 @@
       "pt": "Tem certeza de que deseja recomeçar? Todo o progresso atual será perdido.",
       "it": "Sei sicuro di voler ricominciare da capo? Tutti i progressi attuali andranno persi.",
       "no": "Er du sikker på at du vil starte på nytt? All nåværende fremdrift vil gå tapt.",
-      "el": "Είστε σίγουροι you want to start over? All current progress will be lost."
+      "el": "Είστε σίγουροι ότι θέλετε να ξεκινήσετε από την αρχή; Όλη η τρέχουσα πρόοδος θα χαθεί."
     },
     "modules.isa.click_quick_options_to_add_more_or_click_the_green": {
       "en": "Click quick options to add more, or click the green button to continue.",
@@ -1032,7 +1032,7 @@
       "pt": "Modelo de Turismo Costeiro carregado com exemplos de conexões!",
       "it": "Modello di turismo costiero caricato con collegamenti di esempio!",
       "no": "Kystturismemal lastet med eksempeltilkoblinger!",
-      "el": "Παράκτιο Tourism template loaded with example connections!"
+      "el": "Το πρότυπο Παράκτιου Τουρισμού φορτώθηκε με παραδείγματα συνδέσεων!"
     },
     "modules.isa.data_entry.instructions.ex3": {
       "en": "Add the pressures that change these marine processes. In \"Linked to MPF\", choose the marine processes from Exercise 2b that each pressure affects.",
@@ -1395,7 +1395,7 @@
       "pt": "Criação e Exportação de Diagramas de Ciclos Causais",
       "it": "Creazione ed Esportazione di Diagrammi di Cicli Causali",
       "no": "Oppretting og eksport av årsaksløkkediagram",
-      "el": "Διάγραμμα αιτιακών βρόχων Creation and Export"
+      "el": "Δημιουργία και εξαγωγή διαγράμματος αιτιακών βρόχων"
     },
     "modules.isa.data_entry.common.choose_excel_file_xlsx": {
       "en": "Choose Excel File (.xlsx):",
@@ -1538,7 +1538,7 @@
       "pt": "Transferir Ficheiros CSV Kumu",
       "it": "Scarica File CSV Kumu",
       "no": "Last ned Kumu CSV-filer",
-      "el": "Λήψη Kumu CSV Files"
+      "el": "Λήψη αρχείων CSV για το Kumu"
     },
     "modules.isa.data_entry.common.eg_2000_2024": {
       "en": "e.g., 2000-2024",
@@ -1956,7 +1956,7 @@
       "pt": "Guardar análise ISA atual no livro Excel:",
       "it": "Salvare l'analisi ISA corrente nella cartella di lavoro Excel:",
       "no": "Lagre nåværende ISA-analyse til Excel-arbeidsbok:",
-      "el": "Αποθήκευση current ISA analysis to Excel workbook:"
+      "el": "Αποθήκευση της τρέχουσας ανάλυσης ISA σε βιβλίο εργασίας Excel:"
     },
     "modules.isa.data_entry.common.save_exercises_10_12": {
       "en": "Save Exercises 10-12",
@@ -2165,7 +2165,7 @@
       "pt": "Impulsores que dão origem a Atividades",
       "it": "Fattori che danno origine alle Attività",
       "no": "Drivkrefter som gir opphav til aktiviteter",
-      "el": "Κινητήριες δυνάμεις giving rise to Activities"
+      "el": "Κινητήριες δυνάμεις που προκαλούν δραστηριότητες"
     },
     "modules.isa.data_entry.ex1.exercise_10": {
       "en": "Exercise 10:",
@@ -2517,7 +2517,7 @@
       "pt": "Serviços Ecossistémicos (SE) que afetam Bens e Benefícios",
       "it": "Servizi Ecosistemici (SE) che influenzano Beni e Benefici",
       "no": "Økosystemtjenester (ES) som påvirker goder og fordeler",
-      "el": "Υπηρεσίες οικοσυστήματος (ES) affecting Goods and Benefits"
+      "el": "Υπηρεσίες οικοσυστήματος (ES) που επηρεάζουν αγαθά και οφέλη"
     },
     "modules.isa.data_entry.ex789.exercise_7": {
       "en": "Exercise 7:",
@@ -2649,7 +2649,7 @@
       "pt": "Modelo de Poluição Marinha carregado com exemplos de conexões!",
       "it": "Modello di inquinamento marino caricato con collegamenti di esempio!",
       "no": "Marin forurensningsmal lastet med eksempeltilkoblinger!",
-      "el": "Θαλάσσιο Pollution template loaded with example connections!"
+      "el": "Το πρότυπο Θαλάσσιας Ρύπανσης φορτώθηκε με παραδείγματα συνδέσεων!"
     },
     "modules.isa.overfishing_template_loaded_with_example_connectio": {
       "en": "Overfishing template loaded with example connections! You can now preview or modify it.",
@@ -2781,7 +2781,7 @@
       "pt": "Visualize como os indicadores mudam ao longo do tempo para compreender a dinâmica do sistema.",
       "it": "Visualizzare come gli indicatori cambiano nel tempo per comprendere le dinamiche del sistema.",
       "no": "Visualiser hvordan indikatorer endres over tid for å forstå systemdynamikk.",
-      "el": "Οπτικοποίηση how indicators change over time to understand system dynamics."
+      "el": "Οπτικοποιήστε πώς μεταβάλλονται οι δείκτες με τον χρόνο για να κατανοήσετε τη δυναμική του συστήματος."
     },
     "modules.isa.what_detailed_processes_can_be_simplified_or_group": {
       "en": "What detailed processes can be simplified or grouped?",
@@ -4178,7 +4178,7 @@
       "pt": "Agora vamos identificar ATIVIDADES - as ações humanas tomadas para atender a essas necessidades. Quais atividades estão acontecendo em sua área marinha?",
       "it": "Ora identifichiamo le ATTIVITÀ - le azioni umane intraprese per soddisfare questi bisogni. Quali attività stanno avvenendo nella tua area marina?",
       "no": "La oss nå identifisere AKTIVITETER - de menneskelige handlingene som utføres for å møte disse behovene. Hvilke aktiviteter foregår i ditt marine område?",
-      "el": "Τώρα let's identify ACTIVITIES - the human actions taken to meet those needs. What activities are happening in your marine area?"
+      "el": "Τώρα ας εντοπίσουμε τις ΔΡΑΣΤΗΡΙΟΤΗΤΕΣ - τις ανθρώπινες δράσεις που γίνονται για να καλυφθούν αυτές οι ανάγκες. Ποιες δραστηριότητες γίνονται στη θαλάσσια περιοχή σας;"
     },
     "modules.isa.ai_assistant.connection_review_intro": {
       "en": "Great! Now I'll suggest logical connections between the elements you've identified. These connections represent causal relationships in your social-ecological system. You can review and approve/reject each suggestion.",
@@ -4233,7 +4233,7 @@
       "pt": "os ecossistemas têm características únicas que considerarei em minhas sugestões.",
       "it": "gli ecosistemi hanno caratteristiche uniche che prenderò in considerazione nei miei suggerimenti.",
       "no": "økosystemer har unike egenskaper som jeg vil ta hensyn til i mine forslag.",
-      "el": "Οικοσυστήματα have unique characteristics that I'll consider in my suggestions."
+      "el": "οικοσυστήματα έχουν μοναδικά χαρακτηριστικά που θα λάβω υπόψη στις προτάσεις μου."
     },
     "modules.isa.ai_assistant.understood_focus_suggestions": {
       "en": "Understood. I'll focus suggestions on",
@@ -4255,7 +4255,7 @@
       "pt": "Agora vamos começar a construir sua estrutura DAPSI(W)R(M)!",
       "it": "Ora iniziamo a costruire il tuo framework DAPSI(W)R(M)!",
       "no": "La oss nå begynne å bygge ditt DAPSI(W)R(M)-rammeverk!",
-      "el": "Τώρα let's start building your DAPSI(W)R(M) framework!"
+      "el": "Τώρα ας αρχίσουμε να χτίζουμε το πλαίσιο DAPSI(W)R(M)!"
     },
     "modules.isa.ai_assistant.great_focus_on_issues": {
       "en": "Noted. Your study focuses on:",
