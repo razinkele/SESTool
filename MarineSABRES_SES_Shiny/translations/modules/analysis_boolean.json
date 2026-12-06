@@ -714,6 +714,17 @@
       "it": "La rete è divisa in parti separate senza collegamenti tra loro (vedi Componenti Connesse). Un cambiamento in una parte non può raggiungere le altre: aggiungi i collegamenti mancanti se esistono nella realtà, oppure analizza le parti separatamente.",
       "no": "Nettverket er delt i separate deler uten koblinger mellom seg (se Sammenhengende komponenter). En endring i én del kan ikke nå de andre: legg til manglende koblinger hvis de finnes i virkeligheten, eller analyser delene hver for seg.",
       "el": "Το δίκτυο είναι χωρισμένο σε ξεχωριστά μέρη χωρίς συνδέσμους μεταξύ τους (βλ. Συνδεδεμένα στοιχεία). Μια αλλαγή σε ένα μέρος δεν μπορεί να φτάσει στα άλλα: προσθέστε τους συνδέσμους που λείπουν αν υπάρχουν στην πραγματικότητα, ή αναλύστε τα μέρη χωριστά."
+    },
+    "modules.analysis_boolean.structural_connectivity": {
+      "en": "Structural connectivity (all links, ignoring direction and sign)",
+      "es": "Conectividad estructural (todos los vínculos, sin dirección ni signo)",
+      "fr": "Connectivité structurelle (tous les liens, sans direction ni signe)",
+      "de": "Strukturelle Konnektivität (alle Verbindungen, ohne Richtung und Vorzeichen)",
+      "lt": "Struktūrinis susietumas (visi ryšiai, neatsižvelgiant į kryptį ir ženklą)",
+      "pt": "Conectividade estrutural (todas as ligações, sem direção nem sinal)",
+      "it": "Connettività strutturale (tutti i collegamenti, senza direzione né segno)",
+      "no": "Strukturell sammenkobling (alle koblinger, uten retning og fortegn)",
+      "el": "Δομική συνδεσιμότητα (όλοι οι σύνδεσμοι, χωρίς κατεύθυνση και πρόσημο)"
     }
   }
 }

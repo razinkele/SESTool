@@ -39,21 +39,28 @@ i18n_en <- list(t = function(key, ...) {
   if (is.null(v)) key else v$en
 }, get_translation_language = function() "en")
 
+# f = directed Fiedler value, sc = structural (undirected) connectivity,
 # nc = the Laplacian's zero-eigenvalue count, np = separate parts of the graph
-for (case in list(list(f = 2, nc = 1L, np = 1L, cls = "high"), list(f = 0.5, nc = 1L, np = 1L, cls = "moderate"),
-                  list(f = 0.01, nc = 1L, np = 1L, cls = "low"),
-                  # Fisheries template: Fiedler 0.25, 4 zero eigenvalues, but ONE connected network
-                  list(f = 0.25, nc = 4L, np = 1L, cls = "moderate"),
-                  list(f = 0.25, nc = 4L, np = 2L, cls = "disconnected"))) {
-  test_that(sprintf("the Stability card says %s (Fiedler %s, %d zero eigenvalues, %d parts)", case$cls, case$f, case$nc, case$np), {
+for (case in list(list(f = 2, sc = 2, nc = 1L, np = 1L, cls = "high"),
+                  list(f = 0.5, sc = 0.5, nc = 1L, np = 1L, cls = "moderate"),
+                  list(f = 0.01, sc = 0.01, nc = 1L, np = 1L, cls = "low"),
+                  # Fisheries template: directed Fiedler 0.25 and 4 zero eigenvalues,
+                  # but one connected network with structural connectivity 0.155
+                  list(f = 0.25, sc = 0.155, nc = 4L, np = 1L, cls = "moderate"),
+                  # the sentence follows the structural value, not the directed one
+                  list(f = 0.25, sc = 0.048, nc = 5L, np = 1L, cls = "low"),
+                  list(f = 0.25, sc = 0, nc = 4L, np = 2L, cls = "disconnected"))) {
+  test_that(sprintf("the Stability card says %s (Fiedler %s, structural %s, %d parts)", case$cls, case$f, case$sc, case$np), {
     testServer(real_boolean_server,
                args = list(project_data_reactive = reactive(list(data = list())), i18n = i18n_en), {
-      rv$laplacian_results <- list(fiedler_value = case$f, n_components = case$nc, n_parts = case$np)
+      rv$laplacian_results <- list(fiedler_value = case$f, n_components = case$nc, n_parts = case$np,
+                                   structural_connectivity = case$sc)
       rv$analysis_complete <- TRUE
       session$flushReact()
       html <- paste(as.character(output$stability_summary$html), collapse = "")
       expect_false(grepl("modules.analysis_boolean.stability_", html, fixed = TRUE))
       expect_match(html, tr[[paste0("modules.analysis_boolean.stability_", case$cls)]]$en, fixed = TRUE)
+      expect_match(html, tr[["modules.analysis_boolean.structural_connectivity"]]$en, fixed = TRUE)
     })
   })
 }
@@ -64,4 +71,13 @@ test_that("separate parts come from the graph, not the Laplacian's zero eigenval
   expect_gt(ses_laplacian_eigenvalues(star)$n_components, 1L)            # the eigenvalue count overcounts
   expect_identical(network_part_count(star), 1L)
   expect_identical(network_part_count(m(c("a", "b", "1"), c("c", "d", "1"))), 2L)
+})
+
+test_that("structural connectivity ignores direction and sign", {
+  m <- function(...) { x <- matrix(0, 4, 4, dimnames = list(letters[1:4], letters[1:4])); for (e in list(...)) x[e[1], e[2]] <- as.numeric(e[3]); x }
+  star <- m(c("a", "b", "1"), c("a", "c", "-1"), c("a", "d", "1"))
+  flipped <- m(c("b", "a", "-1"), c("c", "a", "1"), c("d", "a", "-1"))
+  expect_equal(network_structural_connectivity(star), 1)       # star K(1,3): algebraic connectivity 1
+  expect_equal(network_structural_connectivity(flipped), 1)
+  expect_identical(network_structural_connectivity(m(c("a", "b", "1"), c("c", "d", "1"))), 0)
 })

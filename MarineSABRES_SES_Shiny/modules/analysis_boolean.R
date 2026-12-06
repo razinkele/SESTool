@@ -246,6 +246,8 @@ analysis_boolean_server <- function(id, project_data_reactive, i18n, event_bus =
           )
           # Separate parts of the model, from the graph (not the eigenvalue count)
           rv$laplacian_results$n_parts <- network_part_count(rv$numeric_matrix)
+          # What the Stability card interprets (independent of direction/confidence)
+          rv$laplacian_results$structural_connectivity <- network_structural_connectivity(rv$numeric_matrix)
         }, error = function(e) {
           rv$error_message <- paste("Laplacian error:", e$message)
         })
@@ -559,13 +561,15 @@ analysis_boolean_server <- function(id, project_data_reactive, i18n, event_bus =
 
       # Laplacian interpretation
       if (!is.null(rv$laplacian_results)) {
-        fiedler <- rv$laplacian_results$fiedler_value
         n_comp <- rv$laplacian_results$n_parts %||% rv$laplacian_results$n_components
-        # More than one part (no links between them), whatever the Fiedler
-        # value. Only the graph's own count says so: the Laplacian's zero
-        # eigenvalues overcount for directed, signed networks.
+        # The sentence describes how easily the network splits, so it reads
+        # the undirected structural connectivity, not the directed Fiedler
+        # value (whose class flips with the direction/confidence options).
+        # Separate parts come from the graph's own count: the Laplacian's
+        # zero eigenvalues overcount for directed, signed networks.
+        conn <- rv$laplacian_results$structural_connectivity %||% rv$laplacian_results$fiedler_value
         stability_class <- if (isTRUE(rv$laplacian_results$n_parts > 1)) "disconnected"
-                           else if (fiedler > 1) "high" else if (fiedler > 0.1) "moderate" else "low"
+                           else if (conn > 1) "high" else if (conn > 0.1) "moderate" else "low"
         stability_color <- switch(stability_class,
           "high" = "success", "moderate" = "warning", "danger")
 
@@ -575,8 +579,8 @@ analysis_boolean_server <- function(id, project_data_reactive, i18n, event_bus =
                             i18n$t("modules.analysis_boolean.laplacian_interpretation")),
             width = 12, status = stability_color,
             tags$p(
-              strong(i18n$t("modules.analysis_boolean.algebraic_connectivity")), ": ",
-              round(fiedler, 4)
+              strong(i18n$t("modules.analysis_boolean.structural_connectivity")), ": ",
+              round(conn, 4)
             ),
             tags$p(
               strong(i18n$t("modules.analysis_boolean.connected_components")), ": ", n_comp
