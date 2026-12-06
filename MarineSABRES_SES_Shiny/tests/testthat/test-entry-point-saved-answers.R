@@ -14,11 +14,11 @@ i18n <- list(t = function(key) key, get_translation_language = function() "en")
 test_that("reaching the recommendations saves the answers as ids", {
   proj <- shiny::reactiveVal(list(project_id = "P1", data = list()))
   testServer(real_entry_point_server, args = list(project_data_reactive = proj, i18n = i18n), {
+    session$flushReact()          # the restore observer's first run happens here
     rv$ep0_selected <- c("policy_creator", "fisher")
     rv$ep1_selected <- "food_security"
     rv$ep2_selected <- c("fisheries")
     rv$ep4_selected <- character(0)
-    session$flushReact()
     session$setInputs(ep4_get_recommendations = 1)
     saved <- project_data_reactive()$data$entry_point
     expect_identical(saved$role, c("policy_creator", "fisher"))
@@ -33,8 +33,8 @@ test_that("reaching the recommendations saves the answers as ids", {
 test_that("skipping the last step also saves, and Start over removes them", {
   proj <- shiny::reactiveVal(list(project_id = "P1", data = list(other = 1)))
   testServer(real_entry_point_server, args = list(project_data_reactive = proj, i18n = i18n), {
-    rv$ep0_selected <- "sme"
     session$flushReact()
+    rv$ep0_selected <- "sme"
     session$setInputs(ep4_skip = 1)
     expect_identical(project_data_reactive()$data$entry_point$role, "sme")
     session$setInputs(start_over = 1)
@@ -79,5 +79,19 @@ test_that("a read-only project reactive is left alone (no error)", {
     session$flushReact()
     expect_no_error(session$setInputs(ep4_skip = 1))
     expect_identical(rv$current_screen, "recommendations")
+  })
+})
+
+test_that("opening a project without saved answers does not keep the previous project's", {
+  proj <- shiny::reactiveVal(list(project_id = "A", data = list(entry_point = list(role = "fisher", topics = "mpa"))))
+  testServer(real_entry_point_server, args = list(project_data_reactive = proj, i18n = i18n), {
+    session$flushReact()
+    expect_identical(rv$ep0_selected, "fisher")
+    project_data_reactive(list(project_id = "B", data = list()))
+    session$flushReact()
+    expect_length(rv$ep0_selected, 0)
+    expect_length(rv$ep4_selected, 0)
+    session$setInputs(ep4_skip = 1)
+    expect_identical(project_data_reactive()$data$entry_point$role, character(0))
   })
 })

@@ -266,7 +266,9 @@ entry_point_server <- function(id, project_data_reactive, i18n, parent_session =
     observeEvent(tryCatch(project_data_reactive()$project_id, error = function(e) NULL), {
       saved <- normalize_entry_point_answers(
         tryCatch(isolate(project_data_reactive())$data$entry_point, error = function(e) NULL))
-      if (is.null(saved)) return()
+      # A project without saved answers starts empty, so finishing Getting
+      # Started never writes the previous project's answers into it.
+      if (is.null(saved)) saved <- normalize_entry_point_answers(list())
       for (k in names(ENTRY_POINT_ANSWER_FIELDS)) rv[[ENTRY_POINT_ANSWER_FIELDS[[k]]]] <- saved[[k]]
     })
 
