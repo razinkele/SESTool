@@ -474,7 +474,7 @@ Parties Prenantes : Pêcheurs commerciaux, communautés côtières, transformate
 
 **Comment utiliser :**
 1. Examinez l'interface des connexions de boucle
-2. Sélectionnez les connexions facteur déterminant-vers-G&B qui créent des rétroactions significatives
+2. Sélectionnez les connexions G&B-vers-facteur déterminant qui créent des rétroactions significatives
 3. Documentez si les rétroactions sont amplificatrices ou stabilisatrices
 4. Cliquez sur « Sauvegarder Exercise 6 »
 

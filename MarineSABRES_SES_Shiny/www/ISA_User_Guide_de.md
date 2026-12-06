@@ -474,7 +474,7 @@ Interessengruppen: Kommerzielle Fischer, Küstengemeinden, Verarbeiter,
 
 **Anleitung:**
 1. Überprüfen Sie die Schleifenverbindungs-Oberfläche
-2. Wählen Sie treibende-Kraft-zu-G&B-Verbindungen, die bedeutsame Rückkopplungen erzeugen
+2. Wählen Sie G&B-zu-treibende-Kraft-Verbindungen, die bedeutsame Rückkopplungen erzeugen
 3. Dokumentieren Sie, ob Rückkopplungen verstärkend oder ausgleichend sind
 4. Klicken Sie auf „Exercise 6 speichern"
 

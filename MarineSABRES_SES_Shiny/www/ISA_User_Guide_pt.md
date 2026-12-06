@@ -474,7 +474,7 @@ Partes Interessadas: Pescadores comerciais, comunidades costeiras, processadores
 
 **Como Usar:**
 1. Reveja a interface de ligações do ciclo
-2. Selecione as ligações força motriz-a-G&B que criam retroações significativas
+2. Selecione as ligações G&B-a-força motriz que criam retroações significativas
 3. Documente se as retroações são reforçadoras ou equilibradoras
 4. Clique em "Save Exercise 6"
 

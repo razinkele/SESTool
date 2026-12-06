@@ -468,7 +468,7 @@ Stakeholders: Commercial fishers, coastal communities, processors,
 
 **How to Use:**
 1. Review the loop connections interface
-2. Select driver-to-G&B connections that create meaningful feedbacks
+2. Select G&B-to-driver connections that create meaningful feedbacks
 3. Document whether feedbacks are reinforcing or balancing
 4. Click "Save Exercise 6"
 

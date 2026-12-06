@@ -474,7 +474,7 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 
 **Kaip naudoti:**
 1. Peržiūrėkite kilpų jungčių sąsają
-2. Pasirinkite varomoji jėga-G&B jungtis, kuriančias reikšmingus grįžtamuosius ryšius
+2. Pasirinkite G&B-varomoji jėga jungtis, kuriančias reikšmingus grįžtamuosius ryšius
 3. Dokumentuokite, ar grįžtamieji ryšiai yra stiprinantys ar balansuojantys
 4. Spustelėkite „Išsaugoti Exercise 6"
 

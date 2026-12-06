@@ -474,7 +474,7 @@ Interessenter: Yrkesfiskere, kystsamfunn, foredlingsindustri,
 
 **Slik bruker du det:**
 1. Gjennomgå grensesnittet for sløyfekoblinger
-2. Velg drivkraft-til-G&B-koblinger som skaper meningsfulle tilbakekoblinger
+2. Velg G&B-til-drivkraft-koblinger som skaper meningsfulle tilbakekoblinger
 3. Dokumenter om tilbakekoblingene er forsterkende eller balanserende
 4. Klikk "Save Exercise 6"
 

@@ -474,7 +474,7 @@ Parti Interessate: Pescatori commerciali, comunità costiere, trasformatori,
 
 **Come Usare:**
 1. Esaminate l'interfaccia delle connessioni del ciclo
-2. Selezionate le connessioni determinante-G&B che creano retroazioni significative
+2. Selezionate le connessioni G&B-determinante che creano retroazioni significative
 3. Documentate se le retroazioni sono di rinforzo o di bilanciamento
 4. Cliccate su "Save Exercise 6"
 

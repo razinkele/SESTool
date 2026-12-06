@@ -474,7 +474,7 @@ Partes Interesadas: Pescadores comerciales, comunidades costeras, procesadores,
 
 **Cómo Usar:**
 1. Revise la interfaz de conexiones de bucle
-2. Seleccione las conexiones factor impulsor-a-G&B que crean retroalimentaciones significativas
+2. Seleccione las conexiones G&B-a-factor impulsor que crean retroalimentaciones significativas
 3. Documente si las retroalimentaciones son reforzadoras o equilibradoras
 4. Haga clic en "Guardar Exercise 6"
 
