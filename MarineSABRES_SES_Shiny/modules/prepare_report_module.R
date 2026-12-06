@@ -733,12 +733,14 @@ generate_word_report <- function(data, title, author, sections, output_file) {
     # length() of that list counted its parts ("Detected 2 feedback loops").
     loop_info <- safe_df(data$data$analysis$loops$loop_info)
     n_loops <- .report_loop_count(data$data$analysis$loops)
-    if (n_loops > 0 && "Type" %in% names(loop_info)) {
-      n_reinforcing <- sum(loop_info$Type == "Reinforcing", na.rm = TRUE)
-      n_balancing <- sum(loop_info$Type == "Balancing", na.rm = TRUE)
+    if (n_loops > 0) {
       doc <- officer::body_add_par(doc, paste("Detected", n_loops, "feedback loops in the system:"), style = "Normal")
-      doc <- officer::body_add_par(doc, paste("Reinforcing Loops:", n_reinforcing, "(amplifying changes)"), style = "Normal")
-      doc <- officer::body_add_par(doc, paste("Balancing Loops:", n_balancing, "(stabilizing system)"), style = "Normal")
+      if ("Type" %in% names(loop_info)) {
+        n_reinforcing <- sum(loop_info$Type == "Reinforcing", na.rm = TRUE)
+        n_balancing <- sum(loop_info$Type == "Balancing", na.rm = TRUE)
+        doc <- officer::body_add_par(doc, paste("Reinforcing Loops:", n_reinforcing, "(amplifying changes)"), style = "Normal")
+        doc <- officer::body_add_par(doc, paste("Balancing Loops:", n_balancing, "(stabilizing system)"), style = "Normal")
+      }
       doc <- officer::body_add_par(doc, "", style = "Normal")
 
       # Loop details table, one row per detected loop
@@ -746,7 +748,7 @@ generate_word_report <- function(data, title, author, sections, output_file) {
         tryCatch({
           loop_df <- data.frame(
             Loop_ID = paste("Loop", seq_len(n_loops)),
-            Type = toupper(as.character(loop_info$Type)),
+            Type = if ("Type" %in% names(loop_info)) toupper(as.character(loop_info$Type)) else "",
             Length = if ("Length" %in% names(loop_info)) loop_info$Length else NA_integer_,
             Elements = if ("Elements" %in% names(loop_info)) as.character(loop_info$Elements) else "",
             stringsAsFactors = FALSE

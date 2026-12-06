@@ -49,3 +49,10 @@ test_that("Word loop section says no loops were found when there are none", {
   expect_match(txt, "No feedback loops", fixed = TRUE)
   expect_false(grepl("Detected", txt, fixed = TRUE))
 })
+
+test_that("Word loop section still gives the count when loops carry no type", {
+  li <- stored_loops$loop_info[, c("LoopID", "Length", "Elements")]
+  txt <- word_text(list(loop_info = li, all_loops = stored_loops$all_loops))
+  expect_match(txt, "Detected 3 feedback loops", fixed = TRUE)
+  expect_false(grepl("No feedback loops", txt, fixed = TRUE))
+})
