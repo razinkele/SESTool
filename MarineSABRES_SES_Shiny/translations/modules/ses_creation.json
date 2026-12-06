@@ -1000,6 +1000,39 @@
       "it": "Puoi sempre cambiare metodo in seguito o combinare approcci!",
       "no": "Du kan alltid bytte metode senere eller kombinere tilnærminger!",
       "el": "Μπορείτε πάντα να αλλάξετε μέθοδο αργότερα ή να συνδυάσετε προσεγγίσεις!"
+    },
+    "modules.ses.creation.tip_ai_assistant": {
+      "en": "Start with the {tool} for guided learning and a gentle introduction to the framework.",
+      "es": "Empiece con la herramienta {tool} para un aprendizaje guiado y una introducción gradual al marco.",
+      "fr": "Commencez avec l'outil {tool} pour un apprentissage guidé et une introduction en douceur au cadre.",
+      "de": "Beginnen Sie mit dem Werkzeug {tool} für geführtes Lernen und eine behutsame Einführung in das Rahmenwerk.",
+      "lt": "Pradėkite nuo įrankio {tool}: vedamas mokymasis ir švelnus įvadas į sistemą.",
+      "pt": "Comece pela ferramenta {tool} para uma aprendizagem guiada e uma introdução suave à estrutura.",
+      "it": "Inizia con lo strumento {tool} per un apprendimento guidato e un'introduzione graduale al framework.",
+      "no": "Start med verktøyet {tool} for veiledet læring og en skånsom innføring i rammeverket.",
+      "el": "Ξεκινήστε με το εργαλείο {tool} για καθοδηγούμενη μάθηση και ομαλή εισαγωγή στο πλαίσιο."
+    },
+    "modules.ses.creation.tip_standard_entry": {
+      "en": "Use {tool} for maximum control and detailed customization.",
+      "es": "Use la herramienta {tool} para un control máximo y una personalización detallada.",
+      "fr": "Utilisez l'outil {tool} pour un contrôle maximal et une personnalisation détaillée.",
+      "de": "Nutzen Sie das Werkzeug {tool} für maximale Kontrolle und detaillierte Anpassung.",
+      "lt": "Naudokite įrankį {tool}, jei norite visiškos kontrolės ir išsamaus pritaikymo.",
+      "pt": "Use a ferramenta {tool} para máximo controlo e personalização detalhada.",
+      "it": "Usa lo strumento {tool} per il massimo controllo e una personalizzazione dettagliata.",
+      "no": "Bruk verktøyet {tool} for full kontroll og detaljert tilpasning.",
+      "el": "Χρησιμοποιήστε το εργαλείο {tool} για μέγιστο έλεγχο και λεπτομερή προσαρμογή."
+    },
+    "modules.ses.creation.tip_template_based": {
+      "en": "Try {tool} to jumpstart your analysis with proven structures.",
+      "es": "Pruebe la herramienta {tool} para poner en marcha su análisis con estructuras probadas.",
+      "fr": "Essayez l'outil {tool} pour démarrer rapidement votre analyse avec des structures éprouvées.",
+      "de": "Probieren Sie das Werkzeug {tool}, um Ihre Analyse mit bewährten Strukturen schnell zu starten.",
+      "lt": "Išbandykite įrankį {tool}, kad greitai pradėtumėte analizę su patikrintomis struktūromis.",
+      "pt": "Experimente a ferramenta {tool} para iniciar rapidamente a sua análise com estruturas comprovadas.",
+      "it": "Prova lo strumento {tool} per avviare rapidamente la tua analisi con strutture collaudate.",
+      "no": "Prøv verktøyet {tool} for å komme raskt i gang med analysen med velprøvde strukturer.",
+      "el": "Δοκιμάστε το εργαλείο {tool} για να ξεκινήσετε γρήγορα την ανάλυσή σας με δοκιμασμένες δομές."
     }
   }
 }
