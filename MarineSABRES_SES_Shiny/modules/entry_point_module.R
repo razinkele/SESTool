@@ -79,6 +79,35 @@ entry_point_ui <- function(id, i18n) {
 # SERVER FUNCTION
 # ============================================================================
 
+# ----------------------------------------------------------------------------
+# Getting Started answers saved in the project (project_data$data$entry_point),
+# so later steps can reuse them instead of asking again (WP3 review, March
+# 2026; proposal step 1). Ids only, never translated labels.
+# ----------------------------------------------------------------------------
+ENTRY_POINT_ANSWER_FIELDS <- c(role = "ep0_selected", needs = "ep1_selected",
+                               sectors = "ep2_selected", risks = "ep3_selected",
+                               topics = "ep4_selected")
+
+# A list of character vectors from the module's reactive values (or any list
+# with ep0_selected ... ep4_selected).
+entry_point_answers <- function(rv) {
+  out <- lapply(ENTRY_POINT_ANSWER_FIELDS, function(f) as.character(unlist(rv[[f]])))
+  c(out, list(completed_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S")))
+}
+
+# Saved answers back to character vectors: a JSON load turns an empty vector
+# into NULL or list() and a one-element vector into a scalar.
+normalize_entry_point_answers <- function(x) {
+  if (!is.list(x)) return(NULL)
+  out <- lapply(names(ENTRY_POINT_ANSWER_FIELDS), function(k) {
+    v <- unlist(x[[k]], use.names = FALSE)
+    if (is.null(v)) character(0) else as.character(v)
+  })
+  names(out) <- names(ENTRY_POINT_ANSWER_FIELDS)
+  out$completed_at <- if (length(x$completed_at) == 1) as.character(x$completed_at) else NA_character_
+  out
+}
+
 entry_point_server <- function(id, project_data_reactive, i18n, parent_session = NULL, user_level_reactive = NULL, event_bus = NULL) {
   moduleServer(id, function(input, output, session) {
 
@@ -214,6 +243,42 @@ entry_point_server <- function(id, project_data_reactive, i18n, parent_session =
       rv$current_screen <- "recommendations"
     })
 
+    # ========== SAVE / RESTORE THE ANSWERS IN THE PROJECT ==========
+    # Reaching the recommendations (by Get Recommendations or Skip) saves the
+    # answers; Start over removes them; opening a project restores them.
+    set_saved_answers <- function(answers) {
+      pd <- tryCatch(isolate(project_data_reactive()), error = function(e) NULL)
+      if (!is.list(pd)) return(invisible(NULL))
+      if (!is.list(pd$data)) pd$data <- list()
+      pd$data$entry_point <- answers          # NULL removes the field
+      # A read-only reactive (not a reactiveVal) cannot take the update
+      tryCatch(project_data_reactive(pd), error = function(e)
+        debug_log(paste("Getting Started answers not saved:", conditionMessage(e)), "ENTRY_POINT"))
+      invisible(NULL)
+    }
+
+    observeEvent(rv$current_screen, {
+      if (identical(rv$current_screen, "recommendations")) {
+        set_saved_answers(entry_point_answers(rv))
+      }
+    }, ignoreInit = TRUE)
+
+    # observeEvent re-runs on every write to the project, not only when its
+    # id changes; restore only for a different project, or answers being
+    # entered would be wiped by an auto-save or a template load.
+    last_project_id <- NULL
+    observeEvent(tryCatch(project_data_reactive()$project_id, error = function(e) NULL), {
+      id <- isolate(tryCatch(project_data_reactive()$project_id, error = function(e) NULL))
+      if (identical(id, last_project_id)) return()
+      last_project_id <<- id
+      saved <- normalize_entry_point_answers(
+        tryCatch(isolate(project_data_reactive())$data$entry_point, error = function(e) NULL))
+      # A project without saved answers starts empty, so finishing Getting
+      # Started never writes the previous project's answers into it.
+      if (is.null(saved)) saved <- normalize_entry_point_answers(list())
+      for (k in names(ENTRY_POINT_ANSWER_FIELDS)) rv[[ENTRY_POINT_ANSWER_FIELDS[[k]]]] <- saved[[k]]
+    })
+
     observeEvent(input$ep4_skip, {
       rv$ep4_selected <- c()
       rv$current_screen <- "recommendations"
@@ -249,6 +314,7 @@ entry_point_server <- function(id, project_data_reactive, i18n, parent_session =
       rv$ep2_selected <- c()
       rv$ep3_selected <- c()
       rv$ep4_selected <- c()
+      set_saved_answers(NULL)
     })
 
     # ========== EXPORT PATHWAY REPORT ==========
