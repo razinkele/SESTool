@@ -286,3 +286,14 @@ test_that("reached steps render as clickable links; later steps do not", {
   expect_match(links[1], 'tabindex="0"', fixed = TRUE)
   expect_match(links[1], 'role="button"', fixed = TRUE)
 })
+
+# WP3 review (March 2026): "EP0", "EP1"... are project terms, not words users
+# know. Getting Started shows plain labels (Role, Need, Context, Topic).
+test_that("Getting Started labels carry no EP numbering in any language", {
+  root <- normalizePath(file.path(getwd(), "..", ".."))
+  tr <- jsonlite::fromJSON(file.path(root, "translations", "modules", "entry_point.json"),
+                           simplifyVector = FALSE)$translation
+  vals <- unlist(lapply(tr, function(v) unlist(v)))
+  hits <- vals[grepl("\b(EP|IP|ØP|ΣΕ|ΑΣ) ?[0-9]|(Entry Point|Inngangspunkt|Einstiegspunkt|Punto d[ei] (Entrada|Ingresso)|Point d'Entrée|Ponto de Entrada|Įėjimo taškas|Σημείο εισόδου) [0-9]", vals, perl = TRUE)]
+  expect_equal(unname(hits), character(0))
+})

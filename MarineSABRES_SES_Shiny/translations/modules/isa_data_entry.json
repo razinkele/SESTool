@@ -3356,15 +3356,15 @@
       "el": "Κλίμακα"
     },
     "modules.isa.data_entry.common.sector": {
-      "en": "EP2: Activity Sectors",
-      "es": "EP2: Sectores de Actividad",
-      "fr": "EP2: Secteurs d'Activité",
-      "de": "EP2: Aktivitätssektoren",
-      "lt": "EP2: Veiklos sektoriai",
-      "pt": "EP2: Setores de Atividade",
-      "it": "EP2: Settori di Attività",
-      "no": "ØP2: Aktivitetssektorer",
-      "el": "ΑΣ2: Τομείς δραστηριότητας"
+      "en": "Sector",
+      "es": "Sector",
+      "fr": "Secteur",
+      "de": "Sektor",
+      "lt": "Sektorius",
+      "pt": "Setor",
+      "it": "Settore",
+      "no": "Sektor",
+      "el": "Τομέας"
     },
     "modules.isa.data_entry.common.select_element": {
       "en": "Select Element",
