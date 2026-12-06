@@ -31,7 +31,7 @@
       "pt": "Selecione entre modelos SES existentes organizados por Área de Demonstração para iniciar rapidamente sua análise.",
       "it": "Seleziona tra i modelli SES esistenti organizzati per Area di Dimostrazione per iniziare rapidamente la tua analisi.",
       "no": "Velg fra eksisterende SES-modeller organisert etter Demonstrasjonsområde for å raskt starte analysen.",
-      "el": "Επιλογή from existing SES models organized by Demonstration Area to quickly start your analysis."
+      "el": "Επιλέξτε από υπάρχοντα μοντέλα SES, οργανωμένα ανά περιοχή επίδειξης, για να ξεκινήσετε γρήγορα την ανάλυσή σας."
     },
     "modules.ses_models.select_model": {
       "en": "Select a Model",
@@ -97,7 +97,7 @@
       "pt": "Carregar este modelo substituirá os dados do seu projeto atual. Continuar?",
       "it": "Caricare questo modello sostituirà i dati del progetto corrente. Continuare?",
       "no": "Å laste inn denne modellen vil erstatte dine nåværende prosjektdata. Fortsette?",
-      "el": "Φόρτωση this model will replace your current project data. Continue?"
+      "el": "Η φόρτωση αυτού του μοντέλου θα αντικαταστήσει τα τρέχοντα δεδομένα του έργου σας. Συνέχεια;"
     },
     "modules.ses_models.model_info": {
       "en": "Model Information",
@@ -273,7 +273,7 @@
       "pt": "Lista de modelos recarregada com sucesso.",
       "it": "Elenco modelli ricaricato con successo.",
       "no": "Modelliste lastet inn på nytt.",
-      "el": "Μοντέλα list reloaded successfully."
+      "el": "Η λίστα μοντέλων φορτώθηκε ξανά."
     },
     "modules.ses_models.no_models_found": {
       "en": "No Excel models found in the SESModels directory.",
@@ -284,7 +284,7 @@
       "pt": "Nenhum modelo Excel encontrado no diretório SESModels.",
       "it": "Nessun modello Excel trovato nella directory SESModels.",
       "no": "Ingen Excel-modeller funnet i SESModels-katalogen.",
-      "el": "Όχι Excel models found in the SESModels directory."
+      "el": "Δεν βρέθηκαν μοντέλα Excel στον φάκελο SESModels."
     },
     "modules.ses_models.model_not_found": {
       "en": "Selected model could not be found or is outside the models directory.",

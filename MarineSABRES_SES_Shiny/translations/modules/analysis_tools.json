@@ -42,7 +42,7 @@
       "pt": "Centralidade de Intermediação: Mede com que frequência um nó atua como uma ponte entre outros nós. Alta intermediação significa que o nó controla o fluxo de informações e pode atuar como um gargalo ou facilitador.",
       "it": "Centralità di Intermediazione: Misura quanto spesso un nodo agisce come ponte tra altri nodi. Un'alta intermediazione significa che il nodo controlla il flusso di informazioni e può agire come collo di bottiglia o facilitatore.",
       "no": "Mellomleddsentralitet: Måler hvor ofte en node fungerer som bro mellom andre noder. Høy mellomleddsentralitet betyr at noden kontrollerer informasjonsflyten og kan fungere som flaskehals eller tilrettelegger.",
-      "el": "Ενδιαμεσότητα Centrality: Measures how often a node acts as a bridge between other nodes. High betweenness means the node controls information flow and can act as a bottleneck or facilitator."
+      "el": "Κεντρικότητα ενδιαμεσότητας: Μετρά πόσο συχνά ένας κόμβος λειτουργεί ως γέφυρα μεταξύ άλλων κόμβων. Υψηλή ενδιαμεσότητα σημαίνει ότι ο κόμβος ελέγχει τη ροή της πληροφορίας και μπορεί να λειτουργήσει ως σημείο συμφόρησης ή ως διευκολυντής."
     },
     "modules.analysis.calculate_and_visualize_centrality_metrics_to_iden": {
       "en": "Calculate and visualize centrality metrics to identify key nodes and understand network structure.",
@@ -53,7 +53,7 @@
       "pt": "Calcule e visualize métricas de centralidade para identificar nós-chave e compreender a estrutura da rede.",
       "it": "Calcola e visualizza le metriche di centralità per identificare i nodi chiave e comprendere la struttura della rete.",
       "no": "Beregn og visualiser sentralitetsmål for å identifisere nøkkelnoder og forstå nettverksstrukturen.",
-      "el": "Υπολογισμός and visualize centrality metrics to identify key nodes and understand network structure."
+      "el": "Υπολογίστε και οπτικοποιήστε δείκτες κεντρικότητας για να εντοπίσετε τους βασικούς κόμβους και να κατανοήσετε τη δομή του δικτύου."
     },
     "modules.analysis.combine_with_loop_anlys_nodes_that_appear_in_multi": {
       "en": "Combine with loop analysis: Nodes that appear in multiple feedback loops AND have high leverage scores are especially important for system-wide change.",
@@ -515,7 +515,7 @@
       "pt": "Centralidade de Autovetor: Mede a influência de um nó com base na importância de seus vizinhos. Nós conectados a outros nós importantes pontuam mais alto.",
       "it": "Centralità di Autovettore: Misura l'influenza di un nodo in base all'importanza dei suoi vicini. I nodi collegati ad altri nodi importanti ottengono punteggi più alti.",
       "no": "Eigenvektorsentralitet: Måler innflytelsen til en node basert på viktigheten av dens naboer. Noder koblet til andre viktige noder scorer høyere.",
-      "el": "Ιδιοδιάνυσμα Centrality: Measures the influence of a node based on the importance of its neighbors. Nodes connected to other important nodes score higher."
+      "el": "Κεντρικότητα ιδιοδιανύσματος: Μετρά την επιρροή ενός κόμβου με βάση τη σημασία των γειτόνων του. Οι κόμβοι που συνδέονται με άλλους σημαντικούς κόμβους έχουν υψηλότερη βαθμολογία."
     },
     "modules.analysis.example_species_population_reproduction_rate_speci": {
       "en": "Example: Species population → + Reproduction rate → + Species population",
@@ -537,7 +537,7 @@
       "pt": "Loops de feedback são padrões circulares no sistema onde um elemento eventualmente afeta a si mesmo através de uma cadeia de conexões causais. Esses loops são fundamentais para entender a dinâmica e o comportamento do sistema.",
       "it": "I loop di feedback sono modelli circolari nel sistema in cui un elemento finisce per influenzare se stesso attraverso una catena di connessioni causali. Questi loop sono fondamentali per comprendere la dinamica e il comportamento del sistema.",
       "no": "Tilbakekoblingsløyfer er sirkulære mønstre i systemet der et element til slutt påvirker seg selv gjennom en kjede av årsakssammenhenger. Disse løyfene er grunnleggende for å forstå systemdynamikk og atferd.",
-      "el": "Βρόχοι ανατροφοδότησης are circular patterns in the system where an element eventually affects itself through a chain of causal connections. These loops are fundamental to understanding system dynamics and behavior."
+      "el": "Οι βρόχοι ανατροφοδότησης είναι κυκλικά μοτίβα στο σύστημα, όπου ένα στοιχείο τελικά επηρεάζει τον εαυτό του μέσα από μια αλυσίδα αιτιακών συνδέσεων. Οι βρόχοι αυτοί είναι θεμελιώδεις για την κατανόηση της δυναμικής και της συμπεριφοράς του συστήματος."
     },
     "modules.analysis.high_betweenness_focus_on_nodes_that_control_infor": {
       "en": "High Betweenness: Focus on nodes that control information flow. They can block or facilitate changes.",
@@ -603,7 +603,7 @@
       "pt": "Pontos de alavancagem são nós em sua rede que têm o maior potencial de impacto em todo o sistema quando intervenções são aplicadas. Estas são localizações estratégicas onde pequenas mudanças podem levar a melhorias significativas em todo o sistema sócio-ecológico.",
       "it": "I punti di leva sono nodi nella tua rete che hanno il più alto potenziale di impatto a livello di sistema quando vengono applicate interventi. Queste sono posizioni strategiche dove piccoli cambiamenti possono portare a miglioramenti significativi in tutto il sistema socio-ecologico.",
       "no": "Innflytelsespunkter er noder i nettverket ditt som har det høyeste potensialet for systemomfattende påvirkning når intervensjoner anvendes. Dette er strategiske steder der små endringer kan føre til betydelige forbedringer på tvers av hele det sosial-økologiske systemet.",
-      "el": "Σημεία μόχλευσης are nodes in your network that have the highest potential for system-wide impact when interventions are applied. These are strategic locations where small changes can lead to significant improvements across the entire social-ecological system."
+      "el": "Τα σημεία μόχλευσης είναι κόμβοι του δικτύου σας με τη μεγαλύτερη δυνατότητα επίδρασης σε όλο το σύστημα όταν εφαρμόζονται παρεμβάσεις. Είναι στρατηγικά σημεία όπου μικρές αλλαγές μπορούν να οδηγήσουν σε σημαντικές βελτιώσεις σε ολόκληρο το κοινωνικο-οικολογικό σύστημα."
     },
     "modules.analysis.loops.1_detect_loops": {
       "en": "1. Detect loops:",
@@ -823,7 +823,7 @@
       "pt": "Por favor, gere primeiro uma rede CLD usando:",
       "it": "Si prega di generare prima una rete CLD utilizzando:",
       "no": "Vennligst generer et CLD-nettverk først med:",
-      "el": "Παρακαλώ generate a CLD network first using:"
+      "el": "Δημιουργήστε πρώτα ένα δίκτυο CLD χρησιμοποιώντας:"
     },
     "modules.analysis.network.return_here_to_analyze_network_metrics": {
       "en": "Return here to analyze network metrics",
@@ -1131,7 +1131,7 @@
       "pt": "Visualizar nós exógenos antes da remoção",
       "it": "Anteprima nodi esogeni prima della rimozione",
       "no": "Forhåndsvisning av eksogene noder før fjerning",
-      "el": "Προεπισκόπηση exogenous nodes before removal"
+      "el": "Προεπισκόπηση εξωγενών κόμβων πριν από την αφαίρεση"
     },
     "modules.analysis.common.restore_original_warning": {
       "en": "Restoring the original network will discard all saved simplifications.",
@@ -1164,7 +1164,7 @@
       "pt": "Elementos que aparecem em múltiplos loops são pontos de alavancagem potenciais para intervenções.",
       "it": "Gli elementi che compaiono in più loop sono potenziali punti di leva per gli interventi.",
       "no": " Elementer som vises i flere sløyfer er potensielle innflytelsespunkter for intervensjoner.",
-      "el": "Στοιχεία  appearing in multiple loops are potential leverage points for interventions."
+      "el": " Τα στοιχεία που εμφανίζονται σε πολλούς βρόχους είναι πιθανά σημεία μόχλευσης για παρεμβάσεις."
     },
     "modules.analysis.graph_too_large_for_reliable_loop_detection_please": {
       "en": "The network is too large for reliable loop detection. Please simplify the network first.",
@@ -1571,7 +1571,7 @@
       "pt": "Simplificação aplicada e salva no projeto",
       "it": "Semplificazione applicata e salvata nel progetto",
       "no": "Forenkling brukt og lagret i prosjektet",
-      "el": "Απλοποίηση applied and saved to project"
+      "el": "Η απλοποίηση εφαρμόστηκε και αποθηκεύτηκε στο έργο"
     },
     "modules.analysis.common.high_betweenness": {
       "en": "High betweenness",
@@ -1615,7 +1615,7 @@
       "pt": "Detecção e Análise de Loops de Retroalimentação",
       "it": "Rilevamento e Analisi dei Loop di Feedback",
       "no": "Deteksjon og Analyse av Tilbakemeldingssløyfer",
-      "el": "Βρόχος ανατροφοδότησης Detection and Analysis"
+      "el": "Ανίχνευση και ανάλυση βρόχων ανατροφοδότησης"
     },
     "modules.analysis.loops.subtitle": {
       "en": "Automatically identify and analyze feedback loops in your Causal Loop Diagram.",

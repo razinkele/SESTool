@@ -20,7 +20,7 @@
       "pt": "Dados de Séries Temporais",
       "it": "Dati di Serie Temporali",
       "no": "Tidsseriedata",
-      "el": "Time Series Data"
+      "el": "Δεδομένα χρονοσειρών"
     },
     "modules.analysis.bot.analysis_options": {
       "en": "Analysis Options",
@@ -97,7 +97,7 @@
       "pt": "Análise BOT Avançada",
       "it": "Analisi BOT Avanzata",
       "no": "Avansert BOT-analyse",
-      "el": "Advanced BOT Analysis"
+      "el": "Προηγμένη ανάλυση BOT"
     },
     "modules.analysis.bot.analyze_temporal_patterns": {
       "en": "Analyze temporal patterns and trends in your social-ecological system indicators.",
@@ -152,7 +152,7 @@
       "pt": "Método de Entrada de Dados:",
       "it": "Metodo di Inserimento Dati:",
       "no": "Datainnmatingsmetode:",
-      "el": "Data Input Method:"
+      "el": "Μέθοδος εισαγωγής δεδομένων:"
     },
     "modules.analysis.bot.manual_entry": {
       "en": "Manual Entry",
@@ -185,7 +185,7 @@
       "pt": "Usar Dados ISA BOT",
       "it": "Usa Dati ISA BOT",
       "no": "Bruk ISA BOT-data",
-      "el": "Use ISA BOT Data"
+      "el": "Χρήση δεδομένων BOT του ISA"
     },
     "modules.analysis.bot.year": {
       "en": "Year:",
@@ -218,7 +218,7 @@
       "pt": "Adicionar Ponto de Dados",
       "it": "Aggiungi Punto Dati",
       "no": "Legg til Datapunkt",
-      "el": "Add Data Point"
+      "el": "Προσθήκη σημείου δεδομένων"
     },
     "modules.analysis.bot.upload_csv_label": {
       "en": "Upload CSV (Year, Value):",
@@ -240,7 +240,7 @@
       "pt": "Mostrar Linha de Tendência",
       "it": "Mostra Linea di Tendenza",
       "no": "Vis Trendlinje",
-      "el": "Show Trend Line"
+      "el": "Εμφάνιση γραμμής τάσης"
     },
     "modules.analysis.bot.show_moving_avg": {
       "en": "Show Moving Average",
@@ -251,7 +251,7 @@
       "pt": "Mostrar Média Móvel",
       "it": "Mostra Media Mobile",
       "no": "Vis Glidende Gjennomsnitt",
-      "el": "Show Moving Average"
+      "el": "Εμφάνιση κινητού μέσου όρου"
     },
     "modules.analysis.bot.window_size": {
       "en": "Window Size:",
@@ -295,7 +295,7 @@
       "pt": "Detecção de Padrões Temporais",
       "it": "Rilevamento di Modelli Temporali",
       "no": "Oppdagelse av Tidsmønstre",
-      "el": "Temporal Pattern Detection"
+      "el": "Ανίχνευση χρονικών μοτίβων"
     },
     "modules.analysis.bot.enable_detect_patterns": {
       "en": "Enable 'Detect Patterns' to analyze temporal dynamics.",
@@ -328,7 +328,7 @@
       "pt": "Limpar Todos os Dados",
       "it": "Cancella Tutti i Dati",
       "no": "Slett Alle Data",
-      "el": "Clear All Data"
+      "el": "Διαγραφή όλων των δεδομένων"
     },
     "modules.analysis.bot.compare_scenarios": {
       "en": "Compare Multiple Scenarios",
@@ -339,7 +339,7 @@
       "pt": "Comparar Múltiplos Cenários",
       "it": "Confronta Scenari Multipli",
       "no": "Sammenlign Flere Scenarier",
-      "el": "Compare Multiple Scenarios"
+      "el": "Σύγκριση πολλαπλών σεναρίων"
     },
     "modules.analysis.bot.compare_scenarios_desc": {
       "en": "Upload or create multiple time series to compare different scenarios.",
@@ -361,7 +361,7 @@
       "pt": "Recurso em breve...",
       "it": "Funzionalità in arrivo...",
       "no": "Funksjon kommer snart...",
-      "el": "Feature coming soon..."
+      "el": "Η λειτουργία έρχεται σύντομα..."
     },
     "modules.analysis.bot.help_title": {
       "en": "Advanced BOT Analysis - Help",
@@ -372,7 +372,7 @@
       "pt": "Análise BOT Avançada - Ajuda",
       "it": "Analisi BOT Avanzata - Aiuto",
       "no": "Avansert BOT-analyse - Hjelp",
-      "el": "Advanced BOT Analysis - Help"
+      "el": "Προηγμένη ανάλυση BOT - Βοήθεια"
     },
     "modules.analysis.bot.help_what_is": {
       "en": "What is BOT Analysis?",
@@ -383,7 +383,7 @@
       "pt": "O que é a Análise BOT?",
       "it": "Cos'è l'Analisi BOT?",
       "no": "Hva er BOT-analyse?",
-      "el": "What is BOT Analysis?"
+      "el": "Τι είναι η ανάλυση BOT;"
     },
     "modules.analysis.bot.help_description": {
       "en": "Behaviour Over Time (BOT) analysis examines how key system indicators change over time, revealing important dynamics such as trends, oscillations, and regime shifts.",
@@ -416,7 +416,7 @@
       "pt": "Séries Temporais Interativas:",
       "it": "Serie Temporali Interattive:",
       "no": "Interaktive Tidsserier:",
-      "el": "Interactive Time Series:"
+      "el": "Διαδραστικές χρονοσειρές:"
     },
     "modules.analysis.bot.help_feature_timeseries_desc": {
       "en": "Zoom, pan, and explore temporal patterns with dygraphs",
@@ -504,7 +504,7 @@
       "pt": "Múltiplas Fontes de Dados:",
       "it": "Fonti di Dati Multiple:",
       "no": "Flere Datakilder:",
-      "el": "Multiple Data Sources:"
+      "el": "Πολλαπλές πηγές δεδομένων:"
     },
     "modules.analysis.bot.help_feature_sources_desc": {
       "en": "Manual entry, CSV upload, or ISA data import",
@@ -570,7 +570,7 @@
       "pt": "A variável do sistema está diminuindo",
       "it": "La variabile del sistema sta diminuendo",
       "no": "Systemvariabelen synker",
-      "el": "System variable is declining"
+      "el": "Η μεταβλητή του συστήματος μειώνεται"
     },
     "modules.analysis.bot.help_volatility": {
       "en": "High Volatility:",
@@ -603,7 +603,7 @@
       "pt": "Fases de Crescimento/Declínio:",
       "it": "Fasi di Crescita/Declino:",
       "no": "Vekst-/Nedgangsfaser:",
-      "el": "Growth/Decline Phases:"
+      "el": "Φάσεις ανάπτυξης/μείωσης:"
     },
     "modules.analysis.bot.help_phases_desc": {
       "en": "Periods of consistent increase or decrease",

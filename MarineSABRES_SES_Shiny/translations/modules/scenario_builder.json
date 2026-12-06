@@ -141,7 +141,7 @@
       "pt": "Escolha um modelo pré-construído que corresponda ao seu cenário e personalize-o de acordo com suas necessidades",
       "it": "Scegli un modello predefinito che corrisponda al tuo scenario e personalizzalo in base alle tue esigenze",
       "no": "Velg en ferdig mal som passer til scenarioet ditt, og tilpass den til dine behov",
-      "el": "Επιλέξτε a pre-built template that matches your scenario and customize it to your needs"
+      "el": "Επιλέξτε ένα έτοιμο πρότυπο που ταιριάζει στο σενάριό σας και προσαρμόστε το στις ανάγκες σας"
     },
     "modules.scenario.builder.scenario_builder_description": {
       "en": "Create what-if scenarios by modifying a copy of your causal loop diagram (CLD) and analyse their potential impacts.",
