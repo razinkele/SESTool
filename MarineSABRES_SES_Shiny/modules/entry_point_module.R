@@ -1040,7 +1040,8 @@ get_tool_recommendations <- function(rv, user_level = "intermediate", i18n = NUL
   tools <- list()
 
   # PIMS - Recommended for project planning (especially for policy creators, advisors, educators)
-  if (is.null(rv$ep0_selected) || rv$ep0_selected %in% c("policy_creator", "policy_advisor", "educator")) {
+  # ep0_selected holds several role ids (multi-select): any(), not a bare %in%
+  if (length(rv$ep0_selected) == 0 || any(rv$ep0_selected %in% c("policy_creator", "policy_advisor", "educator_researcher"))) {
     tools[[length(tools) + 1]] <- list(
       id = "pims",
       name = i18n$t("modules.entry_point.tool_pims_name"),
@@ -1143,7 +1144,7 @@ get_tool_recommendations <- function(rv, user_level = "intermediate", i18n = NUL
   }
 
   # Model Simplification - Recommended for communication needs
-  if (length(rv$ep0_selected) > 0 && any(rv$ep0_selected %in% c("policy_creator", "educator", "engo"))) {
+  if (length(rv$ep0_selected) > 0 && any(rv$ep0_selected %in% c("policy_creator", "educator_researcher", "engo_worker"))) {
     tools[[length(tools) + 1]] <- list(
       id = "simplification",
       name = i18n$t("modules.entry_point.tool_simplification_name"),
