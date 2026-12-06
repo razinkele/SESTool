@@ -138,6 +138,8 @@ setup_action_handlers <- function(input, session, rv, i18n, project_data_reactiv
     rv$auto_saved_step_10 <- FALSE
     rv$recovered_snapshot <- NULL
     rv$show_text_input <- FALSE
+    rv$prefill_applied <- character(0)
+    rv$prefilled <- list()
 
     first_question <- if (!is.null(question_flow) && length(question_flow) > 0) {
       question_flow[[1]]$question

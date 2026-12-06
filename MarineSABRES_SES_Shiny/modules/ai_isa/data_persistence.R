@@ -28,6 +28,8 @@ get_session_data <- function(rv) {
     suggested_connections = rv$suggested_connections,
     approved_connections = rv$approved_connections,
     conversation = rv$conversation,
+    prefill_applied = rv$prefill_applied,
+    prefilled = rv$prefilled,
     timestamp = Sys.time()
   )
 }
@@ -62,6 +64,12 @@ restore_session_data <- function(rv, data, i18n = NULL) {
     rv$suggested_connections <- data$suggested_connections %||% list()
     rv$approved_connections <- data$approved_connections %||% list()
     rv$conversation <- data$conversation %||% list()
+    # Getting Started pre-selection record; a session saved before it existed
+    # counts as done, so loading it never adds suggestions the user removed.
+    rv$prefill_applied <- as.character(unlist(data$prefill_applied %||%
+                                                c("main_issue", "drivers", "activities")))
+    # (the session goes through JSON in localStorage: lists come back as lists)
+    rv$prefilled <- lapply(data$prefilled %||% list(), function(x) as.character(unlist(x)))
 
     # Show notification - use translated message or fallback key
     msg <- if (!is.null(i18n)) {

@@ -4971,6 +4971,28 @@
       "it": "connessione/i del ciclo eliminata/e",
       "no": "sløyfekobling(er) slettet",
       "el": "σύνδεση(-εις) βρόχου διαγράφηκε(-αν)"
+    },
+    "modules.isa.ai_assistant.prefilled_from_getting_started": {
+      "en": "Pre-selected from your answers in “{page}”. Check them and change them as needed.",
+      "es": "Preseleccionado a partir de sus respuestas en «{page}». Revíselas y cámbielas si es necesario.",
+      "fr": "Présélectionné d'après vos réponses dans « {page} ». Vérifiez-les et modifiez-les si nécessaire.",
+      "de": "Vorausgewählt anhand Ihrer Antworten unter „{page}“. Prüfen Sie sie und ändern Sie sie bei Bedarf.",
+      "lt": "Iš anksto pažymėta pagal jūsų atsakymus skiltyje „{page}“. Patikrinkite juos ir prireikus pakeiskite.",
+      "pt": "Pré-selecionado a partir das suas respostas em «{page}». Verifique-as e altere-as se necessário.",
+      "it": "Preselezionato in base alle risposte in «{page}». Controllale e modificale se necessario.",
+      "no": "Forhåndsvalgt ut fra svarene dine i «{page}». Sjekk dem og endre ved behov.",
+      "el": "Προεπιλέχθηκε από τις απαντήσεις σας στο «{page}». Ελέγξτε τες και αλλάξτε τες αν χρειάζεται."
+    },
+    "modules.isa.ai_assistant.clear_prefill": {
+      "en": "Clear pre-selection",
+      "es": "Quitar preselección",
+      "fr": "Effacer la présélection",
+      "de": "Vorauswahl entfernen",
+      "lt": "Panaikinti išankstinį pasirinkimą",
+      "pt": "Limpar pré-seleção",
+      "it": "Cancella preselezione",
+      "no": "Fjern forhåndsvalg",
+      "el": "Κατάργηση προεπιλογής"
     }
   }
 }

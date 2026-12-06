@@ -17,6 +17,7 @@ source("modules/ai_isa/ui_renderers.R", local = TRUE)
 source("modules/ai_isa/template_handlers.R", local = TRUE)
 source("modules/ai_isa/action_handlers.R", local = TRUE)
 source("modules/ai_isa/step_navigation.R", local = TRUE)
+source("modules/ai_isa/prefill.R", local = TRUE)
 
 # ============================================================================
 # UI FUNCTION
@@ -170,6 +171,8 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
       ),
       selected_countries = character(0),  # Track selected countries for UI highlighting
       selected_issues = character(0),  # Track selected issues for UI highlighting
+      prefill_applied = character(0),  # Categories already pre-selected from Getting Started
+      prefilled = list(),              # Names pre-selected per category (for Clear)
       total_steps = 11,  # Updated: added country selection step
       suggested_connections = list(),  # AI-generated connection suggestions
       approved_connections = list(),   # User-approved connections
@@ -1522,6 +1525,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
                  i18n$t("modules.isa.ai_assistant.common_issues_in_your_region")),
               p(style = "font-size: 0.9em; color: #666; margin-top: 5px;",
                 i18n$t("modules.isa.ai_assistant.click_to_selectdeselect_multiple_selections_allowed")),
+              prefill_notice("main_issue"),
               div(style = "margin-top: 10px;", issue_buttons, other_button)
             ))
           }
@@ -1564,7 +1568,8 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
             countries = rv$context$countries,
             return_sources = TRUE
           )
-          suggestions <- suggestion_result$suggestions
+          suggestions <- order_by_entry_point(suggestion_result$suggestions,
+                                              step_info$target, answers_for(step_info$target))
           suggestion_sources <- suggestion_result$sources
 
           debug_log(sprintf("Context suggestions: %d for %s", length(suggestions), step_info$target),
@@ -1671,6 +1676,7 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
                  paste0(i18n$t("modules.isa.ai_assistant.ai_suggested_options"), context_info, ":")),
               p(style = "font-size: 0.9em; color: #666; margin-top: 5px;",
                 i18n$t("modules.isa.ai_assistant.click_to_selectdeselect_multiple_selections_allowed")),
+              prefill_notice(step_info$target),
               div(style = "margin-top: 10px;", suggestion_buttons, other_button),
               custom_elements,
               tags$script(HTML("
@@ -1737,6 +1743,122 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
     observeEvent(rv$current_step, {
       rv$show_text_input <- FALSE
     })
+
+    # ---- Getting Started answers -> pre-selected suggestions (proposal step 2) ----
+    getting_started_answers <- function() {
+      tryCatch(isolate(project_data_reactive())$data$entry_point, error = function(e) NULL)
+    }
+    # The answers are read once per category, the first time its step needs
+    # them, and that copy is used by the renderer, the click handler and the
+    # pre-selection: answers changed while a step is open cannot make button i
+    # a different suggestion than the one shown at i. Start over forgets them.
+    prefill_cache <- new.env(parent = emptyenv())
+    answers_for <- function(key) {
+      if (is.null(key)) return(NULL)
+      if (!exists(key, envir = prefill_cache, inherits = FALSE)) {
+        assign(key, getting_started_answers(), envir = prefill_cache)
+      }
+      get(key, envir = prefill_cache, inherits = FALSE)
+    }
+    observeEvent(input$confirm_start_over, {
+      rm(list = ls(prefill_cache), envir = prefill_cache)
+    }, ignoreInit = TRUE)
+    # A different project brings its own answers: forget the cached ones and
+    # the record. observeEvent also re-runs on writes to the same project, so
+    # act only when the id changes.
+    prefill_project_id <- NULL
+    observeEvent(tryCatch(project_data_reactive()$project_id, error = function(e) NULL), {
+      id <- isolate(tryCatch(project_data_reactive()$project_id, error = function(e) NULL))
+      if (identical(id, prefill_project_id)) return()
+      first <- is.null(prefill_project_id)
+      prefill_project_id <<- id
+      if (first) return()
+      rm(list = ls(prefill_cache), envir = prefill_cache)
+      rv$prefill_applied <- character(0)
+      rv$prefilled <- list()
+    })
+    prefill_key <- function(step) {
+      if (is.null(step) || step < 0 || step >= length(QUESTION_FLOW)) return(NULL)
+      info <- QUESTION_FLOW[[step + 1]]
+      if (identical(info$type, "choice_with_custom_multiple")) "main_issue" else info$target
+    }
+    # Same limit as a click on a suggestion (0 = no limit)
+    max_elements_now <- function() {
+      user_level <- if (!is.null(user_level_reactive)) isolate(user_level_reactive()) else "intermediate"
+      tryCatch({
+        cfg_max <- get_level_config(user_level)$max_elements_per_category
+        if (is.null(cfg_max) || cfg_max == 0L) 0L else as.integer(cfg_max)
+      }, error = function(e) {
+        if (!is.null(beginner_max_elements_reactive)) as.integer(isolate(beginner_max_elements_reactive()))
+        else as.integer(BEGINNER_MAX_ELEMENTS_DEFAULT)
+      })
+    }
+    # Notice shown while pre-selected names are still selected
+    prefill_notice <- function(key) {
+      hits <- rv$prefilled[[key]]
+      if (length(hits) == 0) return(NULL)
+      still <- if (key == "main_issue") intersect(hits, rv$selected_issues)
+               else intersect(hits, vapply(rv$elements[[key]], function(e) e$name, ""))
+      if (length(still) == 0) return(NULL)
+      div(class = "alert alert-info", style = "padding: 6px 10px; margin: 8px 0; font-size: 0.9em;",
+          icon("magic"), " ",
+          sub("{page}", i18n$t("ui.sidebar.getting_started"),
+              i18n$t("modules.isa.ai_assistant.prefilled_from_getting_started"), fixed = TRUE), " ",
+          actionLink(session$ns("prefill_clear"), i18n$t("modules.isa.ai_assistant.clear_prefill")))
+    }
+
+    # Pre-select once per category, on entering its step, and only when the
+    # category is still empty (not after a load, a template or the user's own
+    # choices). An observeEvent body is isolated: it does not re-run when
+    # rv$elements changes.
+    observeEvent(rv$current_step, {
+      key <- prefill_key(rv$current_step)
+      if (is.null(key) || is.null(prefill_source(key)) || key %in% rv$prefill_applied) return()
+      answers <- answers_for(key)
+      if (!is.list(answers)) return()
+      rv$prefill_applied <- c(rv$prefill_applied, key)
+      # An assistant holding a recovered project follows that project (see the
+      # recovery observer); pre-selected elements would make it stop following
+      # it, and a later assistant Save could overwrite Standard Entry work.
+      if (!is.null(rv$recovered_snapshot)) return()
+      hits <- character(0)
+      if (key == "main_issue") {
+        sea <- rv$context$regional_sea
+        if (length(rv$selected_issues) > 0 || length(rv$context$main_issue) > 0 || is.null(sea)) return()
+        hits <- prefill_targets(REGIONAL_SEAS[[sea]]$common_issues, key, answers)
+        if (length(hits) == 0) return()
+        rv$selected_issues <- hits
+      } else {
+        if (length(rv$elements[[key]]) > 0) return()
+        sugg <- tryCatch(get_context_suggestions(
+          category = key, regional_sea = rv$context$regional_sea,
+          ecosystem_type = rv$context$ecosystem_type, main_issue = rv$context$main_issue,
+          countries = rv$context$countries), error = function(e) character(0))
+        shown <- utils::head(order_by_entry_point(sugg, key, answers), 12)
+        hits <- prefill_targets(shown, key, answers, cap = max_elements_now())
+        if (length(hits) == 0) return()
+        # Same element shape as a click on a suggestion
+        rv$elements[[key]] <- c(rv$elements[[key]], lapply(hits, function(h)
+          list(name = h, description = "", timestamp = Sys.time())))
+      }
+      rv$prefilled[[key]] <- hits
+      debug_log(sprintf("[AI ISA] Pre-selected %d %s from Getting Started", length(hits), key), "AI ISA")
+      rv$render_counter <- (rv$render_counter %||% 0) + 1
+    }, ignoreInit = FALSE)
+
+    # Clear removes only the pre-selected names
+    observeEvent(input$prefill_clear, {
+      key <- prefill_key(rv$current_step)
+      hits <- if (is.null(key)) NULL else rv$prefilled[[key]]
+      if (length(hits) == 0) return()
+      if (key == "main_issue") {
+        rv$selected_issues <- setdiff(rv$selected_issues, hits)
+      } else {
+        rv$elements[[key]] <- Filter(function(e) !(e$name %in% hits), rv$elements[[key]])
+      }
+      rv$prefilled[[key]] <- NULL
+      rv$render_counter <- (rv$render_counter %||% 0) + 1
+    }, ignoreInit = TRUE)
 
     # Handle quick select - Fixed observer pattern to prevent duplicates
     # Track which quick option observers have been set up for current step
@@ -2085,6 +2207,8 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
               main_issue = rv$context$main_issue,
               countries = rv$context$countries
             )
+            suggestions <- order_by_entry_point(suggestions, step_info$target,
+                                                answers_for(step_info$target))
 
             if (length(suggestions) > 0) {
               # Limit to first 12 suggestions to match UI
