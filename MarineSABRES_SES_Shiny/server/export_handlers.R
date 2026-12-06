@@ -79,7 +79,7 @@ setup_export_handlers <- function(input, output, session, project_data, i18n) {
       }
 
       if("responses" %in% components) {
-        export_list$response_measures <- data$data$responses
+        export_list <- c(export_list, response_export_components(data))
       }
 
       # Export based on format

@@ -38,6 +38,18 @@ save_ggplot_png <- function(plot, file, width = 10, height = 6, dpi = 150) {
   invisible(file)
 }
 
+# The "responses" export component. The Response module saves its register
+# under data$response_measures (measures, impacts, milestones); the export read
+# data$responses, which never exists, so the component always came out empty.
+response_export_components <- function(data) {
+  rm <- data$data$response_measures
+  if (!is.list(rm)) return(list())
+  out <- list(response_measures   = rm$measures,
+              response_impacts    = rm$impacts,
+              response_milestones = rm$milestones)
+  Filter(function(x) is.data.frame(x) && nrow(x) > 0, out)
+}
+
 #' Write a project-data export list to a file in the chosen format
 #'
 #' Replaces the old Export-page placeholder that wrote a text file with a binary
