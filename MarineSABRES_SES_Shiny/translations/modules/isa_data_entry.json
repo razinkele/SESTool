@@ -132,17 +132,6 @@
       "no": "KI-foreslåtte alternativer",
       "el": "Επιλογές που προτείνονται από τεχνητή νοημοσύνη"
     },
-    "modules.isa.ai_assistant.all_connections_approved": {
-      "en": "All connections approved!",
-      "es": "¡Todas las conexiones aprobadas!",
-      "fr": "Toutes les connexions approuvées !",
-      "de": "Alle Anschlüsse genehmigt!",
-      "lt": "Visos jungtys patvirtintos!",
-      "pt": "Todas as conexões aprovadas!",
-      "it": "Tutti i collegamenti approvati!",
-      "no": "Alle tilkoblinger godkjent!",
-      "el": "Όλα Συνδέσεις approved!"
-    },
     "modules.isa.ai_assistant.analyzing_your_elements_and_generating_connections": {
       "en": "Analyzing your elements and generating connections...",
       "es": "Analizando tus elementos y generando conexiones...",

@@ -980,28 +980,6 @@ ai_isa_assistant_server <- function(id, project_data_reactive, i18n, event_bus =
       }
     )
 
-    # Approve all connections
-    observeEvent(input$approve_all_connections, {
-      # Only connections that carry a sign can be approved; a sign picked in a
-      # card reached suggested_connections through on_amend.
-      signed <- connections_with_sign(rv$suggested_connections)
-      n_skipped <- length(rv$suggested_connections) - length(signed)
-      rv$approved_connections <- signed
-      debug_log(sprintf("[AI ISA CONNECTIONS] APPROVE ALL clicked - approved %d connections\n",
-                 length(rv$approved_connections)))
-      if (length(signed) > 0) {
-        if (n_skipped == 0) {
-          showNotification(i18n$t("modules.isa.ai_assistant.all_connections_approved"), type = "message")
-        } else {
-          showNotification(sprintf("%s: %d", i18n$t("common.misc.approved"), length(signed)), type = "message")
-        }
-      }
-      if (n_skipped > 0) {
-        showNotification(sprintf(i18n$t("common.polarity.needs_sign_count"), n_skipped),
-                         type = "warning", duration = 5)
-      }
-    })
-
     # Finish connection review
     # NOTE: Element-to-ISA conversion and matrix building delegated to
     # save_to_project_format() in modules/ai_isa/data_persistence.R
