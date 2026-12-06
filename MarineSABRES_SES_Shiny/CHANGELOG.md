@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.10] - 2026-12-06
+
+### Fixed
+- Word report: the "Feedback Loop Analysis" section always said "Detected 2 feedback loops" with 0 reinforcing and 0 balancing, and printed a meaningless table. It now counts and lists the detected loops, like the PowerPoint and PDF reports, and says when none were found (WP3 tool review, March 2026).
+- PIMS Stakeholders: four drop-down options showed unrelated text in every language. "Multiple" (Primary Sector) read "Select all that apply…", which suggested a multi-select; "Inform" read "How often a node lies on the shortest path…"; "Workshop" and "Industry" had similar mistakes. They now show their own labels (WP3 tool review).
+- Getting Started: the steps read Role, Need, Context, Topic instead of "EP0: Role"…"EP4: Topic", the headings drop "Entry Point N:", and the button reads "Continue" instead of "Continue to EP1". The Standard Entry Activities form and the stakeholder grid label a sector "Sector", not "EP2: Activity Sectors" (WP3 tool review).
+- Getting Started: choosing two or more roles stopped the tool recommendations with an error, and educators/researchers and eNGO workers never got the tools meant for them. Both are fixed.
+- Data export: the "responses" component was always empty. It now exports the response measures, impacts and milestones.
+- Greek: 86 strings that were half English (for example "Απέτυχε to save to local folder") or copied from English are translated.
+- Lithuanian: Drivers is "Veiksniai" everywhere (it was also "Varikliai", "Varomosios jėgos", and "Vairuotojai", meaning car drivers), in the interface and the ISA guide.
+
+### Changed
+- PIMS: the empty "Resources & Risks", "Data management" and "Evaluation" pages are hidden from the menu until they have content (WP3 tool review). The complete user guide lists the four PIMS pages.
+
 ## [1.37.9] - 2026-12-06
 
 ### Fixed
