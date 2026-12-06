@@ -142,7 +142,7 @@ Siga los ejercicios en orden para obtener mejores resultados:
 - Exercise 5: Factores Impulsores (fuerzas que motivan las actividades)
 
 **Fase 3: Cerrar el Bucle (Exercise 6)**
-- Conecte los factores impulsores de vuelta a los bienes y beneficios para crear bucles de retroalimentación
+- Conecte los bienes y beneficios de vuelta a los factores impulsores en los que influyen para crear bucles de retroalimentación
 
 **Fase 4: Visualización (Exercises 7-9)**
 - Cree Diagramas de Bucle Causal en Kumu
@@ -454,9 +454,9 @@ Partes Interesadas: Pescadores comerciales, comunidades costeras, procesadores,
 
 ---
 
-### Exercise 6: Cerrar el Bucle - Factores Impulsores a Bienes y Beneficios
+### Exercise 6: Cerrar el Bucle - Bienes y Beneficios a Factores Impulsores
 
-**Objetivo:** Crear bucles de retroalimentación conectando los factores impulsores de vuelta a los bienes y beneficios.
+**Objetivo:** Crear bucles de retroalimentación conectando los bienes y beneficios de vuelta a los factores impulsores en los que influyen.
 
 **Qué Identificar:**
 - ¿Cómo influyen los cambios en los Bienes y Beneficios sobre los Factores Impulsores?

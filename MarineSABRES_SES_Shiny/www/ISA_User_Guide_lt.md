@@ -142,7 +142,7 @@ Atlikite pratimus iš eilės geriausiam rezultatui:
 - Exercise 5: Varomosios jėgos (jėgos, motyvuojančios veiklas)
 
 **3 fazė: Kilpos uždarymas (Exercise 6)**
-- Sujunkite varomąsias jėgas atgal su gėrybėmis ir nauda, kad sukurtumėte grįžtamojo ryšio kilpas
+- Sujunkite gėrybes ir naudą atgal su varomosiomis jėgomis, kurias jos veikia, kad sukurtumėte grįžtamojo ryšio kilpas
 
 **4 fazė: Vizualizacija (Exercises 7-9)**
 - Sukurkite Priežastinių Kilpų Diagramas Kumu programoje
@@ -454,9 +454,9 @@ Suinteresuotosios šalys: Komerciniai žvejai, pakrančių bendruomenės, perdir
 
 ---
 
-### Exercise 6: Kilpos uždarymas - Varomosios jėgos su Gėrybėmis ir Nauda
+### Exercise 6: Kilpos uždarymas - Gėrybės ir nauda su Varomosiomis jėgomis
 
-**Tikslas:** Sukurti grįžtamojo ryšio kilpas, sujungiant varomąsias jėgas atgal su gėrybėmis ir nauda.
+**Tikslas:** Sukurti grįžtamojo ryšio kilpas, sujungiant gėrybes ir naudą atgal su varomosiomis jėgomis, kurias jos veikia.
 
 **Ką nustatyti:**
 - Kaip Gėrybių ir Naudos pokyčiai veikia Varomąsias jėgas?

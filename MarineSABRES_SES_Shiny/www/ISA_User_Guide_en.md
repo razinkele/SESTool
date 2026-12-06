@@ -136,7 +136,7 @@ Follow the exercises in order for best results:
 - Exercise 5: Drivers (forces motivating activities)
 
 **Phase 3: Closing the Loop (Exercise 6)**
-- Connect drivers back to goods & benefits to create feedback loops
+- Connect goods & benefits back to the drivers they influence to create feedback loops
 
 **Phase 4: Visualization (Exercises 7-9)**
 - Create Causal Loop Diagrams in Kumu
@@ -448,9 +448,9 @@ Stakeholders: Commercial fishers, coastal communities, processors,
 
 ---
 
-### Exercise 6: Closing the Loop - Drivers to Goods & Benefits
+### Exercise 6: Closing the Loop - Goods & Benefits to Drivers
 
-**Purpose:** Create feedback loops by connecting drivers back to goods & benefits.
+**Purpose:** Create feedback loops by connecting goods & benefits back to the drivers they influence.
 
 **What to Identify:**
 - How do changes in Goods & Benefits influence Drivers?

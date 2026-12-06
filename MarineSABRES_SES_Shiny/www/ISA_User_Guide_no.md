@@ -142,7 +142,7 @@ Følg øvelsene i rekkefølge for best resultat:
 - Exercise 5: Drivkrefter (krefter som motiverer aktiviteter)
 
 **Fase 3: Lukke sløyfen (Exercise 6)**
-- Koble drivkrefter tilbake til goder og fordeler for å skape tilbakekoblingssløyfer
+- Koble goder og fordeler tilbake til drivkreftene de påvirker for å skape tilbakekoblingssløyfer
 
 **Fase 4: Visualisering (Exercises 7-9)**
 - Lage kausale sløyfediagrammer i Kumu
@@ -454,9 +454,9 @@ Interessenter: Yrkesfiskere, kystsamfunn, foredlingsindustri,
 
 ---
 
-### Exercise 6: Lukke sløyfen - Drivkrefter til goder og fordeler {#exercise-6-closing-the-loop}
+### Exercise 6: Lukke sløyfen - Goder og fordeler til drivkrefter {#exercise-6-closing-the-loop}
 
-**Formål:** Skape tilbakekoblingssløyfer ved å koble drivkrefter tilbake til goder og fordeler.
+**Formål:** Skape tilbakekoblingssløyfer ved å koble goder og fordeler tilbake til drivkreftene de påvirker.
 
 **Hva skal identifiseres:**
 - Hvordan påvirker endringer i Goder og Fordeler Drivkreftene?

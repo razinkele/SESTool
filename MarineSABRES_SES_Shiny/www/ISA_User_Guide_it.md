@@ -142,7 +142,7 @@ Seguite gli esercizi in ordine per ottenere i migliori risultati:
 - Exercise 5: Determinanti (forze che motivano le attività)
 
 **Fase 3: Chiudere il Ciclo (Exercise 6)**
-- Collegare i determinanti ai beni e benefici per creare cicli di retroazione
+- Collegare i beni e benefici ai determinanti che influenzano per creare cicli di retroazione
 
 **Fase 4: Visualizzazione (Exercises 7-9)**
 - Creare Diagrammi di Cicli Causali in Kumu
@@ -454,9 +454,9 @@ Parti Interessate: Pescatori commerciali, comunità costiere, trasformatori,
 
 ---
 
-### Exercise 6: Chiudere il Ciclo - Determinanti e Beni e Benefici {#exercise-6-closing-the-loop}
+### Exercise 6: Chiudere il Ciclo - Beni e Benefici verso Determinanti {#exercise-6-closing-the-loop}
 
-**Scopo:** Creare cicli di retroazione collegando i determinanti ai beni e benefici.
+**Scopo:** Creare cicli di retroazione collegando i beni e benefici ai determinanti che influenzano.
 
 **Cosa Identificare:**
 - Come i cambiamenti nei Beni e Benefici influenzano i Determinanti?

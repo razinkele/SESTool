@@ -1101,15 +1101,15 @@
       "el": "Προσθέστε τις θαλάσσιες διεργασίες και λειτουργίες που στηρίζουν αυτές τις οικοσυστημικές υπηρεσίες. Στο «Συνδεδεμένο με ΥΟ», επιλέξτε τις οικοσυστημικές υπηρεσίες της Άσκησης 2a που στηρίζει κάθε διεργασία."
     },
     "modules.isa.complete_the_feedback_loop_by_linking_drivers_back": {
-      "en": "Complete the feedback loop by linking Drivers back to Goods & Benefits.",
-      "es": "Complete el bucle de retroalimentación vinculando los Impulsores con los Bienes y Beneficios.",
-      "fr": "Complétez la boucle de rétroaction en reliant les Facteurs aux Biens et Avantages.",
-      "de": "Schließen Sie die Rückkopplungsschleife, indem Sie Treiber mit Gütern und Vorteilen verknüpfen.",
-      "lt": "Užbaikite grįžtamojo ryšio ciklą susiedami Veiksnius su Gėrybėmis ir Nauda.",
-      "pt": "Complete o ciclo de feedback ligando os Impulsores aos Bens e Benefícios.",
-      "it": "Completare il ciclo di feedback collegando i Fattori ai Beni e Benefici.",
-      "no": "Fullfør tilbakekoblingsløkken ved å koble drivkrefter tilbake til goder og fordeler.",
-      "el": "Ολοκληρώθηκε the feedback loop by linking Drivers back to Goods & Benefits."
+      "en": "Complete the feedback loop by linking Goods & Benefits back to the Drivers they influence.",
+      "es": "Complete el bucle de retroalimentación vinculando los Bienes y Beneficios con los Impulsores en los que influyen.",
+      "fr": "Complétez la boucle de rétroaction en reliant les Biens et Avantages aux Facteurs qu'ils influencent.",
+      "de": "Schließen Sie die Rückkopplungsschleife, indem Sie Güter und Vorteile mit den Treibern verknüpfen, die sie beeinflussen.",
+      "lt": "Užbaikite grįžtamojo ryšio ciklą susiedami Gėrybes ir Naudą su Veiksniais, kuriuos jos veikia.",
+      "pt": "Complete o ciclo de feedback ligando os Bens e Benefícios aos Impulsores que influenciam.",
+      "it": "Completare il ciclo di feedback collegando i Beni e Benefici ai Fattori che influenzano.",
+      "no": "Fullfør tilbakekoblingsløkken ved å koble goder og fordeler tilbake til drivkreftene de påvirker.",
+      "el": "Ολοκληρώστε τον βρόχο ανατροφοδότησης συνδέοντας τα αγαθά και οφέλη με τις κινητήριες δυνάμεις που επηρεάζουν."
     },
     "modules.isa.comprehensive_guides_for_using_the_isa_dat_entry_m": {
       "en": "Comprehensive guides for using the ISA Data Entry module:",
@@ -2124,15 +2124,15 @@
       "el": "Προσθήκη Κινητήριες δυνάμεις"
     },
     "modules.isa.data_entry.ex1.closing_the_loop_drivers_to_goods_benefits": {
-      "en": "Closing the Loop: Drivers to Goods & Benefits",
-      "es": "Cierre del Bucle: Impulsores a Bienes y Beneficios",
-      "fr": "Fermeture de la Boucle : Facteurs vers Biens et Avantages",
-      "de": "Schließen der Schleife: Treiber zu Gütern und Vorteilen",
-      "lt": "Ciklo uždarymas: Veiksniai į gėrybes ir naudą",
-      "pt": "Fecho do Ciclo: Impulsores para Bens e Benefícios",
-      "it": "Chiusura del Ciclo: Fattori verso Beni e Benefici",
-      "no": "Lukke løkken: Drivkrefter til goder og fordeler",
-      "el": "Κλείσιμο του βρόχου: Κινητήριες δυνάμεις προς αγαθά και οφέλη"
+      "en": "Closing the Loop: Goods & Benefits to Drivers",
+      "es": "Cierre del Bucle: Bienes y Beneficios a Impulsores",
+      "fr": "Fermeture de la Boucle : Biens et Avantages vers Facteurs",
+      "de": "Schließen der Schleife: Güter und Vorteile zu Treibern",
+      "lt": "Ciklo uždarymas: Gėrybės ir nauda į veiksnius",
+      "pt": "Fecho do Ciclo: Bens e Benefícios para Impulsores",
+      "it": "Chiusura del Ciclo: Beni e Benefici verso Fattori",
+      "no": "Lukke løkken: Goder og fordeler til drivkrefter",
+      "el": "Κλείσιμο του βρόχου: Αγαθά και οφέλη προς κινητήριες δυνάμεις"
     },
     "modules.isa.data_entry.ex1.current_drivers": {
       "en": "Current Drivers",
@@ -2146,15 +2146,15 @@
       "el": "Τρέχουσες κινητήριες δυνάμεις"
     },
     "modules.isa.data_entry.ex1.driver_to_goodsbenefits_connections": {
-      "en": "Driver to Goods/Benefits Connections",
-      "es": "Conexiones de Impulsores a Bienes/Beneficios",
-      "fr": "Connexions Facteurs vers Biens/Avantages",
-      "de": "Treiber zu Güter/Vorteile Verbindungen",
-      "lt": "Veiksnių ir gėrybių/naudos ryšiai",
-      "pt": "Ligações de Impulsores para Bens/Benefícios",
-      "it": "Connessioni Fattori-Beni/Benefici",
-      "no": "Tilkoblinger fra drivkraft til goder/fordeler",
-      "el": "Κινητήρια δύναμη to Goods/Benefits Connections"
+      "en": "Goods/Benefits to Driver Connections",
+      "es": "Conexiones de Bienes/Beneficios a Impulsores",
+      "fr": "Connexions Biens/Avantages vers Facteurs",
+      "de": "Verbindungen von Gütern/Vorteilen zu Treibern",
+      "lt": "Gėrybių/naudos ir veiksnių ryšiai",
+      "pt": "Ligações de Bens/Benefícios para Impulsores",
+      "it": "Connessioni Beni/Benefici-Fattori",
+      "no": "Tilkoblinger fra goder/fordeler til drivkraft",
+      "el": "Συνδέσεις αγαθών/οφελών προς κινητήριες δυνάμεις"
     },
     "modules.isa.data_entry.ex1.drivers_giving_rise_to_activities": {
       "en": "Drivers giving rise to Activities",
@@ -2685,15 +2685,15 @@
       "el": "Καταγράψτε ανατροφοδότηση ενδιαφερομένων, αποτελέσματα εργαστηρίων επικύρωσης, αξιολογήσεις εμπειρογνωμόνων..."
     },
     "modules.isa.select_drivers_and_the_goodsbenefits_they_influenc": {
-      "en": "Select drivers and the goods/benefits they influence (positively or negatively):",
-      "es": "Seleccione los impulsores y los bienes/beneficios que influyen (positiva o negativamente):",
-      "fr": "Sélectionnez les facteurs et les biens/avantages qu'ils influencent (positivement ou négativement) :",
-      "de": "Wählen Sie Treiber und die Güter/Vorteile aus, die sie beeinflussen (positiv oder negativ):",
-      "lt": "Pasirinkite veiksnius ir gėrybes/naudą, kurioms jie turi įtakos (teigiamą arba neigiamą):",
-      "pt": "Selecione os impulsores e os bens/benefícios que influenciam (positiva ou negativamente):",
-      "it": "Selezionare i fattori e i beni/benefici che influenzano (positivamente o negativamente):",
-      "no": "Velg drivkrefter og godene/fordelene de påvirker (positivt eller negativt):",
-      "el": "Επιλογή Κινητήριες δυνάμεις and the goods/benefits they influence (positively or negatively):"
+      "en": "Select a driver and the good/benefit that influences it (positively or negatively):",
+      "es": "Seleccione un impulsor y el bien/beneficio que influye en él (positiva o negativamente):",
+      "fr": "Sélectionnez un facteur et le bien/avantage qui l'influence (positivement ou négativement) :",
+      "de": "Wählen Sie einen Treiber und das Gut bzw. den Vorteil, der ihn beeinflusst (positiv oder negativ):",
+      "lt": "Pasirinkite veiksnį ir gėrybę/naudą, kuri jį veikia (teigiamai arba neigiamai):",
+      "pt": "Selecione um impulsor e o bem/benefício que o influencia (positiva ou negativamente):",
+      "it": "Selezionare un fattore e il bene/beneficio che lo influenza (positivamente o negativamente):",
+      "no": "Velg en drivkraft og godet/fordelen som påvirker den (positivt eller negativt):",
+      "el": "Επιλέξτε μια κινητήρια δύναμη και το αγαθό/όφελος που την επηρεάζει (θετικά ή αρνητικά):"
     },
     "modules.isa.these_connections_will_be_included_in_your_saved_i": {
       "en": "These connections will be included in your saved ISA data.",
@@ -3114,15 +3114,15 @@
       "el": "Προσδιορίστε τις κινητήριες δυνάμεις – τις υποκείμενες οικονομικές, κοινωνικές, τεχνολογικές, πολιτικές ή δημογραφικές δυνάμεις – που γεννούν τις δραστηριότητες της Άσκησης 4. Συνδέστε κάθε κινητήρια δύναμη με τις δραστηριότητες που ωθεί και περιγράψτε την τάση και την ελεγξιμότητά της."
     },
     "modules.isa.data_entry.common.ex6_help_text": {
-      "en": "Close the loop by linking Drivers back to the Goods & Benefits they influence. These connections create feedback loops; note whether each loop is reinforcing (amplifying) or balancing (stabilising).",
-      "es": "Cierre el bucle vinculando los Impulsores con los Bienes y Beneficios en los que influyen. Estas conexiones crean bucles de retroalimentación; indique si cada bucle es de refuerzo (amplificador) o de equilibrio (estabilizador).",
-      "fr": "Fermez la boucle en reliant les Facteurs aux Biens et Avantages qu'ils influencent. Ces connexions créent des boucles de rétroaction ; indiquez si chaque boucle est de renforcement (amplificatrice) ou d'équilibrage (stabilisatrice).",
-      "de": "Schließen Sie die Schleife, indem Sie Treiber mit den Gütern und Vorteilen verknüpfen, die sie beeinflussen. Diese Verbindungen erzeugen Rückkopplungsschleifen; geben Sie an, ob jede Schleife verstärkend oder ausgleichend (stabilisierend) ist.",
-      "lt": "Uždarykite ciklą susiedami veiksnius su gėrybėmis ir nauda, kurias jie veikia. Šie ryšiai sukuria grįžtamojo ryšio ciklus; nurodykite, ar kiekvienas ciklas yra stiprinantis, ar balansuojantis (stabilizuojantis).",
-      "pt": "Feche o ciclo ligando os Impulsores aos Bens e Benefícios que influenciam. Estas ligações criam ciclos de retroalimentação; indique se cada ciclo é de reforço (amplificador) ou de equilíbrio (estabilizador).",
-      "it": "Chiudi il ciclo collegando i Fattori ai Beni e Benefici che influenzano. Questi collegamenti creano cicli di retroazione; indica se ciascun ciclo è di rinforzo (amplificante) o di bilanciamento (stabilizzante).",
-      "no": "Lukk løkken ved å koble drivkrefter tilbake til godene og fordelene de påvirker. Disse koblingene skaper tilbakekoblingsløkker; angi om hver løkke er forsterkende eller balanserende (stabiliserende).",
-      "el": "Κλείστε τον βρόχο συνδέοντας τις κινητήριες δυνάμεις με τα αγαθά και οφέλη που επηρεάζουν. Αυτές οι συνδέσεις δημιουργούν βρόχους ανατροφοδότησης· σημειώστε αν κάθε βρόχος είναι ενισχυτικός ή εξισορροπητικός (σταθεροποιητικός)."
+      "en": "Close the loop by linking Goods & Benefits back to the Drivers they influence. These connections create feedback loops; note whether each loop is reinforcing (amplifying) or balancing (stabilising).",
+      "es": "Cierre el bucle vinculando los Bienes y Beneficios con los Impulsores en los que influyen. Estas conexiones crean bucles de retroalimentación; indique si cada bucle es de refuerzo (amplificador) o de equilibrio (estabilizador).",
+      "fr": "Fermez la boucle en reliant les Biens et Avantages aux Facteurs qu'ils influencent. Ces connexions créent des boucles de rétroaction ; indiquez si chaque boucle est de renforcement (amplificatrice) ou d'équilibrage (stabilisatrice).",
+      "de": "Schließen Sie die Schleife, indem Sie Güter und Vorteile mit den Treibern verknüpfen, die sie beeinflussen. Diese Verbindungen erzeugen Rückkopplungsschleifen; geben Sie an, ob jede Schleife verstärkend oder ausgleichend (stabilisierend) ist.",
+      "lt": "Uždarykite ciklą susiedami gėrybes ir naudą su veiksniais, kuriuos jos veikia. Šie ryšiai sukuria grįžtamojo ryšio ciklus; nurodykite, ar kiekvienas ciklas yra stiprinantis, ar balansuojantis (stabilizuojantis).",
+      "pt": "Feche o ciclo ligando os Bens e Benefícios aos Impulsores que influenciam. Estas ligações criam ciclos de retroalimentação; indique se cada ciclo é de reforço (amplificador) ou de equilíbrio (estabilizador).",
+      "it": "Chiudi il ciclo collegando i Beni e Benefici ai Fattori che influenzano. Questi collegamenti creano cicli di retroazione; indica se ciascun ciclo è di rinforzo (amplificante) o di bilanciamento (stabilizzante).",
+      "no": "Lukk løkken ved å koble goder og fordeler tilbake til drivkreftene de påvirker. Disse koblingene skaper tilbakekoblingsløkker; angi om hver løkke er forsterkende eller balanserende (stabiliserende).",
+      "el": "Κλείστε τον βρόχο συνδέοντας τα αγαθά και οφέλη με τις κινητήριες δυνάμεις που επηρεάζουν. Αυτές οι συνδέσεις δημιουργούν βρόχους ανατροφοδότησης· σημειώστε αν κάθε βρόχος είναι ενισχυτικός ή εξισορροπητικός (σταθεροποιητικός)."
     },
     "modules.isa.data_entry.common.ex789_help_text": {
       "en": "Build and refine your causal loop diagram (CLD): create an impact-based CLD from your exercise data, turn causal chains into feedback loops, and export the CLD (e.g., to Kumu or Excel) for further analysis.",

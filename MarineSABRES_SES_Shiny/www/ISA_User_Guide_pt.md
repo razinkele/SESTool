@@ -142,7 +142,7 @@ Siga os exercícios por ordem para melhores resultados:
 - Exercise 5: Forças Motrizes (forças que motivam as atividades)
 
 **Fase 3: Fechar o Ciclo (Exercise 6)**
-- Ligar as forças motrizes de volta aos bens e benefícios para criar ciclos de retroação
+- Ligar os bens e benefícios de volta às forças motrizes que influenciam para criar ciclos de retroação
 
 **Fase 4: Visualização (Exercises 7-9)**
 - Criar Diagramas de Ciclos Causais em Kumu
@@ -454,9 +454,9 @@ Partes Interessadas: Pescadores comerciais, comunidades costeiras, processadores
 
 ---
 
-### Exercise 6: Fechar o Ciclo - Forças Motrizes a Bens e Benefícios {#exercise-6-closing-the-loop}
+### Exercise 6: Fechar o Ciclo - Bens e Benefícios a Forças Motrizes {#exercise-6-closing-the-loop}
 
-**Objetivo:** Criar ciclos de retroação ligando as forças motrizes de volta aos bens e benefícios.
+**Objetivo:** Criar ciclos de retroação ligando os bens e benefícios de volta às forças motrizes que influenciam.
 
 **O que Identificar:**
 - Como é que as alterações nos Bens e Benefícios influenciam as Forças Motrizes?
