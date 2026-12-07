@@ -13,6 +13,19 @@
 #             functions/ui_helpers.R
 # =============================================================================
 
+# Field label with an (i) icon whose native tooltip explains the field
+# (WP3 review #22). `tip` is already translated: callers write each
+# i18n$t("...tip_...") literally so the i18n audit sees the key. A native
+# title attribute needs no Bootstrap tooltip initialisation, which a
+# renderUI-built form would not get.
+intervention_info_label <- function(label, tip) {
+  tags$span(
+    label, " ",
+    tags$span(class = "intervention-info text-info", title = tip, `aria-label` = tip,
+              role = "img", style = "cursor: help;", icon("info-circle"))
+  )
+}
+
 # ============================================================================
 # UI FUNCTION
 # ============================================================================
@@ -97,18 +110,30 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
     intervention_designer_server("designer", project_data_reactive, i18n, event_bus = event_bus)
 
     # ── Main UI ──────────────────────────────────────────────────────────
-    output$main_ui <- renderUI({
+    # The form depends only on the node list and response measures. Without
+    # this, saving the comparison results into the project re-rendered the
+    # form and cleared what the user had typed.
+    form_spec <- reactiveVal(NULL)
+    observe({
       data <- project_data_reactive()
-      if (is.null(data) || !has_valid_cld(data)) return(NULL)
+      spec <- if (is.null(data) || !has_valid_cld(data)) NULL else {
+        nodes <- data$data$cld$nodes
+        node_names <- nodes$label
+        if (is.null(node_names)) node_names <- nodes$id
+        responses <- data$data$isa_data$responses
+        list(
+          node_choices = setNames(nodes$id, node_names),
+          response_names = if (!is.null(responses) && nrow(responses) > 0) responses$name else character(0)
+        )
+      }
+      if (!identical(spec, isolate(form_spec()))) form_spec(spec)
+    })
 
-      node_names <- data$data$cld$nodes$label
-      if (is.null(node_names)) node_names <- data$data$cld$nodes$id
-      node_ids <- data$data$cld$nodes$id
-      node_choices <- setNames(node_ids, node_names)
-
-      # Also gather response measures if available
-      responses <- data$data$isa_data$responses
-      response_names <- if (!is.null(responses) && nrow(responses) > 0) responses$name else character(0)
+    output$main_ui <- renderUI({
+      spec <- form_spec()
+      if (is.null(spec)) return(NULL)
+      node_choices <- spec$node_choices
+      response_names <- spec$response_names
 
       tagList(
         fluidRow(
@@ -122,7 +147,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
               # Pre-populated from responses or manual
               textInput(
                 ns("intervention_name"),
-                i18n$t("modules.analysis_intervention.name"),
+                intervention_info_label(i18n$t("modules.analysis_intervention.name"),
+                                        i18n$t("modules.analysis_intervention.tip_name")),
                 placeholder = i18n$t("modules.analysis_intervention.name_placeholder")
               ),
 
@@ -139,7 +165,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
 
               selectizeInput(
                 ns("affected_nodes"),
-                i18n$t("modules.analysis_intervention.affected_nodes"),
+                intervention_info_label(i18n$t("modules.analysis_intervention.affected_nodes"),
+                                        i18n$t("modules.analysis_intervention.tip_affected")),
                 choices = node_choices, multiple = TRUE,
                 options = list(
                   placeholder = i18n$t("modules.analysis_intervention.select_affected"))
@@ -147,7 +174,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
 
               selectizeInput(
                 ns("indicator_nodes"),
-                i18n$t("modules.analysis_intervention.indicator_nodes"),
+                intervention_info_label(i18n$t("modules.analysis_intervention.indicator_nodes"),
+                                        i18n$t("modules.analysis_intervention.tip_indicators")),
                 choices = node_choices, multiple = TRUE,
                 options = list(
                   placeholder = i18n$t("modules.analysis_intervention.select_indicators"))
@@ -155,13 +183,15 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
 
               sliderInput(
                 ns("effect_range"),
-                i18n$t("modules.analysis_intervention.effect_range"),
+                intervention_info_label(i18n$t("modules.analysis_intervention.effect_range"),
+                                        i18n$t("modules.analysis_intervention.tip_effect_range")),
                 min = -1, max = 1, value = c(-0.5, 0.5), step = 0.1
               ),
 
               sliderInput(
                 ns("n_iter"),
-                i18n$t("modules.analysis_intervention.iterations"),
+                intervention_info_label(i18n$t("modules.analysis_intervention.iterations"),
+                                        i18n$t("modules.analysis_intervention.tip_iterations")),
                 min = DYNAMICS_MIN_ITER, max = 2000,
                 value = DYNAMICS_DEFAULT_ITER, step = 50
               ),
@@ -246,6 +276,7 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
           effect_range = input$effect_range
         )
 
+        rv$comparison_results[[name]] <- NULL
         rv$interventions[[name]] <- list(
           name = name,
           affected_nodes = affected_labels,
@@ -270,6 +301,18 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
       })
     })
 
+    # Saved interventions without a comparison result yet (WP3 review #23:
+    # "Add" only stores an intervention; nothing said Run Comparison computes it)
+    run_hint_ui <- function() {
+      pending <- setdiff(names(rv$interventions), names(rv$comparison_results))
+      if (length(pending) == 0) return(NULL)
+      div(class = "alert alert-info intervention-run-hint", style = "padding: 6px 10px; margin: 8px 0;",
+          icon("play"), " ",
+          sub("{run}", i18n$t("modules.analysis_intervention.run"),
+              i18n$t("modules.analysis_intervention.run_hint"), fixed = TRUE),
+          " ", tags$strong(paste(pending, collapse = ", ")))
+    }
+
     # ── Interventions list ───────────────────────────────────────────────
     output$interventions_list <- renderUI({
       if (length(rv$interventions) == 0) {
@@ -278,6 +321,7 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
       }
 
       tagList(
+        run_hint_ui(),
         lapply(names(rv$interventions), function(name) {
           int <- rv$interventions[[name]]
           div(
@@ -439,7 +483,10 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
         ), tabs)
       }
 
-      do.call(tabsetPanel, c(list(id = ns("results_tabs"), type = "pills"), tabs))
+      tagList(
+        run_hint_ui(),
+        do.call(tabsetPanel, c(list(id = ns("results_tabs"), type = "pills"), tabs))
+      )
     })
 
     # ── Dynamic comparison plot and table renderers ──────────────────────
