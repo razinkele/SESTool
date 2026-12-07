@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.15] - 2026-12-07
+
+### Changed
+- **Intervention analysis, Quick compare: the comparison now treats each intervention as a lasting measure** (WP3 tool review #23). The page shows the change each element settles at while the measure stays in place, compared with no measure, labelled Increase, Decrease or No measurable change. Before, it compared the end of a one-off pulse, whose values faded towards 0 or grew until the simulation stopped, so the table could show 0 for every element.
+- For each affected element you now choose whether the measure increases or decreases it, and how strongly (weak, medium or strong, the same scale as links). The result is the same on every run.
+- **Removed:** the indicator, effect-range and iterations inputs. They have no role in the new calculation.
+- Models whose values would grow without limit (most real project models) are first scaled down by one factor, and the page says so. An element whose direction changes with that factor is marked "Depends on link strengths".
+- **Results differ from 1.37.14**, by design.
+
 ## [1.37.14] - 2026-12-07
 
 ### Added
