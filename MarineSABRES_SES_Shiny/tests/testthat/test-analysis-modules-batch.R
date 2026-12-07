@@ -69,8 +69,8 @@ test_that("N31: simulation and intervention never reuse a cached matrix", {
   expect_false(grepl("\"dynamics\", \"numeric_matrix\"", sim, fixed = TRUE))
   int <- read_src("modules/analysis_intervention.R")
   expect_false(grepl("if (is.null(rv$numeric_matrix))", int, fixed = TRUE))
-  # each intervention is rebuilt from its spec at run time
-  expect_true(grepl("int$matrix <- ses_add_intervention(", int, fixed = TRUE))
+  # each intervention is computed from the current matrix at run time
+  expect_true(grepl("ses_press_intervention(rv$numeric_matrix, int$effects)", int, fixed = TRUE))
 })
 
 test_that("N34: interventions can be removed, and the remove button carries the name", {

@@ -1184,6 +1184,83 @@ ses_compare_interventions <- function(mat_original, mat_intervention, n_iter = N
 }
 
 
+#' Lasting ("held-on") intervention: long-run change of every element
+#'
+#' The measure is held in place: each step it adds `effects` to the elements
+#' it acts on, x[t] = t(A) x[t-1] + b. When the model's values fade (largest
+#' eigenvalue < 1) this settles at x = (I - t(A))^-1 b, computed directly, so
+#' the result does not depend on a number of steps or a random start. Models
+#' whose values would grow without limit (largest eigenvalue >= 1) have no
+#' long-run level, so all link strengths are first multiplied by one factor
+#' that brings the largest eigenvalue to `target_rho`; signs and relative
+#' strengths are kept, and the caller must say so to the user. Scaling
+#' weights a path of n links by factor^n, so the size and order of the changes
+#' depend on the factor, and so can a direction: the result is also computed at
+#' `check_rhos`, and an element that increases at one factor and decreases at
+#' another is reported as "uncertain".
+#'
+#' Unlike ses_add_intervention()/ses_compare_interventions() (ports of DTU's
+#' one-off pulse, whose final states fade to ~0 or hit the divergence cap),
+#' this gives the same answer on every run.
+#'
+#' @param mat Square numeric adjacency matrix (row = from, column = to)
+#' @param effects Named numeric vector: element name -> signed strength of the
+#'   measure's effect on it (e.g. c("Fishing effort" = -0.5))
+#' @param target_rho Largest eigenvalue after scaling a growing model
+#' @param rel_threshold Changes smaller than this fraction of the largest
+#'   change are reported as "none" (rounding noise, unreachable elements)
+#' @param check_rhos Other largest-eigenvalue targets tried for a growing model
+#' @return list(comparison = data.frame(node, change, direction), scaled,
+#'   scale_factor, rho, n_uncertain); direction is "increase", "decrease",
+#'   "none" or (scaled models only) "uncertain"
+#' @export
+ses_press_intervention <- function(mat, effects, target_rho = 0.9, rel_threshold = 1e-3,
+                                   check_rhos = c(0.5, 0.7, 0.95)) {
+  .validate_matrix(mat, "ses_press_intervention")
+  if (length(effects) == 0 || is.null(names(effects))) {
+    stop("Give at least one affected element with a named effect")
+  }
+  nodes <- rownames(mat)
+  unknown <- setdiff(names(effects), nodes)
+  if (length(unknown) > 0) {
+    stop(sprintf("Affected element(s) not in the model: %s", paste(unknown, collapse = ", ")))
+  }
+  if (!is.numeric(target_rho) || length(target_rho) != 1 || !is.finite(target_rho) ||
+      target_rho <= 0 || target_rho >= 1) {
+    stop("target_rho must be a single number between 0 and 1 (exclusive)")
+  }
+  rho <- max(Mod(eigen(mat, only.values = TRUE)$values))
+  scaled <- rho >= 1
+  scale_factor <- if (scaled) target_rho / rho else 1
+  b <- setNames(numeric(length(nodes)), nodes)
+  b[names(effects)] <- effects
+  solve_at <- function(k) {
+    ch <- as.vector(solve(diag(length(nodes)) - t(mat * k), b))
+    thr <- rel_threshold * max(abs(ch))   # relative: hides rounding noise, keeps tiny real effects
+    list(change = ch,
+         direction = ifelse(ch == 0 | abs(ch) <= thr, "none",
+                            ifelse(ch > 0, "increase", "decrease")))
+  }
+  main <- solve_at(scale_factor)
+  change <- main$change
+  direction <- main$direction
+  if (scaled) {
+    others <- lapply(check_rhos[check_rhos < 1], function(r) solve_at(r / rho)$direction)
+    all_dirs <- cbind(direction, do.call(cbind, others))
+    uncertain <- apply(all_dirs, 1, function(x) any(x == "increase") && any(x == "decrease"))
+    direction[uncertain] <- "uncertain"
+  }
+  .dyn_log(sprintf("Press intervention: rho=%.3f scaled=%s, %d of %d elements change, %d uncertain",
+                   rho, scaled, sum(direction != "none"), length(nodes), sum(direction == "uncertain")))
+  list(
+    comparison = data.frame(node = nodes, change = change, direction = direction,
+                            stringsAsFactors = FALSE),
+    scaled = scaled, scale_factor = scale_factor, rho = rho,
+    n_uncertain = sum(direction == "uncertain")
+  )
+}
+
+
 #' Run full intervention simulation pipeline
 #'
 #' High-level wrapper that adds an intervention to the network and evaluates
