@@ -670,6 +670,61 @@
       "it": "Il sistema ha molti attrattori.",
       "no": "The system has many attractors.",
       "el": "The system has many attractors."
+    },
+    "modules.analysis_boolean.stability_high": {
+      "en": "The network is strongly connected: many links would have to be removed to split it into separate parts, so a change in one place tends to spread through the whole system.",
+      "es": "La red está fuertemente conectada: habría que eliminar muchos vínculos para dividirla en partes separadas, por lo que un cambio en un punto tiende a propagarse por todo el sistema.",
+      "fr": "Le réseau est fortement connecté : il faudrait supprimer de nombreux liens pour le diviser en parties séparées, donc un changement à un endroit tend à se propager dans tout le système.",
+      "de": "Das Netzwerk ist stark verbunden: Viele Verbindungen müssten entfernt werden, um es in getrennte Teile zu zerlegen, daher breitet sich eine Änderung an einer Stelle meist im ganzen System aus.",
+      "lt": "Tinklas stipriai susietas: norint jį padalyti į atskiras dalis, reikėtų pašalinti daug ryšių, todėl pokytis vienoje vietoje paprastai pasklinda po visą sistemą.",
+      "pt": "A rede está fortemente ligada: seria preciso remover muitas ligações para a dividir em partes separadas, por isso uma mudança num ponto tende a propagar-se por todo o sistema.",
+      "it": "La rete è fortemente connessa: bisognerebbe rimuovere molti collegamenti per dividerla in parti separate, quindi un cambiamento in un punto tende a propagarsi in tutto il sistema.",
+      "no": "Nettverket er sterkt sammenkoblet: mange koblinger måtte fjernes for å dele det i separate deler, så en endring ett sted sprer seg gjerne gjennom hele systemet.",
+      "el": "Το δίκτυο είναι ισχυρά συνδεδεμένο: θα έπρεπε να αφαιρεθούν πολλοί σύνδεσμοι για να χωριστεί σε ξεχωριστά μέρη, οπότε μια αλλαγή σε ένα σημείο τείνει να διαδίδεται σε όλο το σύστημα."
+    },
+    "modules.analysis_boolean.stability_moderate": {
+      "en": "The network is moderately connected: it holds together, but a few links carry much of the connection between its parts. Check those links before planning interventions.",
+      "es": "La red está moderadamente conectada: se mantiene unida, pero unos pocos vínculos sostienen gran parte de la conexión entre sus partes. Revise esos vínculos antes de planificar intervenciones.",
+      "fr": "Le réseau est moyennement connecté : il tient ensemble, mais quelques liens portent l'essentiel de la connexion entre ses parties. Examinez ces liens avant de planifier des interventions.",
+      "de": "Das Netzwerk ist mäßig verbunden: Es hält zusammen, aber wenige Verbindungen tragen einen Großteil der Verknüpfung zwischen seinen Teilen. Prüfen Sie diese Verbindungen, bevor Sie Maßnahmen planen.",
+      "lt": "Tinklas vidutiniškai susietas: jis laikosi kartu, bet keli ryšiai neša didžiąją dalį jungčių tarp jo dalių. Prieš planuodami intervencijas, patikrinkite šiuos ryšius.",
+      "pt": "A rede está moderadamente ligada: mantém-se unida, mas algumas ligações suportam grande parte da conexão entre as suas partes. Verifique essas ligações antes de planear intervenções.",
+      "it": "La rete è moderatamente connessa: resta unita, ma pochi collegamenti sostengono gran parte della connessione tra le sue parti. Controlla questi collegamenti prima di pianificare interventi.",
+      "no": "Nettverket er moderat sammenkoblet: det henger sammen, men noen få koblinger bærer mye av forbindelsen mellom delene. Sjekk disse koblingene før du planlegger tiltak.",
+      "el": "Το δίκτυο είναι μέτρια συνδεδεμένο: παραμένει ενιαίο, αλλά λίγοι σύνδεσμοι φέρουν μεγάλο μέρος της σύνδεσης μεταξύ των μερών του. Ελέγξτε αυτούς τους συνδέσμους πριν σχεδιάσετε παρεμβάσεις."
+    },
+    "modules.analysis_boolean.stability_low": {
+      "en": "The network is weakly connected: removing a few links could split it into separate parts. Look at the links between groups of elements; they hold the system together, and an intervention there can isolate or reconnect parts of it.",
+      "es": "La red está débilmente conectada: eliminar unos pocos vínculos podría dividirla en partes separadas. Observe los vínculos entre grupos de elementos; mantienen unido el sistema, y una intervención en ellos puede aislar o reconectar partes del mismo.",
+      "fr": "Le réseau est faiblement connecté : supprimer quelques liens pourrait le diviser en parties séparées. Examinez les liens entre groupes d'éléments ; ils maintiennent le système uni, et une intervention à cet endroit peut en isoler ou en reconnecter des parties.",
+      "de": "Das Netzwerk ist schwach verbunden: Das Entfernen weniger Verbindungen könnte es in getrennte Teile zerlegen. Betrachten Sie die Verbindungen zwischen Gruppen von Elementen; sie halten das System zusammen, und eine Maßnahme dort kann Teile davon isolieren oder wieder verbinden.",
+      "lt": "Tinklas silpnai susietas: pašalinus kelis ryšius, jis galėtų suskilti į atskiras dalis. Atkreipkite dėmesį į ryšius tarp elementų grupių: jie laiko sistemą kartu, o intervencija ten gali atskirti arba vėl sujungti jos dalis.",
+      "pt": "A rede está fracamente ligada: remover algumas ligações poderia dividi-la em partes separadas. Observe as ligações entre grupos de elementos; mantêm o sistema unido, e uma intervenção nelas pode isolar ou voltar a ligar partes dele.",
+      "it": "La rete è debolmente connessa: rimuovere pochi collegamenti potrebbe dividerla in parti separate. Osserva i collegamenti tra gruppi di elementi; tengono unito il sistema, e un intervento lì può isolarne o ricollegarne delle parti.",
+      "no": "Nettverket er svakt sammenkoblet: å fjerne noen få koblinger kan dele det i separate deler. Se på koblingene mellom grupper av elementer; de holder systemet sammen, og et tiltak der kan isolere eller koble sammen deler av det.",
+      "el": "Το δίκτυο είναι ασθενώς συνδεδεμένο: η αφαίρεση λίγων συνδέσμων θα μπορούσε να το χωρίσει σε ξεχωριστά μέρη. Εξετάστε τους συνδέσμους μεταξύ ομάδων στοιχείων· κρατούν το σύστημα ενωμένο, και μια παρέμβαση εκεί μπορεί να απομονώσει ή να επανασυνδέσει μέρη του."
+    },
+    "modules.analysis_boolean.stability_disconnected": {
+      "en": "The network is split into separate parts with no links between them (see Connected Components). A change in one part cannot reach the others: add the missing links if they exist in reality, or analyse the parts separately.",
+      "es": "La red está dividida en partes separadas sin vínculos entre ellas (véase Componentes Conectados). Un cambio en una parte no puede llegar a las demás: añada los vínculos que falten si existen en la realidad, o analice las partes por separado.",
+      "fr": "Le réseau est divisé en parties séparées sans aucun lien entre elles (voir Composantes Connexes). Un changement dans une partie ne peut pas atteindre les autres : ajoutez les liens manquants s'ils existent dans la réalité, ou analysez les parties séparément.",
+      "de": "Das Netzwerk ist in getrennte Teile ohne Verbindungen zwischen ihnen zerfallen (siehe Zusammenhängende Komponenten). Eine Änderung in einem Teil kann die anderen nicht erreichen: Ergänzen Sie fehlende Verbindungen, wenn es sie in der Realität gibt, oder analysieren Sie die Teile getrennt.",
+      "lt": "Tinklas suskilęs į atskiras dalis, tarp kurių nėra ryšių (žr. Sujungtos komponentės). Pokytis vienoje dalyje negali pasiekti kitų: pridėkite trūkstamus ryšius, jei jie egzistuoja realybėje, arba analizuokite dalis atskirai.",
+      "pt": "A rede está dividida em partes separadas sem ligações entre elas (ver Componentes Conectados). Uma mudança numa parte não pode chegar às outras: acrescente as ligações em falta se existirem na realidade, ou analise as partes separadamente.",
+      "it": "La rete è divisa in parti separate senza collegamenti tra loro (vedi Componenti Connesse). Un cambiamento in una parte non può raggiungere le altre: aggiungi i collegamenti mancanti se esistono nella realtà, oppure analizza le parti separatamente.",
+      "no": "Nettverket er delt i separate deler uten koblinger mellom seg (se Sammenhengende komponenter). En endring i én del kan ikke nå de andre: legg til manglende koblinger hvis de finnes i virkeligheten, eller analyser delene hver for seg.",
+      "el": "Το δίκτυο είναι χωρισμένο σε ξεχωριστά μέρη χωρίς συνδέσμους μεταξύ τους (βλ. Συνδεδεμένα στοιχεία). Μια αλλαγή σε ένα μέρος δεν μπορεί να φτάσει στα άλλα: προσθέστε τους συνδέσμους που λείπουν αν υπάρχουν στην πραγματικότητα, ή αναλύστε τα μέρη χωριστά."
+    },
+    "modules.analysis_boolean.structural_connectivity": {
+      "en": "Structural connectivity (all links, ignoring direction and sign)",
+      "es": "Conectividad estructural (todos los vínculos, sin dirección ni signo)",
+      "fr": "Connectivité structurelle (tous les liens, sans direction ni signe)",
+      "de": "Strukturelle Konnektivität (alle Verbindungen, ohne Richtung und Vorzeichen)",
+      "lt": "Struktūrinis susietumas (visi ryšiai, neatsižvelgiant į kryptį ir ženklą)",
+      "pt": "Conectividade estrutural (todas as ligações, sem direção nem sinal)",
+      "it": "Connettività strutturale (tutti i collegamenti, senza direzione né segno)",
+      "no": "Strukturell sammenkobling (alle koblinger, uten retning og fortegn)",
+      "el": "Δομική συνδεσιμότητα (όλοι οι σύνδεσμοι, χωρίς κατεύθυνση και πρόσημο)"
     }
   }
 }

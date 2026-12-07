@@ -362,6 +362,41 @@ laplacian_eigenvalues <- function(mat, direction = "cols") {
 ses_laplacian_eigenvalues <- laplacian_eigenvalues
 
 
+#' Number of separate parts of the network (weakly connected components)
+#'
+#' The Laplacian's count of zero eigenvalues is not this: for a directed,
+#' signed matrix it is usually larger (the Fisheries template is one connected
+#' network, but its out-degree Laplacian has 4 zero eigenvalues). Use this
+#' count whenever the user is told how many separate parts the model has.
+#'
+#' @param mat Square numeric adjacency matrix (signed weights allowed)
+#' @return Integer: parts with no link of either direction between them
+network_part_count <- function(mat) {
+  g <- igraph::graph_from_adjacency_matrix((abs(mat) > 0) * 1, mode = "directed")
+  as.integer(igraph::components(g, mode = "weak")$no)
+}
+
+#' Structural connectivity: algebraic connectivity of the undirected network
+#'
+#' Second-smallest eigenvalue of the Laplacian of the network with every link
+#' counted once, ignoring direction, sign and weight. Unlike the Fiedler value
+#' of the directed, signed Laplacian (ses_laplacian_eigenvalues), it does not
+#' change with the page's direction or confidence options: on the 7 templates
+#' the directed value's class flipped with those options in 6 of them.
+#'
+#' @param mat Square numeric adjacency matrix
+#' @return Numeric >= 0; 0 when the network has separate parts or < 2 nodes
+network_structural_connectivity <- function(mat) {
+  if (nrow(mat) < 2) return(0)
+  if (network_part_count(mat) > 1) return(0)
+  # Undirected, unweighted adjacency built directly (no igraph version dependency)
+  a <- (abs(mat) > 0) * 1
+  u <- ((a + t(a)) > 0) * 1
+  diag(u) <- 0
+  ev <- sort(eigen(diag(rowSums(u), nrow = nrow(u)) - u, symmetric = TRUE, only.values = TRUE)$values)
+  max(0, ev[2])
+}
+
 #' Laplacian stability analysis with interpretation
 #'
 #' Wrapper around \code{\link{laplacian_eigenvalues}} that adds stability
