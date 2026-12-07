@@ -118,3 +118,30 @@ test_that("an intervention whose run failed is left to the error box, not the hi
     expect_match(html, "intervention-run-hint", fixed = TRUE)
   })
 })
+
+test_that("the (i) icons can be reached and opened with the keyboard", {
+  html <- as.character(intervention_info_label("Label", "Tip text"))
+  expect_match(html, 'tabindex="0"', fixed = TRUE)
+  expect_match(html, 'role="button"', fixed = TRUE)
+  expect_match(html, "onkeydown=", fixed = TRUE)
+  expect_match(html, "intervention-tip-text d-none", fixed = TRUE)
+})
+
+test_that("with one failed and one successful run, the error box stays next to the results", {
+  proj <- cld_project()
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    session$flushReact()
+    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1", effect_range = c(-0.5, 0.5),
+                      add_intervention = 1)
+    session$setInputs(intervention_name = "Closure", affected_nodes = "C_1", add_intervention = 2)
+    rv$comparison_results[["Closure"]] <- data.frame(node = "Fish stock", state_original = 1,
+                                                     state_intervention = 2, delta = 1,
+                                                     change_direction = "Improved")
+    rv$failed_runs <- "Quota"
+    rv$error_message <- "Quota: node not found"
+    rv$analysis_complete <- TRUE
+    session$flushReact()
+    html <- paste(as.character(output$results_ui$html), collapse = "")
+    expect_match(html, "Quota: node not found", fixed = TRUE)
+  })
+})

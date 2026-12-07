@@ -13,16 +13,28 @@
 #             functions/ui_helpers.R
 # =============================================================================
 
-# Field label with an (i) icon whose native tooltip explains the field
-# (WP3 review #22). `tip` is already translated: callers write each
-# i18n$t("...tip_...") literally so the i18n audit sees the key. A native
-# title attribute needs no Bootstrap tooltip initialisation, which a
-# renderUI-built form would not get.
+# Field label with an (i) icon that explains the field (WP3 review #22).
+# `tip` is already translated: callers write each i18n$t("...tip_...")
+# literally so the i18n audit sees the key. Hovering shows the native
+# tooltip; clicking, tapping or Enter/Space on the focusable icon shows the
+# same text below the label, so it also works on touch screens and with a
+# keyboard. Plain inline JS: a renderUI-built form gets no Bootstrap
+# tooltip/popover initialisation.
 intervention_info_label <- function(label, tip) {
+  toggle <- paste0(
+    "event.preventDefault(); event.stopPropagation();",
+    "var t = this.parentNode.querySelector('.intervention-tip-text');",
+    "var open = t.classList.toggle('d-none') === false;",
+    "this.setAttribute('aria-expanded', open);")
   tags$span(
     label, " ",
     tags$span(class = "intervention-info text-info", title = tip, `aria-label` = tip,
-              role = "img", style = "cursor: help;", icon("info-circle"))
+              role = "button", tabindex = "0", `aria-expanded` = "false",
+              style = "cursor: pointer;", onclick = toggle,
+              onkeydown = paste0("if (event.key === 'Enter' || event.key === ' ') {", toggle, "}"),
+              icon("info-circle")),
+    tags$small(class = "intervention-tip-text d-none text-muted font-weight-normal",
+               style = "display: block; margin-top: 2px;", tip)
   )
 }
 
@@ -489,6 +501,7 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
       }
 
       tagList(
+        err_ui,  # failed interventions stay explained next to successful ones
         run_hint_ui(),
         do.call(tabsetPanel, c(list(id = ns("results_tabs"), type = "pills"), tabs))
       )

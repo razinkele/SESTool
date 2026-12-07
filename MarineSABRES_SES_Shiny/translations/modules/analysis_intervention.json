@@ -452,15 +452,15 @@
       "el": "Εύρος για τις εντάσεις των συνδέσμων του μέτρου, από -1 (ισχυρή μείωση) έως 1 (ισχυρή αύξηση). Οι εντάσεις επιλέγονται τυχαία μέσα σε αυτό κάθε φορά που εκτελείται η σύγκριση."
     },
     "modules.analysis_intervention.tip_iterations": {
-      "en": "Number of time steps simulated before the final states are compared. More steps let slow effects show, but take longer.",
-      "es": "Número de pasos de tiempo simulados antes de comparar los estados finales. Más pasos permiten ver efectos lentos, pero tardan más.",
-      "fr": "Nombre de pas de temps simulés avant la comparaison des états finaux. Plus de pas laissent apparaître les effets lents, mais prennent plus de temps.",
-      "de": "Anzahl der simulierten Zeitschritte, bevor die Endzustände verglichen werden. Mehr Schritte lassen langsame Effekte sichtbar werden, dauern aber länger.",
-      "lt": "Imituojamų laiko žingsnių skaičius prieš palyginant galutines būsenas. Daugiau žingsnių leidžia pasireikšti lėtiems poveikiams, bet užtrunka ilgiau.",
-      "pt": "Número de passos de tempo simulados antes de comparar os estados finais. Mais passos deixam ver efeitos lentos, mas demoram mais.",
-      "it": "Numero di passi temporali simulati prima di confrontare gli stati finali. Più passi lasciano emergere effetti lenti, ma richiedono più tempo.",
-      "no": "Antall tidssteg som simuleres før slutttilstandene sammenlignes. Flere steg lar langsomme effekter vise seg, men tar lengre tid.",
-      "el": "Αριθμός χρονικών βημάτων που προσομοιώνονται πριν συγκριθούν οι τελικές καταστάσεις. Περισσότερα βήματα αφήνουν να φανούν αργές επιδράσεις, αλλά διαρκούν περισσότερο."
+      "en": "Number of time steps simulated before the final states are compared.",
+      "es": "Número de pasos de tiempo simulados antes de comparar los estados finales.",
+      "fr": "Nombre de pas de temps simulés avant la comparaison des états finaux.",
+      "de": "Anzahl der simulierten Zeitschritte, bevor die Endzustände verglichen werden.",
+      "lt": "Imituojamų laiko žingsnių skaičius prieš palyginant galutines būsenas.",
+      "pt": "Número de passos de tempo simulados antes de comparar os estados finais.",
+      "it": "Numero di passi temporali simulati prima di confrontare gli stati finali.",
+      "no": "Antall tidssteg som simuleres før slutttilstandene sammenlignes.",
+      "el": "Αριθμός χρονικών βημάτων που προσομοιώνονται πριν συγκριθούν οι τελικές καταστάσεις."
     },
     "modules.analysis_intervention.run_hint": {
       "en": "Not in the results yet. Click “{run}” to compute:",
