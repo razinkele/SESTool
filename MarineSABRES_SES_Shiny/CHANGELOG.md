@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.14] - 2026-12-07
+
+### Added
+- Intervention analysis: an (i) icon next to each of the 5 design inputs explains it. Hover to see it, or click, tap or press Enter to show it under the label (WP3 tool review #22).
+- After "Add Intervention", a note names each saved intervention that is not in the results yet and says to click "Run Comparison" (WP3 #23, partly).
+
+### Fixed
+- Running a comparison no longer clears the design form.
+- When one intervention fails and another succeeds, the error message now stays next to the results.
+
+### Known issue
+- WP3 #23 is only partly addressed. For most models the comparison's values fade towards 0 or grow until the simulation stops, so the table can show 0 for every element. A change to how the comparison works is being prepared.
+
 ## [1.37.13] - 2026-12-07
 
 ### Fixed
