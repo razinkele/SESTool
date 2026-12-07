@@ -14,7 +14,8 @@ real_intervention_server <- get("analysis_intervention_server", envir = .GlobalE
 tr_file <- file.path(getwd(), "..", "..", "translations", "modules", "analysis_intervention.json")
 tr <- jsonlite::fromJSON(tr_file, simplifyVector = FALSE)$translation
 langs <- c("en", "es", "fr", "de", "lt", "pt", "it", "no", "el")
-tip_keys <- paste0("modules.analysis_intervention.tip_", c("name", "affected", "indicators", "effect_range", "iterations"))
+tip_keys <- paste0("modules.analysis_intervention.tip_", c("name", "affected", "effects"))
+form_tip_keys <- tip_keys[1:2]   # the effects tip appears once an element is chosen
 hint_key <- "modules.analysis_intervention.run_hint"
 
 i18n_en <- list(t = function(key, ...) { v <- tr[[key]]; if (is.null(v)) key else v$en },
@@ -39,16 +40,16 @@ test_that("the tooltip and hint texts exist in all 9 languages", {
   for (l in langs) expect_match(tr[[hint_key]][[l]], "{run}", fixed = TRUE, info = l)
 })
 
-test_that("the five design inputs each carry an (i) tooltip (with a response picker shown too)", {
+test_that("the design inputs each carry an (i) tooltip (with a response picker shown too)", {
   proj <- cld_project(responses = "Fishing quota")
   expect_true(isolate(has_valid_cld(proj())))
   testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
     session$flushReact()
     html <- paste(as.character(output$main_ui$html), collapse = "")
-    for (k in tip_keys) {
+    for (k in form_tip_keys) {
       expect_match(html, htmltools::htmlEscape(tr[[k]]$en, attribute = TRUE), fixed = TRUE, info = k)
     }
-    expect_equal(lengths(regmatches(html, gregexpr("intervention-info", html, fixed = TRUE))), 5L)
+    expect_equal(lengths(regmatches(html, gregexpr("intervention-info", html, fixed = TRUE))), 2L)
   })
 })
 
@@ -59,7 +60,7 @@ test_that("after Add, the saved list says to click Run Comparison until results 
   hint <- sub("{run}", run_label, tr[[hint_key]]$en, fixed = TRUE)
   testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
     session$flushReact()
-    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1", effect_range = c(-0.5, 0.5),
+    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1",
                       add_intervention = 1)
     expect_true("Quota" %in% names(rv$interventions))
     html <- paste(as.character(output$interventions_list$html), collapse = "")
@@ -76,7 +77,7 @@ test_that("after a run, a newly added intervention is flagged as not in the resu
   expect_true(isolate(has_valid_cld(proj())))
   testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
     session$flushReact()
-    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1", effect_range = c(-0.5, 0.5),
+    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1",
                       add_intervention = 1)
     rv$comparison_results[["Quota"]] <- data.frame(node = "Fish stock")
     rv$analysis_complete <- TRUE
@@ -105,7 +106,7 @@ test_that("an intervention whose run failed is left to the error box, not the hi
   proj <- cld_project()
   testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
     session$flushReact()
-    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1", effect_range = c(-0.5, 0.5),
+    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1",
                       add_intervention = 1)
     rv$failed_runs <- "Quota"
     rv$error_message <- "Quota: failed"
@@ -132,17 +133,72 @@ test_that("with one failed and one successful run, the error box stays next to t
   proj <- cld_project()
   testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
     session$flushReact()
-    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1", effect_range = c(-0.5, 0.5),
+    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1",
                       add_intervention = 1)
     session$setInputs(intervention_name = "Closure", affected_nodes = "C_1", add_intervention = 2)
-    rv$comparison_results[["Closure"]] <- data.frame(node = "Fish stock", state_original = 1,
-                                                     state_intervention = 2, delta = 1,
-                                                     change_direction = "Improved")
+    rv$comparison_results[["Closure"]] <- list(
+      comparison = data.frame(node = "Fish stock", change = 1, direction = "increase"),
+      scaled = FALSE, scale_factor = 1, rho = 0.5)
     rv$failed_runs <- "Quota"
     rv$error_message <- "Quota: node not found"
     rv$analysis_complete <- TRUE
     session$flushReact()
     html <- paste(as.character(output$results_ui$html), collapse = "")
     expect_match(html, "Quota: node not found", fixed = TRUE)
+  })
+})
+
+# ---- lasting measure (WP3 #23 rebuild) ---------------------------------------
+
+test_that("choosing an affected element shows its direction and strength inputs", {
+  proj <- cld_project()
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    session$flushReact()
+    session$setInputs(affected_nodes = "A_1")
+    html <- paste(as.character(output$effects_ui$html), collapse = "")
+    expect_match(html, "eff_dir_A_1", fixed = TRUE)
+    expect_match(html, "eff_str_A_1", fixed = TRUE)
+    expect_match(html, tr[["modules.analysis_intervention.tip_effects"]]$en, fixed = TRUE)
+  })
+})
+
+test_that("Add stores a signed effect from the chosen direction and strength, and Run gives directions", {
+  proj <- cld_project()
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    session$flushReact()
+    session$setInputs(intervention_name = "Cut effort", affected_nodes = "A_1",
+                      eff_dir_A_1 = "decrease", eff_str_A_1 = "strong")
+    session$setInputs(add_intervention = 1)
+    expect_equal(rv$interventions[["Cut effort"]]$effects, c("Fishing effort" = -1))
+    session$setInputs(run_analysis = 1)
+    res <- rv$comparison_results[["Cut effort"]]
+    expect_false(res$scaled)
+    dirs <- setNames(res$comparison$direction, res$comparison$node)
+    # Fishing effort -| Fish stock -> Income: less effort, more fish, more income
+    expect_equal(dirs[["Fishing effort"]], "decrease")
+    expect_equal(dirs[["Fish stock"]], "increase")
+    expect_equal(dirs[["Income"]], "increase")
+    # the same run twice gives the same numbers (no random draw)
+    first <- res$comparison$change
+    session$setInputs(run_analysis = 2)
+    expect_identical(rv$comparison_results[["Cut effort"]]$comparison$change, first)
+  })
+})
+
+test_that("a growing model is scaled and the page says so", {
+  skip_if_not_installed("shinycssloaders")  # result tabs use withSpinner(); not installed in CI
+  nodes <- data.frame(id = c("A_1", "C_1"), label = c("Fishing effort", "Fish stock"),
+                      group = c("Activities", "Marine Processes & Functioning"), stringsAsFactors = FALSE)
+  edges <- data.frame(from = c("A_1", "C_1"), to = c("C_1", "A_1"), polarity = c("+", "+"),
+                      strength = c("strong", "strong"), stringsAsFactors = FALSE)
+  proj <- shiny::reactiveVal(list(data = list(cld = list(nodes = nodes, edges = edges), isa_data = list())))
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    session$flushReact()
+    session$setInputs(intervention_name = "M", affected_nodes = "A_1")
+    session$setInputs(add_intervention = 1)
+    session$setInputs(run_analysis = 1)
+    expect_true(rv$comparison_results[["M"]]$scaled)
+    html <- paste(as.character(output$results_ui$html), collapse = "")
+    expect_match(html, "intervention-scaled-note", fixed = TRUE)
   })
 })

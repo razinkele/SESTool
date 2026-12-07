@@ -1184,6 +1184,60 @@ ses_compare_interventions <- function(mat_original, mat_intervention, n_iter = N
 }
 
 
+#' Lasting ("held-on") intervention: long-run change of every element
+#'
+#' The measure is held in place: each step it adds `effects` to the elements
+#' it acts on, x[t] = t(A) x[t-1] + b. When the model's values fade (largest
+#' eigenvalue < 1) this settles at x = (I - t(A))^-1 b, computed directly, so
+#' the result does not depend on a number of steps or a random start. Models
+#' whose values would grow without limit (largest eigenvalue >= 1) have no
+#' long-run level, so all link strengths are first multiplied by one factor
+#' that brings the largest eigenvalue to `target_rho`; signs and relative
+#' strengths are kept, and the caller must say so to the user.
+#'
+#' Unlike ses_add_intervention()/ses_compare_interventions() (ports of DTU's
+#' one-off pulse, whose final states fade to ~0 or hit the divergence cap),
+#' this gives the same answer on every run.
+#'
+#' @param mat Square numeric adjacency matrix (row = from, column = to)
+#' @param effects Named numeric vector: element name -> signed strength of the
+#'   measure's effect on it (e.g. c("Fishing effort" = -0.5))
+#' @param target_rho Largest eigenvalue after scaling a growing model
+#' @param rel_threshold Changes smaller than this fraction of the largest
+#'   change are reported as "none" (rounding noise, unreachable elements)
+#' @return list(comparison = data.frame(node, change, direction), scaled,
+#'   scale_factor, rho); direction is "increase", "decrease" or "none"
+#' @export
+ses_press_intervention <- function(mat, effects, target_rho = 0.9, rel_threshold = 1e-3) {
+  .validate_matrix(mat, "ses_press_intervention")
+  if (length(effects) == 0 || is.null(names(effects))) {
+    stop("Give at least one affected element with a named effect")
+  }
+  nodes <- rownames(mat)
+  unknown <- setdiff(names(effects), nodes)
+  if (length(unknown) > 0) {
+    stop(sprintf("Affected element(s) not in the model: %s", paste(unknown, collapse = ", ")))
+  }
+  rho <- max(Mod(eigen(mat, only.values = TRUE)$values))
+  scaled <- rho >= 1
+  scale_factor <- if (scaled) target_rho / rho else 1
+  A <- mat * scale_factor
+  b <- setNames(numeric(length(nodes)), nodes)
+  b[names(effects)] <- effects
+  change <- as.vector(solve(diag(length(nodes)) - t(A), b))
+  change[abs(change) < 1e-12] <- 0
+  thr <- rel_threshold * max(abs(change))
+  direction <- ifelse(abs(change) <= thr, "none", ifelse(change > 0, "increase", "decrease"))
+  .dyn_log(sprintf("Press intervention: rho=%.3f scaled=%s, %d of %d elements change",
+                   rho, scaled, sum(direction != "none"), length(nodes)))
+  list(
+    comparison = data.frame(node = nodes, change = change, direction = direction,
+                            stringsAsFactors = FALSE),
+    scaled = scaled, scale_factor = scale_factor, rho = rho
+  )
+}
+
+
 #' Run full intervention simulation pipeline
 #'
 #' High-level wrapper that adds an intervention to the network and evaluates

@@ -185,29 +185,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
                   placeholder = i18n$t("modules.analysis_intervention.select_affected"))
               ),
 
-              selectizeInput(
-                ns("indicator_nodes"),
-                intervention_info_label(i18n$t("modules.analysis_intervention.indicator_nodes"),
-                                        i18n$t("modules.analysis_intervention.tip_indicators")),
-                choices = node_choices, multiple = TRUE,
-                options = list(
-                  placeholder = i18n$t("modules.analysis_intervention.select_indicators"))
-              ),
-
-              sliderInput(
-                ns("effect_range"),
-                intervention_info_label(i18n$t("modules.analysis_intervention.effect_range"),
-                                        i18n$t("modules.analysis_intervention.tip_effect_range")),
-                min = -1, max = 1, value = c(-0.5, 0.5), step = 0.1
-              ),
-
-              sliderInput(
-                ns("n_iter"),
-                intervention_info_label(i18n$t("modules.analysis_intervention.iterations"),
-                                        i18n$t("modules.analysis_intervention.tip_iterations")),
-                min = DYNAMICS_MIN_ITER, max = 2000,
-                value = DYNAMICS_DEFAULT_ITER, step = 50
-              ),
+              # Direction and strength of the measure on each affected element
+              uiOutput(ns("effects_ui")),
 
               hr(),
 
@@ -241,6 +220,40 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
       )
     })
 
+    # ── Effect of the measure on each affected element ───────────────────
+    effect_input_id <- function(prefix, node_id) paste0(prefix, gsub("[^A-Za-z0-9]", "_", node_id))
+    EFFECT_WEIGHTS <- c(weak = 0.25, medium = 0.5, strong = 1)   # same scale as links
+
+    output$effects_ui <- renderUI({
+      spec <- form_spec()
+      ids <- input$affected_nodes
+      if (is.null(spec) || length(ids) == 0) return(NULL)
+      labels <- names(spec$node_choices)[match(ids, spec$node_choices)]
+      labels[is.na(labels)] <- ids[is.na(labels)]
+      dir_choices <- setNames(c("increase", "decrease"),
+                              c(i18n$t("modules.analysis_intervention.increase"),
+                                i18n$t("modules.analysis_intervention.decrease")))
+      str_choices <- setNames(c("weak", "medium", "strong"),
+                              c(i18n$t("common.labels.weak"), i18n$t("common.labels.medium"),
+                                i18n$t("common.labels.strong")))
+      tagList(
+        div(class = "font-weight-bold", style = "margin-bottom: 4px;",
+            intervention_info_label(i18n$t("modules.analysis_intervention.effects_heading"),
+                                    i18n$t("modules.analysis_intervention.tip_effects"))),
+        lapply(seq_along(ids), function(k) {
+          d_id <- effect_input_id("eff_dir_", ids[k])
+          s_id <- effect_input_id("eff_str_", ids[k])
+          div(class = "intervention-effect-row",
+              tags$small(strong(labels[k])),
+              # stacked: the form column is too narrow for two side by side
+              selectInput(ns(d_id), NULL, dir_choices, width = "100%",
+                          selected = isolate(input[[d_id]]) %||% "increase"),
+              selectInput(ns(s_id), NULL, str_choices, width = "100%",
+                          selected = isolate(input[[s_id]]) %||% "medium"))
+        })
+      )
+    })
+
     # ── Auto-fill from response measures ─────────────────────────────────
     observeEvent(input$from_response, {
       req(input$from_response, input$from_response != "")
@@ -269,34 +282,29 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
         data$data$cld$nodes, data$data$cld$edges, use_labels = TRUE
       )
 
-      # Map IDs to labels for affected and indicator nodes
+      # Map IDs to labels; signed effect per affected element (no randomness)
       nodes_df <- data$data$cld$nodes
       affected_labels <- nodes_df$label[match(input$affected_nodes, nodes_df$id)]
       affected_labels <- ifelse(is.na(affected_labels),
                                  input$affected_nodes, affected_labels)
-      indicator_labels <- if (!is.null(input$indicator_nodes)) {
-        lbl <- nodes_df$label[match(input$indicator_nodes, nodes_df$id)]
-        ifelse(is.na(lbl), input$indicator_nodes, lbl)
-      } else { character(0) }
+      effects <- vapply(input$affected_nodes, function(id) {
+        d <- input[[effect_input_id("eff_dir_", id)]] %||% "increase"
+        w <- unname(EFFECT_WEIGHTS[input[[effect_input_id("eff_str_", id)]] %||% "medium"])
+        if (length(w) != 1 || is.na(w)) w <- EFFECT_WEIGHTS[["medium"]]
+        if (identical(d, "decrease")) -w else w
+      }, numeric(1), USE.NAMES = FALSE)
+      names(effects) <- affected_labels
 
-      # Create intervention matrix
       tryCatch({
-        int_mat <- ses_add_intervention(
-          rv$numeric_matrix,
-          name = name,
-          affected_nodes = affected_labels,
-          indicator_nodes = indicator_labels,
-          effect_range = input$effect_range
-        )
+        # Checked now, so an element missing from the model is reported at Add
+        ses_press_intervention(rv$numeric_matrix, effects)
 
         rv$comparison_results[[name]] <- NULL
         rv$failed_runs <- setdiff(rv$failed_runs, name)
         rv$interventions[[name]] <- list(
           name = name,
           affected_nodes = affected_labels,
-          indicator_nodes = indicator_labels,
-          effect_range = input$effect_range,
-          matrix = int_mat,
+          effects = effects,
           timestamp = Sys.time()
         )
 
@@ -407,16 +415,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
             detail = paste(i, "/", n_interventions, "-", name))
 
           tryCatch({
-            int$matrix <- ses_add_intervention(
-              rv$numeric_matrix, name = name,
-              affected_nodes = int$affected_nodes,
-              indicator_nodes = int$indicator_nodes,
-              effect_range = int$effect_range
-            )
-            comparison <- ses_compare_interventions(
-              rv$numeric_matrix, int$matrix, n_iter = input$n_iter
-            )
-            rv$comparison_results[[name]] <- comparison
+            # Lasting measure: long-run change, computed directly (WP3 #23)
+            rv$comparison_results[[name]] <- ses_press_intervention(rv$numeric_matrix, int$effects)
           }, error = function(e) {
             rv$comparison_results[[name]] <- NULL
             rv$error_message <- c(rv$error_message, paste0(name, ": ", conditionMessage(e)))
@@ -429,12 +429,15 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
         # Save to project data
         data$data$analysis$dynamics$interventions <- lapply(
           names(rv$comparison_results), function(name) {
+            res <- rv$comparison_results[[name]]
             list(
               name = name,
-              comparison = rv$comparison_results[[name]],
+              method = "press",
+              comparison = res$comparison,
+              scaled = res$scaled,
+              scale_factor = res$scale_factor,
               affected_nodes = rv$interventions[[name]]$affected_nodes,
-              indicator_nodes = rv$interventions[[name]]$indicator_nodes,
-              effect_range = rv$interventions[[name]]$effect_range,
+              effects = rv$interventions[[name]]$effects,
               timestamp = Sys.time()
             )
           }
@@ -474,6 +477,13 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
             title = local_name,
             tags$div(style = "padding: 15px;",
               h5(icon("syringe"), " ", local_name),
+              p(class = "text-muted", i18n$t("modules.analysis_intervention.result_explainer")),
+              if (isTRUE(comp$scaled)) {
+                div(class = "alert alert-secondary intervention-scaled-note", style = "padding: 6px 10px;",
+                    icon("info-circle"), " ",
+                    sub("{factor}", format(signif(comp$scale_factor, 2)),
+                        i18n$t("modules.analysis_intervention.scaled_note"), fixed = TRUE))
+              },
               shinycssloaders::withSpinner(
                 plotly::plotlyOutput(ns(paste0("comp_plot_", gsub("[^a-zA-Z0-9]", "_", local_name))),
                                      height = PLOT_HEIGHT_MD)
@@ -518,34 +528,31 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
           safe_id <- gsub("[^a-zA-Z0-9]", "_", local_name)
 
           output[[paste0("comp_plot_", safe_id)]] <- plotly::renderPlotly({
-            df <- comp
-
-            plotly::plot_ly() %>%
-              plotly::add_trace(
-                x = df$node, y = df$state_original, type = "bar",
-                name = i18n$t("modules.analysis_intervention.original"),
-                marker = list(color = "#3498db")
-              ) %>%
-              plotly::add_trace(
-                x = df$node, y = df$state_intervention, type = "bar",
-                name = local_name,
-                marker = list(color = "#e74c3c")
-              ) %>%
+            df <- comp$comparison
+            colours <- ifelse(df$direction == "increase", "#2e86c1",
+                              ifelse(df$direction == "decrease", "#c0392b", "#bdc3c7"))
+            plotly::plot_ly(x = df$node, y = df$change, type = "bar", name = local_name,
+                            marker = list(color = colours)) %>%
               plotly::layout(
                 title = paste(i18n$t("modules.analysis_intervention.comparison_title"),
                               local_name),
                 xaxis = list(title = "", tickangle = -45),
-                yaxis = list(title = i18n$t("modules.analysis_intervention.final_state")),
-                barmode = "group"
+                yaxis = list(title = i18n$t("modules.analysis_intervention.change_axis")),
+                showlegend = FALSE
               )
           })
 
           output[[paste0("comp_table_", safe_id)]] <- DT::renderDT({
-            df <- comp
-            df$state_original <- round(df$state_original, 4)
-            df$state_intervention <- round(df$state_intervention, 4)
-            df$delta <- round(df$delta, 4)
-            DT::datatable(df, options = list(pageLength = 20, scrollX = TRUE),
+            df <- comp$comparison
+            dir_labels <- c(increase = i18n$t("modules.analysis_intervention.increase"),
+                            decrease = i18n$t("modules.analysis_intervention.decrease"),
+                            none = i18n$t("modules.analysis_intervention.no_change"))
+            out <- data.frame(df$node, signif(df$change, 3), unname(dir_labels[df$direction]),
+                              stringsAsFactors = FALSE)
+            names(out) <- c(i18n$t("modules.analysis_intervention.col_element"),
+                            i18n$t("modules.analysis_intervention.col_change"),
+                            i18n$t("modules.analysis_intervention.col_direction"))
+            DT::datatable(out, options = list(pageLength = 20, scrollX = TRUE),
                           rownames = FALSE)
           })
         })
@@ -561,14 +568,14 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
       for (name in names(rv$comparison_results)) {
         comp <- rv$comparison_results[[name]]
         if (is.null(comp)) next
-        p <- plotly::add_trace(p, x = comp$node, y = comp$delta,
+        p <- plotly::add_trace(p, x = comp$comparison$node, y = comp$comparison$change,
                                 type = "bar", name = name)
       }
 
       p %>% plotly::layout(
         title = i18n$t("modules.analysis_intervention.multi_comparison_title"),
         xaxis = list(title = "", tickangle = -45),
-        yaxis = list(title = i18n$t("modules.analysis_intervention.state_delta")),
+        yaxis = list(title = i18n$t("modules.analysis_intervention.change_axis")),
         barmode = "group"
       )
     })

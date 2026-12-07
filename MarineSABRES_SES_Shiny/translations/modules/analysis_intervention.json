@@ -56,26 +56,26 @@
       "el": "Κατανόηση προσομοίωσης παρεμβάσεων"
     },
     "modules.analysis_intervention.help_design": {
-      "en": "Design interventions by specifying which nodes they affect, indicator nodes to monitor outcomes, and the range of possible effect strengths. Each intervention adds a virtual node to the system matrix.",
-      "es": "Diseñe intervenciones especificando qué nodos afectan, nodos indicadores para monitorear resultados y el rango de posibles fortalezas de efecto.",
-      "fr": "Concevez des interventions en spécifiant quels nœuds elles affectent, les nœuds indicateurs pour surveiller les résultats et la plage des forces d'effet possibles.",
-      "de": "Entwerfen Sie Interventionen, indem Sie angeben, welche Knoten betroffen sind, Indikatorknoten zur Überwachung der Ergebnisse und den Bereich möglicher Effektstärken.",
-      "lt": "Projektuokite intervencijas nurodydami, kuriuos mazgus jos veikia, indikatorinius mazgus rezultatams stebėti ir galimų efekto stiprumų diapazoną.",
-      "pt": "Projete intervenções especificando quais nós elas afetam, nós indicadores para monitorar resultados e a faixa de possíveis forças de efeito.",
-      "it": "Progetta interventi specificando quali nodi influenzano, nodi indicatori per monitorare i risultati e la gamma delle possibili intensità dell'effetto.",
-      "no": "Design interventions by specifying which nodes they affect, indicator nodes to monitor outcomes, and the range of possible effect strengths.",
-      "el": "Design interventions by specifying which nodes they affect, indicator nodes to monitor outcomes, and the range of possible effect strengths."
+      "en": "Design an intervention by choosing the elements it acts on and, for each one, whether the measure increases or decreases it and how strongly. The intervention is treated as a lasting measure.",
+      "es": "Diseñe una intervención eligiendo los elementos sobre los que actúa y, para cada uno, si la medida lo aumenta o lo disminuye y con qué intensidad. La intervención se trata como una medida duradera.",
+      "fr": "Concevez une intervention en choisissant les éléments sur lesquels elle agit et, pour chacun, si la mesure l'augmente ou le diminue et avec quelle intensité. L'intervention est traitée comme une mesure durable.",
+      "de": "Gestalten Sie eine Intervention, indem Sie die Elemente wählen, auf die sie wirkt, und für jedes festlegen, ob die Maßnahme es erhöht oder verringert und wie stark. Die Intervention wird als dauerhafte Maßnahme behandelt.",
+      "lt": "Sukurkite intervenciją pasirinkdami elementus, kuriuos ji veikia, ir kiekvienam nurodykite, ar priemonė jį didina, ar mažina, ir kaip stipriai. Intervencija laikoma ilgalaike priemone.",
+      "pt": "Conceba uma intervenção escolhendo os elementos sobre os quais atua e, para cada um, se a medida o aumenta ou diminui e com que intensidade. A intervenção é tratada como uma medida duradoura.",
+      "it": "Progetta un intervento scegliendo gli elementi su cui agisce e, per ciascuno, se la misura lo aumenta o lo diminuisce e con quale intensità. L'intervento è trattato come una misura duratura.",
+      "no": "Utform et tiltak ved å velge elementene det virker på, og for hvert av dem om tiltaket øker eller reduserer det og hvor sterkt. Tiltaket behandles som varig.",
+      "el": "Σχεδιάστε μια παρέμβαση επιλέγοντας τα στοιχεία στα οποία δρα και, για καθένα, αν το μέτρο το αυξάνει ή το μειώνει και πόσο έντονα. Η παρέμβαση αντιμετωπίζεται ως μόνιμο μέτρο."
     },
     "modules.analysis_intervention.help_compare": {
-      "en": "Compare how multiple interventions change the final system state relative to the baseline. The comparison shows which nodes are most affected by each intervention.",
-      "es": "Compare cómo múltiples intervenciones cambian el estado final del sistema en relación con la línea base.",
-      "fr": "Comparez comment plusieurs interventions modifient l'état final du système par rapport à la ligne de base.",
-      "de": "Vergleichen Sie, wie mehrere Interventionen den Endzustand des Systems im Vergleich zur Ausgangslage verändern.",
-      "lt": "Palyginkite, kaip kelios intervencijos keičia galutinę sistemos būseną lyginant su pradine būsena.",
-      "pt": "Compare como múltiplas intervenções mudam o estado final do sistema em relação à linha de base.",
-      "it": "Confronta come molteplici interventi cambiano lo stato finale del sistema rispetto alla baseline.",
-      "no": "Compare how multiple interventions change the final system state relative to the baseline.",
-      "el": "Compare how multiple interventions change the final system state relative to the baseline."
+      "en": "The comparison shows the change each element settles at while each measure stays in place, relative to no measure. If the model's values would grow without limit, all link strengths are first scaled down by one factor, and the page says so.",
+      "es": "La comparación muestra el cambio en el que se estabiliza cada elemento mientras cada medida se mantiene, respecto a no aplicar medidas. Si los valores del modelo crecieran sin límite, primero se reducen todas las intensidades de los vínculos por un mismo factor, y la página lo indica.",
+      "fr": "La comparaison montre le changement auquel chaque élément se stabilise tant que chaque mesure est maintenue, par rapport à l'absence de mesure. Si les valeurs du modèle croissaient sans limite, toutes les intensités des liens sont d'abord réduites d'un même facteur, et la page l'indique.",
+      "de": "Der Vergleich zeigt die Änderung, bei der sich jedes Element einpendelt, solange jede Maßnahme bestehen bleibt, verglichen mit keiner Maßnahme. Würden die Werte des Modells unbegrenzt wachsen, werden zuerst alle Verbindungsstärken mit einem gemeinsamen Faktor verkleinert, und die Seite weist darauf hin.",
+      "lt": "Palyginimas rodo pokytį, ties kuriuo nusistovi kiekvienas elementas, kol taikoma kiekviena priemonė, palyginti su padėtimi be priemonių. Jei modelio reikšmės augtų be ribų, pirmiausia visų ryšių stiprumai sumažinami tuo pačiu daugikliu, ir puslapyje tai nurodoma.",
+      "pt": "A comparação mostra a alteração em que cada elemento estabiliza enquanto cada medida se mantém, em relação à ausência de medidas. Se os valores do modelo crescessem sem limite, todas as intensidades das ligações são primeiro reduzidas por um mesmo fator, e a página indica-o.",
+      "it": "Il confronto mostra la variazione a cui si stabilizza ciascun elemento finché ogni misura resta in vigore, rispetto all'assenza di misure. Se i valori del modello crescessero senza limite, tutte le intensità dei collegamenti vengono prima ridotte di uno stesso fattore, e la pagina lo segnala.",
+      "no": "Sammenligningen viser endringen hvert element stabiliserer seg på mens hvert tiltak står, sammenlignet med ingen tiltak. Hvis modellens verdier ville vokse uten grense, skaleres alle koblingsstyrker først ned med én felles faktor, og siden sier fra om det.",
+      "el": "Η σύγκριση δείχνει τη μεταβολή στην οποία σταθεροποιείται κάθε στοιχείο όσο κάθε μέτρο παραμένει σε ισχύ, σε σχέση με την απουσία μέτρων. Αν οι τιμές του μοντέλου θα αυξάνονταν χωρίς όριο, όλες οι εντάσεις των συνδέσμων μειώνονται πρώτα με έναν κοινό συντελεστή, και η σελίδα το αναφέρει."
     },
     "modules.analysis_intervention.no_cld_data": {
       "en": "No CLD data available",
@@ -175,50 +175,6 @@
       "it": "Seleziona nodi interessati...",
       "no": "Velg berørte noder...",
       "el": "Επιλέξτε επηρεαζόμενους κόμβους..."
-    },
-    "modules.analysis_intervention.indicator_nodes": {
-      "en": "Indicator nodes (to monitor)",
-      "es": "Nodos indicadores (para monitorear)",
-      "fr": "Nœuds indicateurs (à surveiller)",
-      "de": "Indikatorknoten (zur Überwachung)",
-      "lt": "Indikatoriniai mazgai (stebėjimui)",
-      "pt": "Nós indicadores (para monitorar)",
-      "it": "Nodi indicatori (da monitorare)",
-      "no": "Indikatornoder (for overvåking)",
-      "el": "Κόμβοι δεικτών (για παρακολούθηση)"
-    },
-    "modules.analysis_intervention.select_indicators": {
-      "en": "Select indicator nodes...",
-      "es": "Seleccionar nodos indicadores...",
-      "fr": "Sélectionner les nœuds indicateurs...",
-      "de": "Indikatorknoten auswählen...",
-      "lt": "Pasirinkite indikatorinius mazgus...",
-      "pt": "Selecionar nós indicadores...",
-      "it": "Seleziona nodi indicatori...",
-      "no": "Velg indikatornoder...",
-      "el": "Επιλέξτε κόμβους δεικτών..."
-    },
-    "modules.analysis_intervention.effect_range": {
-      "en": "Effect strength range",
-      "es": "Rango de fortaleza del efecto",
-      "fr": "Plage de force de l'effet",
-      "de": "Effektstärkenbereich",
-      "lt": "Efekto stiprumo diapazonas",
-      "pt": "Faixa de força do efeito",
-      "it": "Intervallo di intensità dell'effetto",
-      "no": "Effektstyrkeområde",
-      "el": "Εύρος ισχύος επίδρασης"
-    },
-    "modules.analysis_intervention.iterations": {
-      "en": "Simulation iterations",
-      "es": "Iteraciones de simulación",
-      "fr": "Itérations de simulation",
-      "de": "Simulationsiterationen",
-      "lt": "Simuliacijos iteracijos",
-      "pt": "Iterações de simulação",
-      "it": "Iterazioni di simulazione",
-      "no": "Simuleringsiterasjoner",
-      "el": "Επαναλήψεις προσομοίωσης"
     },
     "modules.analysis_intervention.add": {
       "en": "Add Intervention",
@@ -352,17 +308,6 @@
       "no": "Sammenligning av flere intervensjoner",
       "el": "Σύγκριση πολλαπλών παρεμβάσεων"
     },
-    "modules.analysis_intervention.original": {
-      "en": "Original (no intervention)",
-      "es": "Original (sin intervención)",
-      "fr": "Original (sans intervention)",
-      "de": "Original (ohne Intervention)",
-      "lt": "Originalas (be intervencijos)",
-      "pt": "Original (sem intervenção)",
-      "it": "Originale (senza intervento)",
-      "no": "Original (ingen intervensjon)",
-      "el": "Αρχικό (χωρίς παρέμβαση)"
-    },
     "modules.analysis_intervention.comparison_title": {
       "en": "Intervention Comparison:",
       "es": "Comparación de Intervención:",
@@ -374,17 +319,6 @@
       "no": "Intervensjonssammenligning:",
       "el": "Σύγκριση παρεμβάσεων:"
     },
-    "modules.analysis_intervention.final_state": {
-      "en": "Final state value",
-      "es": "Valor de estado final",
-      "fr": "Valeur d'état final",
-      "de": "Endzustandswert",
-      "lt": "Galutinės būsenos vertė",
-      "pt": "Valor de estado final",
-      "it": "Valore di stato finale",
-      "no": "Endelig tilstandsverdi",
-      "el": "Τελική τιμή κατάστασης"
-    },
     "modules.analysis_intervention.multi_comparison_title": {
       "en": "State Change (Delta) Across Interventions",
       "es": "Cambio de Estado (Delta) entre Intervenciones",
@@ -395,17 +329,6 @@
       "it": "Cambiamento di Stato (Delta) tra Interventi",
       "no": "Tilstandsendring (Delta) på tvers av intervensjoner",
       "el": "Αλλαγή κατάστασης (Δέλτα) μεταξύ παρεμβάσεων"
-    },
-    "modules.analysis_intervention.state_delta": {
-      "en": "State delta (intervention - original)",
-      "es": "Delta de estado (intervención - original)",
-      "fr": "Delta d'état (intervention - original)",
-      "de": "Zustandsdelta (Intervention - Original)",
-      "lt": "Būsenos delta (intervencija - originalas)",
-      "pt": "Delta de estado (intervenção - original)",
-      "it": "Delta di stato (intervento - originale)",
-      "no": "Tilstandsdelta (intervensjon - original)",
-      "el": "Δέλτα κατάστασης (παρέμβαση - αρχικό)"
     },
     "modules.analysis_intervention.tip_name": {
       "en": "A short label for this measure, shown in the results. You can also pick one of your Response measures to fill it in.",
@@ -419,48 +342,15 @@
       "el": "Μια σύντομη ονομασία για αυτό το μέτρο, που εμφανίζεται στα αποτελέσματα. Μπορείτε επίσης να επιλέξετε ένα από τα μέτρα Απόκρισης για να τη συμπληρώσετε."
     },
     "modules.analysis_intervention.tip_affected": {
-      "en": "Elements the measure acts on directly. Each gets a link from the measure, with a strength drawn at random from the effect strength range.",
-      "es": "Elementos sobre los que la medida actúa directamente. Cada uno recibe un vínculo desde la medida, con una intensidad elegida al azar dentro del rango de intensidad del efecto.",
-      "fr": "Éléments sur lesquels la mesure agit directement. Chacun reçoit un lien depuis la mesure, avec une intensité tirée au hasard dans la plage d'intensité de l'effet.",
-      "de": "Elemente, auf die die Maßnahme direkt wirkt. Jedes erhält eine Verbindung von der Maßnahme, deren Stärke zufällig aus dem Bereich der Effektstärke gezogen wird.",
-      "lt": "Elementai, kuriuos priemonė veikia tiesiogiai. Kiekvienas gauna ryšį iš priemonės, kurio stiprumas atsitiktinai parenkamas iš poveikio stiprumo intervalo.",
-      "pt": "Elementos sobre os quais a medida atua diretamente. Cada um recebe uma ligação a partir da medida, com uma intensidade sorteada dentro do intervalo de intensidade do efeito.",
-      "it": "Elementi su cui la misura agisce direttamente. Ognuno riceve un collegamento dalla misura, con un'intensità estratta a caso nell'intervallo di intensità dell'effetto.",
-      "no": "Elementer tiltaket virker direkte på. Hvert får en kobling fra tiltaket, med en styrke trukket tilfeldig fra området for effektstyrke.",
-      "el": "Στοιχεία στα οποία το μέτρο δρα άμεσα. Το καθένα αποκτά σύνδεσμο από το μέτρο, με ένταση που επιλέγεται τυχαία από το εύρος έντασης της επίδρασης."
-    },
-    "modules.analysis_intervention.tip_indicators": {
-      "en": "Optional. Elements whose state feeds back on the measure, for example a fish stock that sets a quota. Each gets a link to the measure. The results cover all elements either way.",
-      "es": "Opcional. Elementos cuyo estado retroalimenta la medida, por ejemplo una población de peces que determina una cuota. Cada uno recibe un vínculo hacia la medida. Los resultados incluyen todos los elementos en cualquier caso.",
-      "fr": "Facultatif. Éléments dont l'état agit en retour sur la mesure, par exemple un stock de poissons qui fixe un quota. Chacun reçoit un lien vers la mesure. Les résultats couvrent tous les éléments dans tous les cas.",
-      "de": "Optional. Elemente, deren Zustand auf die Maßnahme zurückwirkt, zum Beispiel ein Fischbestand, der eine Quote bestimmt. Jedes erhält eine Verbindung zur Maßnahme. Die Ergebnisse umfassen in jedem Fall alle Elemente.",
-      "lt": "Neprivaloma. Elementai, kurių būklė grįžtamai veikia priemonę, pavyzdžiui, žuvų išteklius, pagal kurį nustatoma kvota. Kiekvienas gauna ryšį į priemonę. Rezultatai bet kuriuo atveju apima visus elementus.",
-      "pt": "Opcional. Elementos cujo estado retroage sobre a medida, por exemplo um stock de peixe que define uma quota. Cada um recebe uma ligação para a medida. Os resultados incluem sempre todos os elementos.",
-      "it": "Facoltativo. Elementi il cui stato retroagisce sulla misura, ad esempio uno stock ittico che determina una quota. Ognuno riceve un collegamento verso la misura. I risultati comprendono comunque tutti gli elementi.",
-      "no": "Valgfritt. Elementer der tilstanden virker tilbake på tiltaket, for eksempel en fiskebestand som bestemmer en kvote. Hvert får en kobling til tiltaket. Resultatene omfatter alle elementer uansett.",
-      "el": "Προαιρετικό. Στοιχεία των οποίων η κατάσταση επιδρά αναδρομικά στο μέτρο, για παράδειγμα ένα ιχθυαπόθεμα που καθορίζει μια ποσόστωση. Το καθένα αποκτά σύνδεσμο προς το μέτρο. Τα αποτελέσματα καλύπτουν σε κάθε περίπτωση όλα τα στοιχεία."
-    },
-    "modules.analysis_intervention.tip_effect_range": {
-      "en": "Range for the strengths of the measure's links, from -1 (strong decrease) to 1 (strong increase). Strengths are drawn at random within it each time the comparison runs.",
-      "es": "Rango de intensidades de los vínculos de la medida, de -1 (fuerte disminución) a 1 (fuerte aumento). Las intensidades se eligen al azar dentro de él cada vez que se ejecuta la comparación.",
-      "fr": "Plage des intensités des liens de la mesure, de -1 (forte diminution) à 1 (forte augmentation). Les intensités y sont tirées au hasard à chaque exécution de la comparaison.",
-      "de": "Bereich für die Stärken der Verbindungen der Maßnahme, von -1 (starke Abnahme) bis 1 (starke Zunahme). Die Stärken werden bei jedem Vergleichslauf zufällig daraus gezogen.",
-      "lt": "Priemonės ryšių stiprumo intervalas nuo -1 (stiprus sumažėjimas) iki 1 (stiprus padidėjimas). Stiprumai jame parenkami atsitiktinai kiekvieną kartą paleidus palyginimą.",
-      "pt": "Intervalo das intensidades das ligações da medida, de -1 (forte diminuição) a 1 (forte aumento). As intensidades são sorteadas dentro dele sempre que a comparação é executada.",
-      "it": "Intervallo delle intensità dei collegamenti della misura, da -1 (forte diminuzione) a 1 (forte aumento). Le intensità vengono estratte a caso al suo interno a ogni esecuzione del confronto.",
-      "no": "Område for styrken til tiltakets koblinger, fra -1 (sterk nedgang) til 1 (sterk økning). Styrkene trekkes tilfeldig innenfor området hver gang sammenligningen kjøres.",
-      "el": "Εύρος για τις εντάσεις των συνδέσμων του μέτρου, από -1 (ισχυρή μείωση) έως 1 (ισχυρή αύξηση). Οι εντάσεις επιλέγονται τυχαία μέσα σε αυτό κάθε φορά που εκτελείται η σύγκριση."
-    },
-    "modules.analysis_intervention.tip_iterations": {
-      "en": "Number of time steps simulated before the final states are compared.",
-      "es": "Número de pasos de tiempo simulados antes de comparar los estados finales.",
-      "fr": "Nombre de pas de temps simulés avant la comparaison des états finaux.",
-      "de": "Anzahl der simulierten Zeitschritte, bevor die Endzustände verglichen werden.",
-      "lt": "Imituojamų laiko žingsnių skaičius prieš palyginant galutines būsenas.",
-      "pt": "Número de passos de tempo simulados antes de comparar os estados finais.",
-      "it": "Numero di passi temporali simulati prima di confrontare gli stati finali.",
-      "no": "Antall tidssteg som simuleres før slutttilstandene sammenlignes.",
-      "el": "Αριθμός χρονικών βημάτων που προσομοιώνονται πριν συγκριθούν οι τελικές καταστάσεις."
+      "en": "Elements the measure acts on directly. Below, set the direction and strength of its effect on each one.",
+      "es": "Elementos sobre los que la medida actúa directamente. Abajo, indique la dirección y la intensidad de su efecto sobre cada uno.",
+      "fr": "Éléments sur lesquels la mesure agit directement. Ci-dessous, indiquez la direction et l'intensité de son effet sur chacun.",
+      "de": "Elemente, auf die die Maßnahme direkt wirkt. Legen Sie unten Richtung und Stärke ihrer Wirkung auf jedes Element fest.",
+      "lt": "Elementai, kuriuos priemonė veikia tiesiogiai. Žemiau nurodykite jos poveikio kiekvienam iš jų kryptį ir stiprumą.",
+      "pt": "Elementos sobre os quais a medida atua diretamente. Abaixo, indique a direção e a intensidade do seu efeito sobre cada um.",
+      "it": "Elementi su cui la misura agisce direttamente. Qui sotto, indica la direzione e l'intensità del suo effetto su ciascuno.",
+      "no": "Elementer tiltaket virker direkte på. Angi nedenfor retning og styrke for virkningen på hvert av dem.",
+      "el": "Στοιχεία στα οποία το μέτρο δρα άμεσα. Παρακάτω, ορίστε την κατεύθυνση και την ένταση της επίδρασής του σε καθένα."
     },
     "modules.analysis_intervention.run_hint": {
       "en": "Not in the results yet. Click “{run}” to compute:",
@@ -472,6 +362,127 @@
       "it": "Non ancora nei risultati. Fai clic su «{run}» per calcolare:",
       "no": "Ikke i resultatene ennå. Klikk på «{run}» for å beregne:",
       "el": "Δεν υπάρχει ακόμη στα αποτελέσματα. Κάντε κλικ στο «{run}» για υπολογισμό:"
+    },
+    "modules.analysis_intervention.effects_heading": {
+      "en": "Effect on each affected element",
+      "es": "Efecto sobre cada elemento afectado",
+      "fr": "Effet sur chaque élément concerné",
+      "de": "Wirkung auf jedes betroffene Element",
+      "lt": "Poveikis kiekvienam paveiktam elementui",
+      "pt": "Efeito sobre cada elemento afetado",
+      "it": "Effetto su ciascun elemento interessato",
+      "no": "Virkning på hvert berørte element",
+      "el": "Επίδραση σε κάθε επηρεαζόμενο στοιχείο"
+    },
+    "modules.analysis_intervention.tip_effects": {
+      "en": "For each affected element, choose whether the measure increases or decreases it, and how strongly (same scale as links). The measure is assumed to stay in place.",
+      "es": "Para cada elemento afectado, elija si la medida lo aumenta o lo disminuye, y con qué intensidad (la misma escala que los vínculos). Se supone que la medida se mantiene.",
+      "fr": "Pour chaque élément concerné, choisissez si la mesure l'augmente ou le diminue, et avec quelle intensité (même échelle que les liens). La mesure est supposée maintenue.",
+      "de": "Wählen Sie für jedes betroffene Element, ob die Maßnahme es erhöht oder verringert und wie stark (gleiche Skala wie die Verbindungen). Es wird angenommen, dass die Maßnahme bestehen bleibt.",
+      "lt": "Kiekvienam paveiktam elementui pasirinkite, ar priemonė jį didina, ar mažina, ir kaip stipriai (ta pati skalė kaip ryšių). Laikoma, kad priemonė išlieka taikoma.",
+      "pt": "Para cada elemento afetado, escolha se a medida o aumenta ou diminui, e com que intensidade (a mesma escala das ligações). Assume-se que a medida se mantém.",
+      "it": "Per ciascun elemento interessato, scegli se la misura lo aumenta o lo diminuisce, e con quale intensità (la stessa scala dei collegamenti). Si assume che la misura resti in vigore.",
+      "no": "For hvert berørte element velger du om tiltaket øker eller reduserer det, og hvor sterkt (samme skala som koblingene). Tiltaket antas å bli stående.",
+      "el": "Για κάθε επηρεαζόμενο στοιχείο, επιλέξτε αν το μέτρο το αυξάνει ή το μειώνει και πόσο έντονα (ίδια κλίμακα με τους συνδέσμους). Θεωρείται ότι το μέτρο παραμένει σε ισχύ."
+    },
+    "modules.analysis_intervention.increase": {
+      "en": "Increase",
+      "es": "Aumento",
+      "fr": "Augmentation",
+      "de": "Zunahme",
+      "lt": "Padidėjimas",
+      "pt": "Aumento",
+      "it": "Aumento",
+      "no": "Økning",
+      "el": "Αύξηση"
+    },
+    "modules.analysis_intervention.decrease": {
+      "en": "Decrease",
+      "es": "Disminución",
+      "fr": "Diminution",
+      "de": "Abnahme",
+      "lt": "Sumažėjimas",
+      "pt": "Diminuição",
+      "it": "Diminuzione",
+      "no": "Nedgang",
+      "el": "Μείωση"
+    },
+    "modules.analysis_intervention.no_change": {
+      "en": "No measurable change",
+      "es": "Sin cambio apreciable",
+      "fr": "Aucun changement mesurable",
+      "de": "Keine messbare Änderung",
+      "lt": "Jokio pastebimo pokyčio",
+      "pt": "Sem alteração mensurável",
+      "it": "Nessuna variazione misurabile",
+      "no": "Ingen målbar endring",
+      "el": "Καμία μετρήσιμη μεταβολή"
+    },
+    "modules.analysis_intervention.result_explainer": {
+      "en": "The change each element settles at while the measure stays in place, compared with no measure. Positive values go up, negative values go down; a higher value is not always better.",
+      "es": "El cambio en el que se estabiliza cada elemento mientras la medida se mantiene, comparado con no aplicar la medida. Los valores positivos suben y los negativos bajan; un valor más alto no siempre es mejor.",
+      "fr": "Le changement auquel chaque élément se stabilise tant que la mesure est maintenue, par rapport à l'absence de mesure. Les valeurs positives montent, les négatives descendent ; une valeur plus élevée n'est pas toujours meilleure.",
+      "de": "Die Änderung, bei der sich jedes Element einpendelt, solange die Maßnahme bestehen bleibt, verglichen mit keiner Maßnahme. Positive Werte steigen, negative sinken; ein höherer Wert ist nicht immer besser.",
+      "lt": "Pokytis, ties kuriuo nusistovi kiekvienas elementas, kol priemonė taikoma, palyginti su padėtimi be priemonės. Teigiamos reikšmės didėja, neigiamos mažėja; didesnė reikšmė ne visada geresnė.",
+      "pt": "A alteração em que cada elemento estabiliza enquanto a medida se mantém, em comparação com a ausência da medida. Valores positivos sobem, valores negativos descem; um valor mais alto nem sempre é melhor.",
+      "it": "La variazione a cui si stabilizza ciascun elemento finché la misura resta in vigore, rispetto all'assenza della misura. I valori positivi salgono, quelli negativi scendono; un valore più alto non è sempre migliore.",
+      "no": "Endringen hvert element stabiliserer seg på mens tiltaket står, sammenlignet med ingen tiltak. Positive verdier går opp, negative går ned; en høyere verdi er ikke alltid bedre.",
+      "el": "Η μεταβολή στην οποία σταθεροποιείται κάθε στοιχείο όσο το μέτρο παραμένει σε ισχύ, σε σύγκριση με την απουσία μέτρου. Οι θετικές τιμές ανεβαίνουν, οι αρνητικές κατεβαίνουν· μια υψηλότερη τιμή δεν είναι πάντα καλύτερη."
+    },
+    "modules.analysis_intervention.scaled_note": {
+      "en": "In this model the values would grow without limit, so every link strength was multiplied by {factor} before computing. Read the directions and the ranking of the changes, not their absolute size.",
+      "es": "En este modelo los valores crecerían sin límite, por lo que todas las intensidades de los vínculos se multiplicaron por {factor} antes del cálculo. Lea las direcciones y el orden de los cambios, no su tamaño absoluto.",
+      "fr": "Dans ce modèle, les valeurs croîtraient sans limite : toutes les intensités des liens ont donc été multipliées par {factor} avant le calcul. Lisez les directions et le classement des changements, pas leur taille absolue.",
+      "de": "In diesem Modell würden die Werte unbegrenzt wachsen, daher wurden alle Verbindungsstärken vor der Berechnung mit {factor} multipliziert. Lesen Sie die Richtungen und die Rangfolge der Änderungen, nicht ihre absolute Größe.",
+      "lt": "Šiame modelyje reikšmės augtų be ribų, todėl prieš skaičiuojant visų ryšių stiprumai buvo padauginti iš {factor}. Vertinkite pokyčių kryptis ir eiliškumą, o ne absoliutų dydį.",
+      "pt": "Neste modelo os valores cresceriam sem limite, por isso todas as intensidades das ligações foram multiplicadas por {factor} antes do cálculo. Leia as direções e a ordem das alterações, não o seu tamanho absoluto.",
+      "it": "In questo modello i valori crescerebbero senza limite, quindi tutte le intensità dei collegamenti sono state moltiplicate per {factor} prima del calcolo. Leggi le direzioni e l'ordine delle variazioni, non la loro entità assoluta.",
+      "no": "I denne modellen ville verdiene vokse uten grense, så alle koblingsstyrker ble multiplisert med {factor} før beregningen. Les retningene og rangeringen av endringene, ikke den absolutte størrelsen.",
+      "el": "Σε αυτό το μοντέλο οι τιμές θα αυξάνονταν χωρίς όριο, γι' αυτό όλες οι εντάσεις των συνδέσμων πολλαπλασιάστηκαν επί {factor} πριν από τον υπολογισμό. Διαβάστε τις κατευθύνσεις και την κατάταξη των μεταβολών, όχι το απόλυτο μέγεθός τους."
+    },
+    "modules.analysis_intervention.col_element": {
+      "en": "Element",
+      "es": "Elemento",
+      "fr": "Élément",
+      "de": "Element",
+      "lt": "Elementas",
+      "pt": "Elemento",
+      "it": "Elemento",
+      "no": "Element",
+      "el": "Στοιχείο"
+    },
+    "modules.analysis_intervention.col_change": {
+      "en": "Long-run change",
+      "es": "Cambio a largo plazo",
+      "fr": "Changement à long terme",
+      "de": "Langfristige Änderung",
+      "lt": "Ilgalaikis pokytis",
+      "pt": "Alteração a longo prazo",
+      "it": "Variazione a lungo termine",
+      "no": "Langsiktig endring",
+      "el": "Μακροπρόθεσμη μεταβολή"
+    },
+    "modules.analysis_intervention.col_direction": {
+      "en": "Direction",
+      "es": "Dirección",
+      "fr": "Direction",
+      "de": "Richtung",
+      "lt": "Kryptis",
+      "pt": "Direção",
+      "it": "Direzione",
+      "no": "Retning",
+      "el": "Κατεύθυνση"
+    },
+    "modules.analysis_intervention.change_axis": {
+      "en": "Long-run change",
+      "es": "Cambio a largo plazo",
+      "fr": "Changement à long terme",
+      "de": "Langfristige Änderung",
+      "lt": "Ilgalaikis pokytis",
+      "pt": "Alteração a longo prazo",
+      "it": "Variazione a lungo termine",
+      "no": "Langsiktig endring",
+      "el": "Μακροπρόθεσμη μεταβολή"
     }
   }
 }
