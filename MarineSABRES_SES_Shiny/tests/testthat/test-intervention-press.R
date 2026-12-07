@@ -73,3 +73,31 @@ test_that("bad input is refused with a clear message", {
   expect_error(ses_press_intervention(chain(), c(Z = 1)), "not in the model")
   expect_error(ses_press_intervention(chain(), numeric(0)), "at least one")
 })
+
+# S -| T directly, and S -> A <-> B -> T: the amplified long path wins only
+# when links are strong, so T's direction depends on the scale factor.
+flip_model <- function() {
+  n <- c("S", "A", "B", "T")
+  m <- matrix(0, 4, 4, dimnames = list(n, n))
+  m["S", "T"] <- -0.5; m["S", "A"] <- 1; m["A", "B"] <- 1; m["B", "A"] <- 1; m["B", "T"] <- 1
+  m
+}
+
+test_that("in a scaled model, an element whose direction depends on the factor is 'uncertain'", {
+  r <- ses_press_intervention(flip_model(), c(S = 1))
+  expect_true(r$scaled)
+  d <- setNames(r$comparison$direction, r$comparison$node)
+  expect_equal(d[["T"]], "uncertain")
+  expect_equal(d[["A"]], "increase")   # positive at every factor
+  expect_equal(r$n_uncertain, 1L)
+  # the reported change is still the one at target_rho
+  expect_gt(r$comparison$change[r$comparison$node == "T"], 0)
+})
+
+test_that("an unscaled model is never 'uncertain'", {
+  m <- flip_model(); m["B", "A"] <- 0.5   # largest eigenvalue < 1
+  r <- ses_press_intervention(m, c(S = 1))
+  expect_false(r$scaled)
+  expect_false(any(r$comparison$direction == "uncertain"))
+  expect_equal(r$n_uncertain, 0L)
+})

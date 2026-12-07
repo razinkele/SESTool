@@ -437,7 +437,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
               scaled = res$scaled,
               scale_factor = res$scale_factor,
               affected_nodes = rv$interventions[[name]]$affected_nodes,
-              effects = rv$interventions[[name]]$effects,
+              effects = as.list(rv$interventions[[name]]$effects),  # list keeps names in JSON
+              n_uncertain = res$n_uncertain,
               timestamp = Sys.time()
             )
           }
@@ -529,8 +530,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
 
           output[[paste0("comp_plot_", safe_id)]] <- plotly::renderPlotly({
             df <- comp$comparison
-            colours <- ifelse(df$direction == "increase", "#2e86c1",
-                              ifelse(df$direction == "decrease", "#c0392b", "#bdc3c7"))
+            colours <- unname(c(increase = "#2e86c1", decrease = "#c0392b",
+                                uncertain = "#e67e22", none = "#bdc3c7")[df$direction])
             plotly::plot_ly(x = df$node, y = df$change, type = "bar", name = local_name,
                             marker = list(color = colours)) %>%
               plotly::layout(
@@ -546,7 +547,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
             df <- comp$comparison
             dir_labels <- c(increase = i18n$t("modules.analysis_intervention.increase"),
                             decrease = i18n$t("modules.analysis_intervention.decrease"),
-                            none = i18n$t("modules.analysis_intervention.no_change"))
+                            none = i18n$t("modules.analysis_intervention.no_change"),
+                            uncertain = i18n$t("modules.analysis_intervention.depends_on_strengths"))
             out <- data.frame(df$node, signif(df$change, 3), unname(dir_labels[df$direction]),
                               stringsAsFactors = FALSE)
             names(out) <- c(i18n$t("modules.analysis_intervention.col_element"),

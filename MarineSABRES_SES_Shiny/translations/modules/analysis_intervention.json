@@ -430,15 +430,15 @@
       "el": "Η μεταβολή στην οποία σταθεροποιείται κάθε στοιχείο όσο το μέτρο παραμένει σε ισχύ, σε σύγκριση με την απουσία μέτρου. Οι θετικές τιμές ανεβαίνουν, οι αρνητικές κατεβαίνουν· μια υψηλότερη τιμή δεν είναι πάντα καλύτερη."
     },
     "modules.analysis_intervention.scaled_note": {
-      "en": "In this model the values would grow without limit, so every link strength was multiplied by {factor} before computing. Read the directions and the ranking of the changes, not their absolute size.",
-      "es": "En este modelo los valores crecerían sin límite, por lo que todas las intensidades de los vínculos se multiplicaron por {factor} antes del cálculo. Lea las direcciones y el orden de los cambios, no su tamaño absoluto.",
-      "fr": "Dans ce modèle, les valeurs croîtraient sans limite : toutes les intensités des liens ont donc été multipliées par {factor} avant le calcul. Lisez les directions et le classement des changements, pas leur taille absolue.",
-      "de": "In diesem Modell würden die Werte unbegrenzt wachsen, daher wurden alle Verbindungsstärken vor der Berechnung mit {factor} multipliziert. Lesen Sie die Richtungen und die Rangfolge der Änderungen, nicht ihre absolute Größe.",
-      "lt": "Šiame modelyje reikšmės augtų be ribų, todėl prieš skaičiuojant visų ryšių stiprumai buvo padauginti iš {factor}. Vertinkite pokyčių kryptis ir eiliškumą, o ne absoliutų dydį.",
-      "pt": "Neste modelo os valores cresceriam sem limite, por isso todas as intensidades das ligações foram multiplicadas por {factor} antes do cálculo. Leia as direções e a ordem das alterações, não o seu tamanho absoluto.",
-      "it": "In questo modello i valori crescerebbero senza limite, quindi tutte le intensità dei collegamenti sono state moltiplicate per {factor} prima del calcolo. Leggi le direzioni e l'ordine delle variazioni, non la loro entità assoluta.",
-      "no": "I denne modellen ville verdiene vokse uten grense, så alle koblingsstyrker ble multiplisert med {factor} før beregningen. Les retningene og rangeringen av endringene, ikke den absolutte størrelsen.",
-      "el": "Σε αυτό το μοντέλο οι τιμές θα αυξάνονταν χωρίς όριο, γι' αυτό όλες οι εντάσεις των συνδέσμων πολλαπλασιάστηκαν επί {factor} πριν από τον υπολογισμό. Διαβάστε τις κατευθύνσεις και την κατάταξη των μεταβολών, όχι το απόλυτο μέγεθός τους."
+      "en": "In this model the values would grow without limit, so every link strength was multiplied by {factor} before computing. The size of each change, and so their order, depends on this factor: read the directions. Elements whose direction changes with the factor are marked 'Depends on link strengths'.",
+      "es": "En este modelo los valores crecerían sin límite, por lo que todas las intensidades de los vínculos se multiplicaron por {factor} antes del cálculo. El tamaño de cada cambio, y por tanto su orden, depende de este factor: lea las direcciones. Los elementos cuya dirección cambia con el factor se marcan como «Depende de la intensidad de los vínculos».",
+      "fr": "Dans ce modèle, les valeurs croîtraient sans limite : toutes les intensités des liens ont donc été multipliées par {factor} avant le calcul. La taille de chaque changement, et donc leur ordre, dépend de ce facteur : lisez les directions. Les éléments dont la direction change avec le facteur sont marqués « Dépend de l'intensité des liens ».",
+      "de": "In diesem Modell würden die Werte unbegrenzt wachsen, daher wurden alle Verbindungsstärken vor der Berechnung mit {factor} multipliziert. Die Größe jeder Änderung und damit ihre Reihenfolge hängt von diesem Faktor ab: Lesen Sie die Richtungen. Elemente, deren Richtung sich mit dem Faktor ändert, sind mit „Hängt von den Verbindungsstärken ab“ markiert.",
+      "lt": "Šiame modelyje reikšmės augtų be ribų, todėl prieš skaičiuojant visų ryšių stiprumai buvo padauginti iš {factor}. Kiekvieno pokyčio dydis, taigi ir jų eiliškumas, priklauso nuo šio daugiklio: vertinkite kryptis. Elementai, kurių kryptis keičiasi kartu su daugikliu, pažymėti „Priklauso nuo ryšių stiprumo“.",
+      "pt": "Neste modelo os valores cresceriam sem limite, por isso todas as intensidades das ligações foram multiplicadas por {factor} antes do cálculo. O tamanho de cada alteração, e portanto a sua ordem, depende deste fator: leia as direções. Os elementos cuja direção muda com o fator estão marcados como «Depende da intensidade das ligações».",
+      "it": "In questo modello i valori crescerebbero senza limite, quindi tutte le intensità dei collegamenti sono state moltiplicate per {factor} prima del calcolo. L'entità di ogni variazione, e quindi il loro ordine, dipende da questo fattore: leggi le direzioni. Gli elementi la cui direzione cambia con il fattore sono indicati con «Dipende dall'intensità dei collegamenti».",
+      "no": "I denne modellen ville verdiene vokse uten grense, så alle koblingsstyrker ble multiplisert med {factor} før beregningen. Størrelsen på hver endring, og dermed rekkefølgen, avhenger av denne faktoren: les retningene. Elementer der retningen endres med faktoren, er merket «Avhenger av koblingsstyrkene».",
+      "el": "Σε αυτό το μοντέλο οι τιμές θα αυξάνονταν χωρίς όριο, γι' αυτό όλες οι εντάσεις των συνδέσμων πολλαπλασιάστηκαν επί {factor} πριν από τον υπολογισμό. Το μέγεθος κάθε μεταβολής, και άρα η σειρά τους, εξαρτάται από αυτόν τον συντελεστή: διαβάστε τις κατευθύνσεις. Τα στοιχεία των οποίων η κατεύθυνση αλλάζει με τον συντελεστή σημειώνονται «Εξαρτάται από την ένταση των συνδέσμων»."
     },
     "modules.analysis_intervention.col_element": {
       "en": "Element",
@@ -483,6 +483,17 @@
       "it": "Variazione a lungo termine",
       "no": "Langsiktig endring",
       "el": "Μακροπρόθεσμη μεταβολή"
+    },
+    "modules.analysis_intervention.depends_on_strengths": {
+      "en": "Depends on link strengths",
+      "es": "Depende de la intensidad de los vínculos",
+      "fr": "Dépend de l'intensité des liens",
+      "de": "Hängt von den Verbindungsstärken ab",
+      "lt": "Priklauso nuo ryšių stiprumo",
+      "pt": "Depende da intensidade das ligações",
+      "it": "Dipende dall'intensità dei collegamenti",
+      "no": "Avhenger av koblingsstyrkene",
+      "el": "Εξαρτάται από την ένταση των συνδέσμων"
     }
   }
 }
