@@ -406,6 +406,72 @@
       "it": "Delta di stato (intervento - originale)",
       "no": "Tilstandsdelta (intervensjon - original)",
       "el": "Δέλτα κατάστασης (παρέμβαση - αρχικό)"
+    },
+    "modules.analysis_intervention.tip_name": {
+      "en": "A short label for this measure, shown in the results. You can also pick one of your Response measures to fill it in.",
+      "es": "Una etiqueta breve para esta medida, que aparece en los resultados. También puede elegir una de sus medidas de Respuesta para rellenarla.",
+      "fr": "Un court libellé pour cette mesure, affiché dans les résultats. Vous pouvez aussi choisir l'une de vos mesures de Réponse pour le remplir.",
+      "de": "Eine kurze Bezeichnung für diese Maßnahme, die in den Ergebnissen erscheint. Sie können auch eine Ihrer Response-Maßnahmen auswählen, um sie auszufüllen.",
+      "lt": "Trumpas šios priemonės pavadinimas, rodomas rezultatuose. Jį galite užpildyti ir pasirinkę vieną iš savo atsako priemonių.",
+      "pt": "Um rótulo curto para esta medida, mostrado nos resultados. Também pode escolher uma das suas medidas de Resposta para o preencher.",
+      "it": "Una breve etichetta per questa misura, mostrata nei risultati. Puoi anche scegliere una delle tue misure di Risposta per compilarla.",
+      "no": "En kort betegnelse for dette tiltaket, vist i resultatene. Du kan også velge et av dine responstiltak for å fylle den ut.",
+      "el": "Μια σύντομη ονομασία για αυτό το μέτρο, που εμφανίζεται στα αποτελέσματα. Μπορείτε επίσης να επιλέξετε ένα από τα μέτρα Απόκρισης για να τη συμπληρώσετε."
+    },
+    "modules.analysis_intervention.tip_affected": {
+      "en": "Elements the measure acts on directly. Each gets a link from the measure, with a strength drawn at random from the effect strength range.",
+      "es": "Elementos sobre los que la medida actúa directamente. Cada uno recibe un vínculo desde la medida, con una intensidad elegida al azar dentro del rango de intensidad del efecto.",
+      "fr": "Éléments sur lesquels la mesure agit directement. Chacun reçoit un lien depuis la mesure, avec une intensité tirée au hasard dans la plage d'intensité de l'effet.",
+      "de": "Elemente, auf die die Maßnahme direkt wirkt. Jedes erhält eine Verbindung von der Maßnahme, deren Stärke zufällig aus dem Bereich der Effektstärke gezogen wird.",
+      "lt": "Elementai, kuriuos priemonė veikia tiesiogiai. Kiekvienas gauna ryšį iš priemonės, kurio stiprumas atsitiktinai parenkamas iš poveikio stiprumo intervalo.",
+      "pt": "Elementos sobre os quais a medida atua diretamente. Cada um recebe uma ligação a partir da medida, com uma intensidade sorteada dentro do intervalo de intensidade do efeito.",
+      "it": "Elementi su cui la misura agisce direttamente. Ognuno riceve un collegamento dalla misura, con un'intensità estratta a caso nell'intervallo di intensità dell'effetto.",
+      "no": "Elementer tiltaket virker direkte på. Hvert får en kobling fra tiltaket, med en styrke trukket tilfeldig fra området for effektstyrke.",
+      "el": "Στοιχεία στα οποία το μέτρο δρα άμεσα. Το καθένα αποκτά σύνδεσμο από το μέτρο, με ένταση που επιλέγεται τυχαία από το εύρος έντασης της επίδρασης."
+    },
+    "modules.analysis_intervention.tip_indicators": {
+      "en": "Optional. Elements whose state feeds back on the measure, for example a fish stock that sets a quota. Each gets a link to the measure. The results cover all elements either way.",
+      "es": "Opcional. Elementos cuyo estado retroalimenta la medida, por ejemplo una población de peces que determina una cuota. Cada uno recibe un vínculo hacia la medida. Los resultados incluyen todos los elementos en cualquier caso.",
+      "fr": "Facultatif. Éléments dont l'état agit en retour sur la mesure, par exemple un stock de poissons qui fixe un quota. Chacun reçoit un lien vers la mesure. Les résultats couvrent tous les éléments dans tous les cas.",
+      "de": "Optional. Elemente, deren Zustand auf die Maßnahme zurückwirkt, zum Beispiel ein Fischbestand, der eine Quote bestimmt. Jedes erhält eine Verbindung zur Maßnahme. Die Ergebnisse umfassen in jedem Fall alle Elemente.",
+      "lt": "Neprivaloma. Elementai, kurių būklė grįžtamai veikia priemonę, pavyzdžiui, žuvų išteklius, pagal kurį nustatoma kvota. Kiekvienas gauna ryšį į priemonę. Rezultatai bet kuriuo atveju apima visus elementus.",
+      "pt": "Opcional. Elementos cujo estado retroage sobre a medida, por exemplo um stock de peixe que define uma quota. Cada um recebe uma ligação para a medida. Os resultados incluem sempre todos os elementos.",
+      "it": "Facoltativo. Elementi il cui stato retroagisce sulla misura, ad esempio uno stock ittico che determina una quota. Ognuno riceve un collegamento verso la misura. I risultati comprendono comunque tutti gli elementi.",
+      "no": "Valgfritt. Elementer der tilstanden virker tilbake på tiltaket, for eksempel en fiskebestand som bestemmer en kvote. Hvert får en kobling til tiltaket. Resultatene omfatter alle elementer uansett.",
+      "el": "Προαιρετικό. Στοιχεία των οποίων η κατάσταση επιδρά αναδρομικά στο μέτρο, για παράδειγμα ένα ιχθυαπόθεμα που καθορίζει μια ποσόστωση. Το καθένα αποκτά σύνδεσμο προς το μέτρο. Τα αποτελέσματα καλύπτουν σε κάθε περίπτωση όλα τα στοιχεία."
+    },
+    "modules.analysis_intervention.tip_effect_range": {
+      "en": "Range for the strengths of the measure's links, from -1 (strong decrease) to 1 (strong increase). Strengths are drawn at random within it each time the comparison runs.",
+      "es": "Rango de intensidades de los vínculos de la medida, de -1 (fuerte disminución) a 1 (fuerte aumento). Las intensidades se eligen al azar dentro de él cada vez que se ejecuta la comparación.",
+      "fr": "Plage des intensités des liens de la mesure, de -1 (forte diminution) à 1 (forte augmentation). Les intensités y sont tirées au hasard à chaque exécution de la comparaison.",
+      "de": "Bereich für die Stärken der Verbindungen der Maßnahme, von -1 (starke Abnahme) bis 1 (starke Zunahme). Die Stärken werden bei jedem Vergleichslauf zufällig daraus gezogen.",
+      "lt": "Priemonės ryšių stiprumo intervalas nuo -1 (stiprus sumažėjimas) iki 1 (stiprus padidėjimas). Stiprumai jame parenkami atsitiktinai kiekvieną kartą paleidus palyginimą.",
+      "pt": "Intervalo das intensidades das ligações da medida, de -1 (forte diminuição) a 1 (forte aumento). As intensidades são sorteadas dentro dele sempre que a comparação é executada.",
+      "it": "Intervallo delle intensità dei collegamenti della misura, da -1 (forte diminuzione) a 1 (forte aumento). Le intensità vengono estratte a caso al suo interno a ogni esecuzione del confronto.",
+      "no": "Område for styrken til tiltakets koblinger, fra -1 (sterk nedgang) til 1 (sterk økning). Styrkene trekkes tilfeldig innenfor området hver gang sammenligningen kjøres.",
+      "el": "Εύρος για τις εντάσεις των συνδέσμων του μέτρου, από -1 (ισχυρή μείωση) έως 1 (ισχυρή αύξηση). Οι εντάσεις επιλέγονται τυχαία μέσα σε αυτό κάθε φορά που εκτελείται η σύγκριση."
+    },
+    "modules.analysis_intervention.tip_iterations": {
+      "en": "Number of time steps simulated before the final states are compared.",
+      "es": "Número de pasos de tiempo simulados antes de comparar los estados finales.",
+      "fr": "Nombre de pas de temps simulés avant la comparaison des états finaux.",
+      "de": "Anzahl der simulierten Zeitschritte, bevor die Endzustände verglichen werden.",
+      "lt": "Imituojamų laiko žingsnių skaičius prieš palyginant galutines būsenas.",
+      "pt": "Número de passos de tempo simulados antes de comparar os estados finais.",
+      "it": "Numero di passi temporali simulati prima di confrontare gli stati finali.",
+      "no": "Antall tidssteg som simuleres før slutttilstandene sammenlignes.",
+      "el": "Αριθμός χρονικών βημάτων που προσομοιώνονται πριν συγκριθούν οι τελικές καταστάσεις."
+    },
+    "modules.analysis_intervention.run_hint": {
+      "en": "Not in the results yet. Click “{run}” to compute:",
+      "es": "Aún no está en los resultados. Haga clic en «{run}» para calcular:",
+      "fr": "Pas encore dans les résultats. Cliquez sur « {run} » pour calculer :",
+      "de": "Noch nicht in den Ergebnissen. Klicken Sie auf „{run}“, um zu berechnen:",
+      "lt": "Rezultatuose dar nėra. Spustelėkite „{run}“, kad apskaičiuotumėte:",
+      "pt": "Ainda não está nos resultados. Clique em «{run}» para calcular:",
+      "it": "Non ancora nei risultati. Fai clic su «{run}» per calcolare:",
+      "no": "Ikke i resultatene ennå. Klikk på «{run}» for å beregne:",
+      "el": "Δεν υπάρχει ακόμη στα αποτελέσματα. Κάντε κλικ στο «{run}» για υπολογισμό:"
     }
   }
 }
