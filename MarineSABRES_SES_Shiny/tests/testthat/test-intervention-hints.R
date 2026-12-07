@@ -128,6 +128,7 @@ test_that("the (i) icons can be reached and opened with the keyboard", {
 })
 
 test_that("with one failed and one successful run, the error box stays next to the results", {
+  skip_if_not_installed("shinycssloaders")  # result tabs use withSpinner(); not installed in CI
   proj <- cld_project()
   testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
     session$flushReact()
