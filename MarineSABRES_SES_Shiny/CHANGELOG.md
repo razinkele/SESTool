@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.13] - 2026-12-07
+
+### Fixed
+- Boolean analysis, Stability summary: the card's explanation was missing in every language (it showed a raw key). It now says in one plain sentence what the result means and what to look at (WP3 tool review: "What is Laplacian stability and what do I do with it?").
+- The sentence is based on a new **structural connectivity** value (all links counted once, ignoring direction and sign), shown on the card. The previous Fiedler-based reading changed with the direction and confidence options for the same model.
+- **"Connected Components" now counts the separate parts of the network.** It used to show the number of zero Laplacian eigenvalues, which is higher for directed, signed models: the Fisheries template showed 4 but is one connected network, and now shows 1. Existing models may show a smaller number than before.
+
 ## [1.37.12] - 2026-12-06
 
 ### Fixed

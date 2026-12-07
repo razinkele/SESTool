@@ -1,7 +1,7 @@
 {
-  "version": "1.37.12",
+  "version": "1.37.13",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
-  "release_date": "2026-12-06",
+  "release_date": "2026-12-07",
   "release_type": "patch",
   "status": "stable",
   "minimum_r_version": "4.4.1",
@@ -85,6 +85,7 @@
       "Auto-save backups wrote empty fields without null, so recovery could drop a whole element category; the loader now binds rows by key union, so older backups recover too (WS-4)."
     ],
     "low": [
+      "Boolean Stability summary explained in plain language; Connected Components counts real separate parts (1.37.13).",
       "Report elements section empty for template projects; beginner pre-selection leaves a free slot (1.37.12).",
       "Getting Started answers saved and used to pre-select AI assistant suggestions; report introduction; Create SES tips translated (1.37.11).",
       "WP3 review fixes: PIMS stakeholder options, plain Getting Started labels, responses export, Greek and Lithuanian wording (1.37.10; its Word report loop line was wrong, corrected in 1.37.11).",
@@ -122,7 +123,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.11",
+  "previous_version": "1.37.12",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }
