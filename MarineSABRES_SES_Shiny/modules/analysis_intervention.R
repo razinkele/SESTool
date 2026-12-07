@@ -61,7 +61,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
       comparison_results = list(),    # Comparison results per intervention
       current_intervention = NULL,    # Currently selected intervention name
       analysis_complete = FALSE,
-      error_message = NULL
+      error_message = NULL,
+      failed_runs = character(0)       # names whose last comparison failed
     )
 
     # Listen for ISA changes via event bus to flag stale results
@@ -277,6 +278,7 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
         )
 
         rv$comparison_results[[name]] <- NULL
+        rv$failed_runs <- setdiff(rv$failed_runs, name)
         rv$interventions[[name]] <- list(
           name = name,
           affected_nodes = affected_labels,
@@ -304,7 +306,8 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
     # Saved interventions without a comparison result yet (WP3 review #23:
     # "Add" only stores an intervention; nothing said Run Comparison computes it)
     run_hint_ui <- function() {
-      pending <- setdiff(names(rv$interventions), names(rv$comparison_results))
+      # failed ones are already listed in the error box
+      pending <- setdiff(names(rv$interventions), c(names(rv$comparison_results), rv$failed_runs))
       if (length(pending) == 0) return(NULL)
       div(class = "alert alert-info intervention-run-hint", style = "padding: 6px 10px; margin: 8px 0;",
           icon("play"), " ",
@@ -370,6 +373,7 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
 
       rv$analysis_complete <- FALSE
       rv$error_message <- NULL
+      rv$failed_runs <- character(0)
 
       # Rebuild the baseline from the current CLD and each intervention from
       # its stored specification, so both reflect CLD edits made since they
@@ -404,6 +408,7 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
           }, error = function(e) {
             rv$comparison_results[[name]] <- NULL
             rv$error_message <- c(rv$error_message, paste0(name, ": ", conditionMessage(e)))
+            rv$failed_runs <- c(rv$failed_runs, name)
           })
         }
 

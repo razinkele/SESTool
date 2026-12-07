@@ -100,3 +100,21 @@ test_that("saving results into the project does not rebuild the form", {
     expect_identical(form_spec(), spec)
   })
 })
+
+test_that("an intervention whose run failed is left to the error box, not the hint", {
+  proj <- cld_project()
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    session$flushReact()
+    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1", effect_range = c(-0.5, 0.5),
+                      add_intervention = 1)
+    rv$failed_runs <- "Quota"
+    rv$error_message <- "Quota: failed"
+    session$flushReact()
+    html <- paste(as.character(output$interventions_list$html), collapse = "")
+    expect_false(grepl("intervention-run-hint", html, fixed = TRUE))
+    # adding it again asks for a new run
+    session$setInputs(add_intervention = 2)
+    html <- paste(as.character(output$interventions_list$html), collapse = "")
+    expect_match(html, "intervention-run-hint", fixed = TRUE)
+  })
+})
