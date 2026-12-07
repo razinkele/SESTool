@@ -494,6 +494,28 @@
       "it": "Dipende dall'intensità dei collegamenti",
       "no": "Avhenger av koblingsstyrkene",
       "el": "Εξαρτάται από την ένταση των συνδέσμων"
+    },
+    "modules.analysis_intervention.effect_direction_label": {
+      "en": "Direction of the effect on {element}",
+      "es": "Dirección del efecto sobre {element}",
+      "fr": "Direction de l'effet sur {element}",
+      "de": "Richtung der Wirkung auf {element}",
+      "lt": "Poveikio krypties elementui {element} pasirinkimas",
+      "pt": "Direção do efeito sobre {element}",
+      "it": "Direzione dell'effetto su {element}",
+      "no": "Retning på virkningen på {element}",
+      "el": "Κατεύθυνση της επίδρασης σε {element}"
+    },
+    "modules.analysis_intervention.effect_strength_label": {
+      "en": "Strength of the effect on {element}",
+      "es": "Intensidad del efecto sobre {element}",
+      "fr": "Intensité de l'effet sur {element}",
+      "de": "Stärke der Wirkung auf {element}",
+      "lt": "Poveikio stiprumo elementui {element} pasirinkimas",
+      "pt": "Intensidade do efeito sobre {element}",
+      "it": "Intensità dell'effetto su {element}",
+      "no": "Styrken på virkningen på {element}",
+      "el": "Ένταση της επίδρασης σε {element}"
     }
   }
 }

@@ -202,3 +202,26 @@ test_that("a growing model is scaled and the page says so", {
     expect_match(html, "intervention-scaled-note", fixed = TRUE)
   })
 })
+
+test_that("effect input IDs stay distinct for node IDs that differ only in punctuation", {
+  srv_src <- deparse(body(real_intervention_server))
+  expect_true(any(grepl("effect_input_id", srv_src, fixed = TRUE)))
+  proj <- cld_project()
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    expect_equal(effect_input_id("eff_dir_", "A_1"), "eff_dir_A_1")   # generated IDs unchanged
+    expect_false(identical(effect_input_id("eff_dir_", "D-1"), effect_input_id("eff_dir_", "D_1")))
+    expect_false(identical(effect_input_id("eff_dir_", "x_44"), effect_input_id("eff_dir_", "D")))
+    expect_match(effect_input_id("eff_dir_", "D-1"), "^eff_dir_[A-Za-z0-9_]+$")
+  })
+})
+
+test_that("each effect selector has an accessible label naming the element", {
+  proj <- cld_project()
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    session$flushReact()
+    session$setInputs(affected_nodes = "A_1")
+    html <- paste(as.character(output$effects_ui$html), collapse = "")
+    expect_match(html, "Direction of the effect on Fishing effort", fixed = TRUE)
+    expect_match(html, "Strength of the effect on Fishing effort", fixed = TRUE)
+  })
+})

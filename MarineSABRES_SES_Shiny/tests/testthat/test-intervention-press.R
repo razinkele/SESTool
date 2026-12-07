@@ -101,3 +101,17 @@ test_that("an unscaled model is never 'uncertain'", {
   expect_false(any(r$comparison$direction == "uncertain"))
   expect_equal(r$n_uncertain, 0L)
 })
+
+test_that("a target eigenvalue that would not fade is refused", {
+  m <- matrix(1, 1, 1, dimnames = list("A", "A"))
+  expect_error(ses_press_intervention(m, c(A = 1), target_rho = 1.1), "target_rho")
+  expect_error(ses_press_intervention(m, c(A = 1), target_rho = NA), "target_rho")
+  expect_equal(ses_press_intervention(m, c(A = 1))$comparison$change, 10)
+})
+
+test_that("a very small real change is kept, not clipped to zero", {
+  m <- matrix(0, 1, 1, dimnames = list("A", "A"))
+  r <- ses_press_intervention(m, c(A = 1e-13))
+  expect_equal(r$comparison$change, 1e-13)
+  expect_equal(r$comparison$direction, "increase")
+})

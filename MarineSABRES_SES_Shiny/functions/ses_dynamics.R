@@ -1225,6 +1225,10 @@ ses_press_intervention <- function(mat, effects, target_rho = 0.9, rel_threshold
   if (length(unknown) > 0) {
     stop(sprintf("Affected element(s) not in the model: %s", paste(unknown, collapse = ", ")))
   }
+  if (!is.numeric(target_rho) || length(target_rho) != 1 || !is.finite(target_rho) ||
+      target_rho <= 0 || target_rho >= 1) {
+    stop("target_rho must be a single number between 0 and 1 (exclusive)")
+  }
   rho <- max(Mod(eigen(mat, only.values = TRUE)$values))
   scaled <- rho >= 1
   scale_factor <- if (scaled) target_rho / rho else 1
@@ -1232,10 +1236,10 @@ ses_press_intervention <- function(mat, effects, target_rho = 0.9, rel_threshold
   b[names(effects)] <- effects
   solve_at <- function(k) {
     ch <- as.vector(solve(diag(length(nodes)) - t(mat * k), b))
-    ch[abs(ch) < 1e-12] <- 0
-    thr <- rel_threshold * max(abs(ch))
+    thr <- rel_threshold * max(abs(ch))   # relative: hides rounding noise, keeps tiny real effects
     list(change = ch,
-         direction = ifelse(abs(ch) <= thr, "none", ifelse(ch > 0, "increase", "decrease")))
+         direction = ifelse(ch == 0 | abs(ch) <= thr, "none",
+                            ifelse(ch > 0, "increase", "decrease")))
   }
   main <- solve_at(scale_factor)
   change <- main$change

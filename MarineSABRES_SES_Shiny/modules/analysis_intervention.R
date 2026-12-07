@@ -221,7 +221,13 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
     })
 
     # ── Effect of the measure on each affected element ───────────────────
-    effect_input_id <- function(prefix, node_id) paste0(prefix, gsub("[^A-Za-z0-9]", "_", node_id))
+    # Input IDs must be distinct for distinct node IDs: plain IDs (A_1, D_3) are
+    # used as they are; anything else becomes "x_" + its bytes in hex.
+    effect_input_id <- function(prefix, node_id) {
+      plain <- grepl("^[A-Za-z0-9_]+$", node_id) && !startsWith(node_id, "x_")
+      paste0(prefix, if (plain) node_id else
+        paste0("x_", paste(sprintf("%02x", as.integer(charToRaw(enc2utf8(node_id)))), collapse = "")))
+    }
     EFFECT_WEIGHTS <- c(weak = 0.25, medium = 0.5, strong = 1)   # same scale as links
 
     output$effects_ui <- renderUI({
@@ -243,12 +249,14 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
         lapply(seq_along(ids), function(k) {
           d_id <- effect_input_id("eff_dir_", ids[k])
           s_id <- effect_input_id("eff_str_", ids[k])
+          lab_d <- sub("{element}", labels[k], i18n$t("modules.analysis_intervention.effect_direction_label"), fixed = TRUE)
+          lab_s <- sub("{element}", labels[k], i18n$t("modules.analysis_intervention.effect_strength_label"), fixed = TRUE)
           div(class = "intervention-effect-row",
-              tags$small(strong(labels[k])),
+              tags$small(strong(labels[k]), `aria-hidden` = "true"),
               # stacked: the form column is too narrow for two side by side
-              selectInput(ns(d_id), NULL, dir_choices, width = "100%",
+              selectInput(ns(d_id), tags$span(class = "sr-only", lab_d), dir_choices, width = "100%",
                           selected = isolate(input[[d_id]]) %||% "increase"),
-              selectInput(ns(s_id), NULL, str_choices, width = "100%",
+              selectInput(ns(s_id), tags$span(class = "sr-only", lab_s), str_choices, width = "100%",
                           selected = isolate(input[[s_id]]) %||% "medium"))
         })
       )
