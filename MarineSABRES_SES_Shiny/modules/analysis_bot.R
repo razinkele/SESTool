@@ -125,7 +125,8 @@ analysis_bot_server <- function(id, project_data_reactive, i18n, event_bus = NUL
     # Reactive values for BOT data
     bot_rv <- reactiveValues(
       current_element = NULL,
-      timeseries_data = data.frame(Year = integer(), Value = numeric())
+      timeseries_data = data.frame(Year = integer(), Value = numeric()),
+      from_isa = FALSE   # TRUE while the series is the project's own BOT data
     )
 
     # Listen for ISA changes via event bus to flag stale results
@@ -206,6 +207,7 @@ analysis_bot_server <- function(id, project_data_reactive, i18n, event_bus = NUL
 
       bot_rv$timeseries_data <- rbind(bot_rv$timeseries_data, new_point)
       bot_rv$timeseries_data <- bot_rv$timeseries_data[order(bot_rv$timeseries_data$Year), ]
+      bot_rv$from_isa <- FALSE
 
       showNotification(i18n$t("modules.analysis.common.analysis_data_added"), type = "message")
     })
@@ -219,6 +221,7 @@ analysis_bot_server <- function(id, project_data_reactive, i18n, event_bus = NUL
         if(has_required_columns(uploaded, c("Year", "Value"))) {
           bot_rv$timeseries_data <- uploaded[, c("Year", "Value")]
           bot_rv$timeseries_data <- bot_rv$timeseries_data[order(bot_rv$timeseries_data$Year), ]
+          bot_rv$from_isa <- FALSE
           showNotification(i18n$t("modules.analysis.common.analysis_csv_loaded"), type = "message")
         } else {
           showNotification(i18n$t("modules.analysis.common.analysis_csv_columns_error"), type = "error")
@@ -233,24 +236,28 @@ analysis_bot_server <- function(id, project_data_reactive, i18n, event_bus = NUL
       req(input$data_input_method == "isa")
       req(project_data_reactive())
 
-      # In ISA mode the series mirrors the project's BOT data. A new project
-      # stores bot_data as a list of per-category frames (not a table), so
-      # check the type before nrow(). Build the series locally and assign it
-      # once: reading bot_rv$timeseries_data here would make this observer
-      # depend on its own output and loop forever on unsorted data.
+      # A new project stores bot_data as a list of per-category frames (not a
+      # table), so check the type before nrow(). Build the series locally and
+      # assign it once: reading bot_rv$timeseries_data here would make this
+      # observer depend on its own output and loop forever on unsorted data.
       bot_data <- project_data_reactive()$data$isa_data$bot_data
-      ts <- data.frame(Year = integer(), Value = numeric())
       if (is.data.frame(bot_data) && nrow(bot_data) > 0 &&
           has_required_columns(bot_data, c("Year", "Value"))) {
         ts <- bot_data[, c("Year", "Value")]
-        ts <- ts[order(ts$Year), ]
+        bot_rv$timeseries_data <- ts[order(ts$Year), ]
+        bot_rv$from_isa <- TRUE
+      } else if (isolate(bot_rv$from_isa)) {
+        # The shown series came from the previous project's BOT data: clear it.
+        # Points added by hand or from a CSV are kept.
+        bot_rv$timeseries_data <- data.frame(Year = integer(), Value = numeric())
+        bot_rv$from_isa <- FALSE
       }
-      bot_rv$timeseries_data <- ts
     })
 
     # Clear data
     observeEvent(input$clear_data, {
       bot_rv$timeseries_data <- data.frame(Year = integer(), Value = numeric())
+      bot_rv$from_isa <- FALSE
       showNotification(i18n$t("modules.analysis.common.analysis_data_cleared"), type = "warning")
     })
 

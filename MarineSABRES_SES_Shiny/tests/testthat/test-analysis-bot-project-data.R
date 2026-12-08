@@ -48,3 +48,14 @@ test_that("switching from a project with BOT rows to New Project clears the seri
     expect_equal(nrow(bot_rv$timeseries_data), 0)   # not the old project's series
   })
 })
+
+test_that("points added by hand stay when switching back to ISA mode in a project without BOT data", {
+  proj <- shiny::reactiveVal(create_empty_project())
+  testServer(real_bot_server, args = list(project_data_reactive = proj, i18n = i18n_stub), {
+    session$setInputs(data_input_method = "manual", manual_year = 2005, manual_value = 7)
+    session$setInputs(add_datapoint = 1)
+    expect_equal(nrow(bot_rv$timeseries_data), 1)
+    expect_no_warning(expect_no_error(session$setInputs(data_input_method = "isa")))
+    expect_equal(bot_rv$timeseries_data$Year, 2005)
+  })
+})
