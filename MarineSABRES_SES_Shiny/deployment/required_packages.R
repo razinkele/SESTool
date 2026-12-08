@@ -62,6 +62,7 @@ REQUIRED_PACKAGES <- unique(c(
   "waiter",          # loading screens
   "fresh",           # bs4Dash theming
   "sortable",        # drag-and-drop UI
+  "shinycssloaders", # withSpinner() on the Boolean, Simulation and Intervention result tabs
   "callr",           # background R process for the intervention designer (WS-7a)
   "Matrix"           # sparse products in the intervention designer (WS-7a)
 ))
