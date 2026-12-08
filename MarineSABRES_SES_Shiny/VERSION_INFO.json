@@ -1,7 +1,7 @@
 {
-  "version": "1.37.15",
+  "version": "1.37.16",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
-  "release_date": "2026-12-07",
+  "release_date": "2026-12-08",
   "release_type": "patch",
   "status": "stable",
   "minimum_r_version": "4.4.1",
@@ -85,6 +85,7 @@
       "Auto-save backups wrote empty fields without null, so recovery could drop a whole element category; the loader now binds rows by key union, so older backups recover too (WS-4)."
     ],
     "low": [
+      "New Project no longer ends the session (BOT page observer); hand-added BOT points kept in ISA mode (1.37.16).",
       "Intervention comparison rebuilt as a lasting measure: long-run change per element, per-element direction and strength, scaled growing models, 'Depends on link strengths' (1.37.15).",
       "Intervention inputs explained with (i) help; Run Comparison hint; Run no longer clears the form (1.37.14).",
       "Boolean Stability summary explained in plain language; Connected Components counts real separate parts (1.37.13).",
@@ -125,7 +126,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.14",
+  "previous_version": "1.37.15",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }
