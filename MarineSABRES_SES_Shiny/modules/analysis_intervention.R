@@ -74,8 +74,29 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
       current_intervention = NULL,    # Currently selected intervention name
       analysis_complete = FALSE,
       error_message = NULL,
-      failed_runs = character(0)       # names whose last comparison failed
+      failed_runs = character(0),      # names whose last comparison failed or was skipped
+      skip_messages = character(0),    # translated notices for skipped interventions
+      effect_gen = 0L                  # bumped on a project change: fresh effect inputs
     )
+
+    # A different project (New Project, opened file) starts with no interventions.
+    # Loading a template or model keeps them; Run skips those whose elements are gone.
+    last_project_id <- NULL
+    observeEvent(tryCatch(project_data_reactive()$project_id, error = function(e) NULL), {
+      id <- isolate(tryCatch(project_data_reactive()$project_id, error = function(e) NULL))
+      if (identical(id, last_project_id)) return()
+      first <- is.null(last_project_id)
+      last_project_id <<- id
+      if (first) return()
+      rv$interventions <- list()
+      rv$comparison_results <- list()
+      rv$failed_runs <- character(0)
+      rv$error_message <- NULL
+      rv$skip_messages <- character(0)
+      rv$analysis_complete <- FALSE
+      rv$effect_gen <- isolate(rv$effect_gen) + 1L
+      debug_log("Project changed: saved interventions cleared", "INTERVENTION")
+    }, ignoreNULL = FALSE)
 
     # Listen for ISA changes via event bus to flag stale results
     observe({
@@ -223,7 +244,11 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
     # ── Effect of the measure on each affected element ───────────────────
     # Input IDs must be distinct for distinct node IDs: plain IDs (A_1, D_3) are
     # used as they are; anything else becomes "x_" + its bytes in hex.
+    # After a project change the prefix carries a generation number (eff_dir1_),
+    # so a node ID reused by the new project does not inherit old choices.
     effect_input_id <- function(prefix, node_id) {
+      gen <- isolate(rv$effect_gen)
+      if (gen > 0) prefix <- sub("_$", paste0(gen, "_"), prefix)
       plain <- grepl("^[A-Za-z0-9_]+$", node_id) && !startsWith(node_id, "x_")
       paste0(prefix, if (plain) node_id else
         paste0("x_", paste(sprintf("%02x", as.integer(charToRaw(enc2utf8(node_id)))), collapse = "")))
@@ -231,6 +256,7 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
     EFFECT_WEIGHTS <- c(weak = 0.25, medium = 0.5, strong = 1)   # same scale as links
 
     output$effects_ui <- renderUI({
+      rv$effect_gen   # re-render with fresh inputs after a project change
       spec <- form_spec()
       ids <- input$affected_nodes
       if (is.null(spec) || length(ids) == 0) return(NULL)
@@ -402,6 +428,7 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
       rv$analysis_complete <- FALSE
       rv$error_message <- NULL
       rv$failed_runs <- character(0)
+      rv$skip_messages <- character(0)
 
       # Rebuild the baseline from the current CLD and each intervention from
       # its stored specification, so both reflect CLD edits made since they
@@ -422,6 +449,17 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
           incProgress(1 / n_interventions,
             detail = paste(i, "/", n_interventions, "-", name))
 
+          # Elements no longer in the model (another template or model was loaded)
+          missing <- setdiff(names(int$effects), rownames(rv$numeric_matrix))
+          if (length(missing) > 0) {
+            rv$comparison_results[[name]] <- NULL
+            rv$failed_runs <- c(rv$failed_runs, name)
+            msg <- i18n$t("modules.analysis_intervention.skipped_missing_elements")
+            msg <- sub("{name}", name, msg, fixed = TRUE)
+            msg <- sub("{elements}", paste(missing, collapse = ", "), msg, fixed = TRUE)
+            rv$skip_messages <- c(rv$skip_messages, msg)
+            next
+          }
           tryCatch({
             # Lasting measure: long-run change, computed directly (WP3 #23)
             rv$comparison_results[[name]] <- ses_press_intervention(rv$numeric_matrix, int$effects)
@@ -459,11 +497,17 @@ analysis_intervention_server <- function(id, project_data_reactive, i18n, event_
     # ── Results UI ───────────────────────────────────────────────────────
     output$results_ui <- renderUI({
       # Failed comparisons used to vanish silently (N34)
-      err_ui <- if (length(rv$error_message) > 0) {
-        div(class = "alert alert-warning",
-            tags$strong(i18n$t("common.messages.error")), " ",
-            lapply(rv$error_message, function(m) tags$div(m)))
-      }
+      err_ui <- tagList(
+        if (length(rv$skip_messages) > 0) {
+          div(class = "alert alert-info intervention-skipped",
+              lapply(rv$skip_messages, function(m) tags$div(m)))
+        },
+        if (length(rv$error_message) > 0) {
+          div(class = "alert alert-warning",
+              tags$strong(i18n$t("common.messages.error")), " ",
+              lapply(rv$error_message, function(m) tags$div(m)))
+        })
+      if (length(rv$skip_messages) == 0 && length(rv$error_message) == 0) err_ui <- NULL
       if (!rv$analysis_complete || length(rv$comparison_results) == 0) {
         if (!is.null(err_ui)) return(err_ui)
         return(div(
