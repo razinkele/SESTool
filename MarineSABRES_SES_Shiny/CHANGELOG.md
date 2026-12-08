@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.16] - 2026-12-08
+
+### Fixed
+- **New Project no longer ends the session.** Confirming New Project closed the user's session: the BOT (behaviour over time) page tried to count rows in the new project's BOT data, which is not a table, and the error stopped the session.
+- BOT page, "Use ISA data": switching to a project without BOT data now clears a series that came from the previous project. Points added by hand or from a CSV are kept.
+- BOT page: a possible endless loop on BOT data with years out of order is removed. No in-app path was found that could trigger it.
+
 ## [1.37.15] - 2026-12-07
 
 ### Changed
