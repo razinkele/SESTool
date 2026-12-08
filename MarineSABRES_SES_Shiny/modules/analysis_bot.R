@@ -233,14 +233,19 @@ analysis_bot_server <- function(id, project_data_reactive, i18n, event_bus = NUL
       req(input$data_input_method == "isa")
       req(project_data_reactive())
 
-      data <- project_data_reactive()
-      if(!is.null(data$data$isa_data$bot_data) && nrow(data$data$isa_data$bot_data) > 0) {
-        bot_data <- data$data$isa_data$bot_data
-        if(has_required_columns(bot_data, c("Year", "Value"))) {
-          bot_rv$timeseries_data <- bot_data[, c("Year", "Value")]
-          bot_rv$timeseries_data <- bot_rv$timeseries_data[order(bot_rv$timeseries_data$Year), ]
-        }
+      # In ISA mode the series mirrors the project's BOT data. A new project
+      # stores bot_data as a list of per-category frames (not a table), so
+      # check the type before nrow(). Build the series locally and assign it
+      # once: reading bot_rv$timeseries_data here would make this observer
+      # depend on its own output and loop forever on unsorted data.
+      bot_data <- project_data_reactive()$data$isa_data$bot_data
+      ts <- data.frame(Year = integer(), Value = numeric())
+      if (is.data.frame(bot_data) && nrow(bot_data) > 0 &&
+          has_required_columns(bot_data, c("Year", "Value"))) {
+        ts <- bot_data[, c("Year", "Value")]
+        ts <- ts[order(ts$Year), ]
       }
+      bot_rv$timeseries_data <- ts
     })
 
     # Clear data
