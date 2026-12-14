@@ -421,6 +421,15 @@ validate_all_translations()
 - ✅ All translation keys exist
 - ✅ No JSON parsing errors
 
+### Test-First Policy for Feedback Issues
+
+For all user-reported bugs and regressions:
+
+1. A failing automated test **must** be added and shown failing on current `main` before implementation starts.
+2. The fix **must** make that same test pass.
+3. PRs without test-first evidence are not reviewed for merge, except for documented emergency hotfixes approved by maintainers.
+4. The new test name should include an issue or feedback reference for traceability.
+
 ---
 
 ## Pull Request Process

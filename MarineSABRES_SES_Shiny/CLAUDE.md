@@ -35,50 +35,6 @@ Rscript deployment/pre-deploy-check.R
 Rscript scripts/add_translation.R
 ```
 
-## Architecture
-
-```
-├── app.R                 # Main app entry, UI structure, server orchestration
-├── global.R              # Package loading, PROJECT_ROOT, utility functions
-├── constants.R           # DAPSIWRM_ELEMENTS, colors, shapes, site configs
-├── DESCRIPTION           # Package dependency manifest
-├── modules/              # Shiny modules (38 .R files in modules/, incl. `impact_assessment_module.R` (WP5 impact assessment) + 9 sub-modules in modules/ai_isa/)
-│   ├── *_module.R        # Module pattern: module_name_ui() + module_name_server()
-│   ├── analysis_*.R      # Analysis modules (loops, metrics, boolean, etc.)
-│   └── ai_isa/           # AI-assisted ISA workflow
-│       └── step_navigation.R  # Step flow logic for AI assistant
-├── functions/            # Non-reactive helper functions
-│   ├── data_structure.R  # ISA data manipulation
-│   ├── network_analysis.R # igraph operations
-│   ├── ml_*.R            # ML classification features
-│   ├── error_handling.R  # Standardized error patterns
-│   ├── ui_components.R   # Shared UI component library (8 reusable builders)
-│   ├── cld_interaction_helpers.R  # CLD network interaction helpers
-│   ├── isa_form_builders.R        # ISA form generation per element type
-│   └── isa_export_helpers.R       # ISA Excel/Kumu export logic
-├── server/               # Server-side components (7 files)
-│   ├── bookmarking.R         # URL bookmarking + query params
-│   ├── dashboard.R           # Dashboard observers
-│   ├── event_bus_setup.R     # Event bus initialization
-│   ├── export_handlers.R     # Export download handlers
-│   ├── language_handling.R   # Language change observers
-│   ├── modals.R              # Modal dialogs
-│   └── project_io.R          # Project save/load
-├── translations/         # Modular i18n system
-│   ├── common/           # Shared translations (buttons, labels, messages)
-│   ├── modules/          # Module-specific translations
-│   └── ui/               # UI component translations
-├── data/
-│   ├── ses_knowledge_db.json                    # Main SES knowledge database (30+ contexts)
-│   ├── ses_knowledge_db_offshore_wind.json      # Offshore wind parks KB (4 regional contexts)
-│   └── ses_knowledge_db_offshore_wind_elements.md # Element reference table by DAPSIWRM category
-├── docs/
-│   └── ARCHITECTURE.md   # Architecture Decision Records
-├── scripts/
-│   └── build_offshore_wind_kb.py  # Reproducible KB builder from BibTeX (187 papers)
-└── tests/testthat/       # 92 test files, ~7000 assertions passing (all 22 *_module.R covered)
-```
-
 ## i18n System (CRITICAL)
 
 This app uses **dual i18n** with `shiny.i18n`. All user-facing text MUST be internationalized.
@@ -175,18 +131,6 @@ Element names carry no action words and stay neutral ("Fishing effort", not "Red
 
 See `DAPSIWRM_FRAMEWORK_RULES.md` for full connection rules and polarity logic.
 
-## Key Constants (constants.R)
-
-```r
-DAPSIWRM_ELEMENTS  # 7 element types
-ELEMENT_COLORS     # Kumu-style colors per type
-ELEMENT_SHAPES     # visNetwork shapes
-EDGE_COLORS        # Reinforcing (+) / Opposing (-)
-DA_SITES           # 3 demonstration areas
-DA_CASE_STUDIES    # 7 case studies grouped by DA (PIMS selector; DA_SITE_CHOICES = all accepted values)
-STAKEHOLDER_TYPES  # 6 types (Newton & Elliott, 2016)
-```
-
 ## Error Handling
 
 ```r
@@ -219,33 +163,7 @@ tryCatch({
 
 ## Testing
 
-- **Unit tests**: `test-global-utils.R`, `test-data-structure.R`
-- **Module signature-contract tests**: `test-<module-name>-module.R` for all 22 `modules/*_module.R` files. Each asserts UI returns valid shiny tags, namespaces IDs, server function exists with the conventional `(id, project_data_reactive, i18n, ..., event_bus = NULL)` signature. The previously signature-only set (entry-point, feedback-admin, recent-projects, template-ses, export-reports, prepare-report) now also carries **behavior tests** that drive the real server via `testServer()` and assert observable effects (so they fail if the module body is `NULL`). Pattern: each re-binds the real server from `.GlobalEnv` before `testServer()` because `helper-stubs.R` defines a stub in testthat's helper env that shadows the `.GlobalEnv` copy `source_for_test()` writes — without the re-bind, `testServer()` drives the stub. Inside the `testServer()` block the module function's locals (e.g. `rv`) are in scope, so assert on them directly (see `test-entry-point-module.R`); `session$getReturned()` also works for modules that return a reactive. Never end a behaviour test in `expect_true(TRUE)` — it passes against the stub.
-- **Module integration tests**: `test-modules.R` (pre-existing `testServer()` exercises)
-- **JSON loading**: `test-json-project-loading.R` (standalone runner: `tests/run_json_loading_tests.R`)
-- **Integration**: `test-integration.R`
-- **E2E**: `test-app-e2e.R` (requires Chrome, uses shinytest2)
-- **i18n enforcement**: `test-i18n-enforcement.R` (runs in CI)
-- **Visual regression**: `test-visual-regression.R`
-- **Load testing**: `scripts/load_test.R`, `scripts/memory_profile.R`
-
-### Helpers Available to New Tests
-
-- `source_for_test(c("modules/x.R", "server/y.R"))` (defined in `tests/testthat/helper-00-load-functions.R`) — sources production files into `.GlobalEnv` using an absolute path derived from `getwd()`. Use this when your test targets a file NOT in global.R's auto-load chain (modules/*.R, server/*.R, some functions/*.R). See `test-entry-point-module.R` for a minimal example.
-- `helper-stubs.R` provides minimal stubs for module UI/server functions. Stubs mirror the real module signatures (commit `f93135a` aligned them). When writing a new signature-assertion test, the real module source (via `source_for_test`) should override the stub.
-
-### Running Tests
-
-```r
-# All tests
-testthat::test_dir("tests/testthat")
-
-# Single file
-testthat::test_file("tests/testthat/test-network-analysis.R")
-
-# With coverage
-covr::package_coverage(".", type = "tests")
-```
+Test-writing conventions (module behaviour tests, the helper-stub shadowing gotcha, `source_for_test()`) are in `tests/testthat/CLAUDE.md`.
 
 ### Accessibility (Known Gap)
 
@@ -272,44 +190,7 @@ the helpers are implemented.
 
 ## Offshore Wind SES Knowledge Base
 
-A separate DAPSIWRM knowledge database for offshore wind parks SES, derived from 187 peer-reviewed papers (NID4OCEAN list). Located at `data/ses_knowledge_db_offshore_wind.json`.
-
-### 4 Regional Contexts
-| Context | Type | Elements | Connections |
-|---------|------|----------|-------------|
-| `north_sea_offshore_wind` | Fixed-bottom | 71 | 57 |
-| `baltic_offshore_wind` | Fixed-bottom | 58 | 39 |
-| `atlantic_floating_wind` | Floating | 40 | 21 |
-| `mediterranean_floating_wind` | Floating | 54 | 39 |
-
-### Rebuilding the KB
-```bash
-micromamba run -n shiny python scripts/build_offshore_wind_kb.py
-```
-Requires BibTeX export at `.playwright-mcp/export-2026-4-9.bib`. Same JSON schema as the main `ses_knowledge_db.json` — loads via `ses_knowledge_db_loader.R`.
-
-## Common Patterns
-
-### Reactive Data Access
-```r
-# Project data is a reactiveValues list
-project_data$isa_data$elements  # ISA elements
-project_data$isa_data$connections  # Connections
-project_data$metadata  # Project metadata
-```
-
-### Navigation Between Modules
-```r
-# Use updateTabItems for sidebar navigation
-updateTabItems(session, "sidebar", "cld_visualization")
-```
-
-### Network Visualization
-```r
-# Create network from ISA data (functions/network_analysis.R)
-network <- create_network_from_isa(isa_data)
-visNetworkOutput(ns("network"))
-```
+`data/ses_knowledge_db_offshore_wind.json` is generated from 187 papers (NID4OCEAN list); rebuild it with the `/kb-build` skill, which has the command and the BibTeX requirement.
 
 ## Debugging
 
