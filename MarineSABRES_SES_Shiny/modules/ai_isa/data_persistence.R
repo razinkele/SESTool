@@ -579,12 +579,18 @@ save_to_project_format <- function(rv, current_data, CONFIDENCE_DEFAULT = 3) {
       current_data$data$isa_data$adjacency_matrices <- list()
     }
   } else {
-    # Build matrices from approved connections
-    current_data$data$isa_data$adjacency_matrices <- build_adjacency_matrices(
-      rv$elements,
-      rv$suggested_connections,
-      rv$approved_connections,
-      CONFIDENCE_DEFAULT
+    # Build matrices from approved connections; context-dependent flags set
+    # in the diagram are carried over to the links that are still there
+    old_am <- current_data$data$isa_data$adjacency_matrices
+    current_data$data$isa_data$adjacency_matrices <- .ai_isa_carry_context_flags(
+      old_am,
+      build_adjacency_matrices(
+        rv$elements,
+        rv$suggested_connections,
+        rv$approved_connections,
+        CONFIDENCE_DEFAULT
+      ),
+      current_data$data$isa_data
     )
   }
 
@@ -674,6 +680,44 @@ AI_ISA_PROJECT_TABLES <- list(
     return(set_connection_context_flag(newv, TRUE))
   }
   newv
+}
+
+#' Carry context-dependent flags into rebuilt matrices
+#'
+#' The assistant's full rewrite rebuilds the matrices from its connection
+#' list, which has no context-dependent flag. A link flagged in the old
+#' matrices (":ctx") that is still present in the rebuilt matrix of the same
+#' name gets the flag back. Rows and columns are matched by name; an old
+#' matrix keyed by element IDs is matched through the ID and Name columns of
+#' the project's element tables.
+#' @param old_am adjacency matrices before the rebuild (may be NULL)
+#' @param new_am rebuilt adjacency matrices (keyed by element name)
+#' @param isa the project's isa_data, for ID -> name lookups
+#' @return new_am with the flags carried over
+.ai_isa_carry_context_flags <- function(old_am, new_am, isa = NULL) {
+  if (!is.list(old_am) || !length(old_am) || !is.list(new_am)) return(new_am)
+  id_to_name <- character(0)
+  for (tbl in isa) {
+    if (is.data.frame(tbl) && all(c("ID", "Name") %in% names(tbl))) {
+      id_to_name <- c(id_to_name, stats::setNames(as.character(tbl$Name), as.character(tbl$ID)))
+    }
+  }
+  as_name <- function(x) ifelse(x %in% names(id_to_name), id_to_name[x], x)
+  for (k in intersect(names(old_am), names(new_am))) {
+    om <- old_am[[k]]; nm <- new_am[[k]]
+    if (!is.matrix(om) || !is.matrix(nm) || is.null(dimnames(om)) || is.null(dimnames(nm))) next
+    hits <- which(!is.na(om) & grepl(":", om), arr.ind = TRUE)
+    for (h in seq_len(nrow(hits))) {
+      cell <- om[hits[h, 1], hits[h, 2]]
+      if (!isTRUE(parse_connection_value(cell)$context_dependent)) next
+      r <- as_name(rownames(om)[hits[h, 1]]); c <- as_name(colnames(om)[hits[h, 2]])
+      if (!(r %in% rownames(nm)) || !(c %in% colnames(nm))) next
+      v <- nm[r, c]
+      if (!is.na(v) && nzchar(v)) nm[r, c] <- set_connection_context_flag(v, TRUE)
+    }
+    new_am[[k]] <- nm
+  }
+  new_am
 }
 
 #' Merge the assistant's changes since it loaded the project into the project

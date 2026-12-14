@@ -35,6 +35,12 @@ is_valid_email <- function(email) {
 # CONNECTION PARSING
 # ============================================================================
 
+# The ":ctx" token (constants.R CONNECTION_CONTEXT_TOKEN); a fallback keeps
+# utils.R usable where it is sourced without constants.R (standalone tests)
+.connection_context_token <- function() {
+  if (exists("CONNECTION_CONTEXT_TOKEN", inherits = TRUE)) CONNECTION_CONTEXT_TOKEN else "ctx"
+}
+
 #' Parse Connection Value
 #'
 #' Converts adjacency matrix value to list with polarity, strength, confidence,
@@ -59,7 +65,7 @@ parse_connection_value <- function(value) {
   context_dependent <- FALSE
   if (grepl(":", value)) {
     tokens <- strsplit(value, ":")[[1]]
-    is_ctx <- seq_along(tokens) > 1 & trimws(tokens) == CONNECTION_CONTEXT_TOKEN
+    is_ctx <- seq_along(tokens) > 1 & trimws(tokens) == .connection_context_token()
     if (any(is_ctx)) {
       context_dependent <- TRUE
       value <- paste(tokens[!is_ctx], collapse = ":")
@@ -123,13 +129,13 @@ parse_connection_value <- function(value) {
 set_connection_context_flag <- function(cell, flag) {
   if (length(cell) != 1L || is.na(cell) || !nzchar(cell)) return(cell)
   tokens <- strsplit(cell, ":")[[1]]
-  keep <- !(seq_along(tokens) > 1 & trimws(tokens) == CONNECTION_CONTEXT_TOKEN)
+  keep <- !(seq_along(tokens) > 1 & trimws(tokens) == .connection_context_token())
   out <- paste(tokens[keep], collapse = ":")
   if (isTRUE(flag)) {
     # a bare "+strong" cell gets its confidence first, so ":ctx" is never read
     # as the confidence by a parser that does not know the token
     if (!grepl(":", out)) out <- paste0(out, ":", CONFIDENCE_DEFAULT)
-    out <- paste0(out, ":", CONNECTION_CONTEXT_TOKEN)
+    out <- paste0(out, ":", .connection_context_token())
   }
   out
 }

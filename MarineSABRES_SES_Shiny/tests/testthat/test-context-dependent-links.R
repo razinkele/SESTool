@@ -122,6 +122,64 @@ test_that("feedback-53: a link the AI assistant changes keeps the diagram's flag
   expect_equal(.ai_isa_keep_context_flag("", "+weak:2"), "+weak:2")
 })
 
+# An assistant-built project (no recovered base): its auto-save rebuilds the
+# matrices from the connection list, which knows no flag.
+assistant_rv <- function(polarity = "+") list(
+  elements = list(drivers = list(list(name = "Demand"), list(name = "Policy")),
+                  activities = list(list(name = "Fishing"), list(name = "Tourism")),
+                  pressures = list(), states = list(), impacts = list(), welfare = list(),
+                  responses = list()),
+  suggested_connections = list(
+    list(from_type = "drivers", to_type = "activities", from_index = 1, to_index = 1,
+         from_name = "Demand", to_name = "Fishing", polarity = polarity, strength = "strong",
+         confidence = 4, matrix = "d_a"),
+    list(from_type = "drivers", to_type = "activities", from_index = 2, to_index = 2,
+         from_name = "Policy", to_name = "Tourism", polarity = "-", strength = "weak",
+         confidence = 2, matrix = "d_a")),
+  approved_connections = c(1L, 2L)
+)
+
+test_that("feedback-53: the assistant's full-rewrite save keeps a flag set in the diagram", {
+  rv <- assistant_rv()
+  before <- build_adjacency_matrices(rv$elements, rv$suggested_connections, rv$approved_connections, 3)
+  before$d_a["Demand", "Fishing"] <- set_connection_context_flag(before$d_a["Demand", "Fishing"], TRUE)
+  pd <- list(data = list(isa_data = list(adjacency_matrices = before),
+                         metadata = list(data_source = "ai_assistant")))
+  after <- save_to_project_format(rv, pd, 3)$data$isa_data$adjacency_matrices
+  expect_equal(after$d_a["Demand", "Fishing"], "+strong:4:ctx")
+  expect_equal(after$d_a["Policy", "Tourism"], "-weak:2")
+
+  # a sign changed in the assistant keeps the flag too
+  after2 <- save_to_project_format(assistant_rv("-"), pd, 3)$data$isa_data$adjacency_matrices
+  expect_equal(after2$d_a["Demand", "Fishing"], "-strong:4:ctx")
+})
+
+test_that("feedback-53: flags in ID-keyed matrices are carried over through the element tables", {
+  old <- list(d_a = matrix(c("+strong:4:ctx", "", "", "-weak:2"), 2, 2,
+                           dimnames = list(c("D001", "D002"), c("A001", "A002"))))
+  new <- list(d_a = matrix(c("+strong:4", "", "", "-weak:2"), 2, 2,
+                           dimnames = list(c("Demand", "Policy"), c("Fishing", "Tourism"))))
+  isa <- list(drivers = data.frame(ID = c("D001", "D002"), Name = c("Demand", "Policy")),
+              activities = data.frame(ID = c("A001", "A002"), Name = c("Fishing", "Tourism")))
+  out <- .ai_isa_carry_context_flags(old, new, isa)
+  expect_equal(out$d_a["Demand", "Fishing"], "+strong:4:ctx")
+  expect_equal(out$d_a["Policy", "Tourism"], "-weak:2")
+  # a link the rebuild removed is not brought back
+  new$d_a["Demand", "Fishing"] <- ""
+  expect_equal(.ai_isa_carry_context_flags(old, new, isa)$d_a["Demand", "Fishing"], "")
+})
+
+test_that("feedback-53: the parser works where utils.R is sourced without constants.R", {
+  env <- new.env(parent = baseenv())
+  env$CONFIDENCE_LEVELS <- 1:5; env$CONFIDENCE_DEFAULT <- 3L
+  env$DELAY_CATEGORIES <- c("immediate", "short-term", "medium-term", "long-term")
+  env$parse_connection_value <- parse_connection_value
+  env$.connection_context_token <- .connection_context_token
+  environment(env$parse_connection_value) <- env
+  environment(env$.connection_context_token) <- env
+  expect_true(env$parse_connection_value("+strong:4:ctx")$context_dependent)
+})
+
 # ---- loops ------------------------------------------------------------------
 
 test_that("feedback-53: loop_context_dependent_links finds the flagged links of a loop, closing link included", {

@@ -907,3 +907,41 @@ test_that("never-synced nodes also need the same labels per group (M-r11)", {
   wrapped <- legacy; wrapped$label <- toupper(gsub(" ", "\n", wrapped$label))
   expect_true(cld_nodes_match_isa(wrapped, p0$data$isa_data))   # display wrapping and case ignored
 })
+
+# --- Context-dependent flag (feedback 2026-12-14, laguna log line 53) ---------
+
+test_that("feedback-53: the edit-edge dialog sets, shows and clears the context-dependent flag", {
+  stub_proxy_edges()
+  pd <- reactiveVal(make_cld_project())
+  cell_of <- function() {
+    m <- pd()$data$isa_data$adjacency_matrices$a_p
+    m[!is.na(m) & nzchar(m)]
+  }
+  testServer(cld_viz_server, args = list(project_data_reactive = pd, i18n = cld_tr), {
+    session$flushReact()
+    old <- edges_between(rv$edges, "A_1", "P_1")
+    open_edit <- function() {
+      session$setInputs(edit_edge_triggered = list(id = edges_between(rv$edges, "A_1", "P_1")$id,
+                                                   from = "A_1", to = "P_1", nonce = runif(1)))
+      rv$pending_edge_edit
+    }
+    pend <- open_edit()
+    expect_false(isTRUE(pend$context_dependent))
+
+    session$setInputs(edit_edge_context_dependent = TRUE)
+    respond(session, "confirm")
+    expect_length(cell_of(), 1L)
+    expect_true(endsWith(cell_of(), ":ctx"))
+    expect_true(startsWith(cell_of(), "-"))                      # the sign is kept
+    upd <- edges_between(rv$edges, "A_1", "P_1")
+    expect_true(upd$context_dependent)
+    expect_equal(upd$label, paste0("-", CONNECTION_CONTEXT_MARK))
+
+    pend <- open_edit()                                           # reopening shows it ticked
+    expect_true(pend$context_dependent)
+    session$setInputs(edit_edge_context_dependent = FALSE)
+    respond(session, "confirm")
+    expect_false(grepl(":ctx", cell_of(), fixed = TRUE))
+    expect_false(edges_between(rv$edges, "A_1", "P_1")$context_dependent)
+  })
+})
