@@ -4993,6 +4993,116 @@
       "it": "Cancella preselezione",
       "no": "Fjern forhåndsvalg",
       "el": "Κατάργηση προεπιλογής"
+    },
+    "modules.isa.data_entry.common.table_edit_hint": {
+      "en": "Double-click a cell to edit it (ID and link columns are fixed). Select rows to delete them.",
+      "es": "Haga doble clic en una celda para editarla (las columnas de ID y de vínculos son fijas). Seleccione filas para eliminarlas.",
+      "fr": "Double-cliquez sur une cellule pour la modifier (les colonnes ID et liens sont fixes). Sélectionnez des lignes pour les supprimer.",
+      "de": "Doppelklicken Sie auf eine Zelle, um sie zu bearbeiten (ID- und Verknüpfungsspalten sind fest). Wählen Sie Zeilen aus, um sie zu löschen.",
+      "lt": "Dukart spustelėkite langelį, kad jį redaguotumėte (ID ir ryšių stulpeliai nekeičiami). Pažymėkite eilutes, kad jas ištrintumėte.",
+      "pt": "Clique duas vezes numa célula para a editar (as colunas de ID e de ligações são fixas). Selecione linhas para as eliminar.",
+      "it": "Fai doppio clic su una cella per modificarla (le colonne ID e collegamenti sono fisse). Seleziona le righe per eliminarle.",
+      "no": "Dobbeltklikk på en celle for å redigere den (ID- og koblingskolonnene er faste). Velg rader for å slette dem.",
+      "el": "Κάντε διπλό κλικ σε ένα κελί για να το επεξεργαστείτε (οι στήλες ID και συνδέσεων είναι σταθερές). Επιλέξτε γραμμές για να τις διαγράψετε."
+    },
+    "modules.isa.data_entry.common.delete_selected": {
+      "en": "Delete selected",
+      "es": "Eliminar seleccionados",
+      "fr": "Supprimer la sélection",
+      "de": "Auswahl löschen",
+      "lt": "Ištrinti pažymėtus",
+      "pt": "Eliminar selecionados",
+      "it": "Elimina selezionati",
+      "no": "Slett valgte",
+      "el": "Διαγραφή επιλεγμένων"
+    },
+    "modules.isa.data_entry.common.cell_not_editable": {
+      "en": "This cell cannot be edited here.",
+      "es": "Esta celda no se puede editar aquí.",
+      "fr": "Cette cellule ne peut pas être modifiée ici.",
+      "de": "Diese Zelle kann hier nicht bearbeitet werden.",
+      "lt": "Šio langelio čia redaguoti negalima.",
+      "pt": "Esta célula não pode ser editada aqui.",
+      "it": "Questa cella non può essere modificata qui.",
+      "no": "Denne cellen kan ikke redigeres her.",
+      "el": "Αυτό το κελί δεν μπορεί να επεξεργαστεί εδώ."
+    },
+    "modules.isa.data_entry.common.name_required": {
+      "en": "The name cannot be empty.",
+      "es": "El nombre no puede estar vacío.",
+      "fr": "Le nom ne peut pas être vide.",
+      "de": "Der Name darf nicht leer sein.",
+      "lt": "Pavadinimas negali būti tuščias.",
+      "pt": "O nome não pode estar vazio.",
+      "it": "Il nome non può essere vuoto.",
+      "no": "Navnet kan ikke være tomt.",
+      "el": "Το όνομα δεν μπορεί να είναι κενό."
+    },
+    "modules.isa.data_entry.common.name_duplicate": {
+      "en": "Another element in this table already has that name.",
+      "es": "Otro elemento de esta tabla ya tiene ese nombre.",
+      "fr": "Un autre élément de ce tableau porte déjà ce nom.",
+      "de": "Ein anderes Element in dieser Tabelle hat bereits diesen Namen.",
+      "lt": "Kitas šios lentelės elementas jau turi tokį pavadinimą.",
+      "pt": "Outro elemento desta tabela já tem esse nome.",
+      "it": "Un altro elemento di questa tabella ha già quel nome.",
+      "no": "Et annet element i denne tabellen har allerede det navnet.",
+      "el": "Ένα άλλο στοιχείο αυτού του πίνακα έχει ήδη αυτό το όνομα."
+    },
+    "modules.isa.data_entry.common.edit_in_form_above": {
+      "en": "This element is still open in a form above: edit it there.",
+      "es": "Este elemento sigue abierto en un formulario más arriba: edítelo allí.",
+      "fr": "Cet élément est encore ouvert dans un formulaire ci-dessus : modifiez-le là.",
+      "de": "Dieses Element ist oben noch in einem Formular geöffnet: Bearbeiten Sie es dort.",
+      "lt": "Šis elementas dar atvertas formoje aukščiau: redaguokite jį ten.",
+      "pt": "Este elemento ainda está aberto num formulário acima: edite-o aí.",
+      "it": "Questo elemento è ancora aperto in un modulo sopra: modificalo lì.",
+      "no": "Dette elementet er fortsatt åpent i et skjema ovenfor: rediger det der.",
+      "el": "Αυτό το στοιχείο είναι ακόμη ανοιχτό σε μια φόρμα παραπάνω: επεξεργαστείτε το εκεί."
+    },
+    "modules.isa.data_entry.common.change_saved": {
+      "en": "Change saved",
+      "es": "Cambio guardado",
+      "fr": "Modification enregistrée",
+      "de": "Änderung gespeichert",
+      "lt": "Pakeitimas išsaugotas",
+      "pt": "Alteração guardada",
+      "it": "Modifica salvata",
+      "no": "Endring lagret",
+      "el": "Η αλλαγή αποθηκεύτηκε"
+    },
+    "modules.isa.data_entry.common.select_rows_to_delete": {
+      "en": "Select one or more rows in the table first.",
+      "es": "Seleccione primero una o más filas de la tabla.",
+      "fr": "Sélectionnez d'abord une ou plusieurs lignes du tableau.",
+      "de": "Wählen Sie zuerst eine oder mehrere Zeilen in der Tabelle aus.",
+      "lt": "Pirmiausia pažymėkite vieną ar daugiau lentelės eilučių.",
+      "pt": "Selecione primeiro uma ou mais linhas da tabela.",
+      "it": "Seleziona prima una o più righe della tabella.",
+      "no": "Velg først én eller flere rader i tabellen.",
+      "el": "Επιλέξτε πρώτα μία ή περισσότερες γραμμές του πίνακα."
+    },
+    "modules.isa.data_entry.common.confirm_delete_elements": {
+      "en": "Delete these elements? Their connections are removed too.",
+      "es": "¿Eliminar estos elementos? También se eliminan sus conexiones.",
+      "fr": "Supprimer ces éléments ? Leurs connexions sont aussi supprimées.",
+      "de": "Diese Elemente löschen? Ihre Verbindungen werden ebenfalls entfernt.",
+      "lt": "Ištrinti šiuos elementus? Jų ryšiai taip pat bus pašalinti.",
+      "pt": "Eliminar estes elementos? As suas ligações também são removidas.",
+      "it": "Eliminare questi elementi? Anche i loro collegamenti vengono rimossi.",
+      "no": "Slette disse elementene? Koblingene deres fjernes også.",
+      "el": "Διαγραφή αυτών των στοιχείων; Αφαιρούνται και οι συνδέσεις τους."
+    },
+    "modules.isa.data_entry.common.elements_deleted": {
+      "en": "Elements deleted:",
+      "es": "Elementos eliminados:",
+      "fr": "Éléments supprimés :",
+      "de": "Gelöschte Elemente:",
+      "lt": "Ištrinta elementų:",
+      "pt": "Elementos eliminados:",
+      "it": "Elementi eliminati:",
+      "no": "Slettede elementer:",
+      "el": "Διαγραμμένα στοιχεία:"
     }
   }
 }
