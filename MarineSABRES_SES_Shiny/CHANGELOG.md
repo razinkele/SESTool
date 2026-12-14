@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Network views: hovering an element highlights exactly what it is connected to.** The elements that affect it and the ones it affects are highlighted, one step each way, and every connection to a greyed-out element is greyed too. Before, arrows from a neighbour to unrelated elements stayed coloured and some unrelated elements kept their labels, so the highlight looked inconsistent (user feedback 2026-12-10). Applies to the CLD, the graphical SES view, the leverage, loop and simplification networks, and the HTML network export.
+
 ## [1.37.16] - 2026-12-08
 
 ### Fixed
