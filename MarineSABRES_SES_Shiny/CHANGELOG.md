@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **ISA Data Entry: Exercise 0 shows the loaded project's case information.** After loading a saved project the case study name, description, scope and stakeholders were kept but the form showed empty fields, so it looked as if nothing had been saved. The form now shows the saved values, or the project's own name and site when Exercise 0 was never filled in (user feedback 2026-12-14).
 
 ### Added
-- **ISA Data Entry: elements loaded from a project or an Excel file can be edited and deleted.** Double-click a cell in a "Current ..." table to correct a name, type or description; select rows and use "Delete selected" to remove elements together with their connections. ID and link columns stay fixed: links are changed in the forms or the connection matrix (user feedback 2026-12-10, 2026-12-14).
+- **ISA Data Entry: elements loaded from a project or an Excel file can be edited and deleted.** Double-click a cell in a "Current ..." table to correct a name, type or description, then click outside the cell to save; select rows and use "Delete selected" to remove elements together with their connections. ID and link columns stay fixed: links are changed in the forms or the connection matrix (user feedback 2026-12-10, 2026-12-14).
 
 ## [1.37.16] - 2026-12-08
 

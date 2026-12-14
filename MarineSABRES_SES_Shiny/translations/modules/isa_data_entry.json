@@ -4995,15 +4995,15 @@
       "el": "Κατάργηση προεπιλογής"
     },
     "modules.isa.data_entry.common.table_edit_hint": {
-      "en": "Double-click a cell to edit it (ID and link columns are fixed). Select rows to delete them.",
-      "es": "Haga doble clic en una celda para editarla (las columnas de ID y de vínculos son fijas). Seleccione filas para eliminarlas.",
-      "fr": "Double-cliquez sur une cellule pour la modifier (les colonnes ID et liens sont fixes). Sélectionnez des lignes pour les supprimer.",
-      "de": "Doppelklicken Sie auf eine Zelle, um sie zu bearbeiten (ID- und Verknüpfungsspalten sind fest). Wählen Sie Zeilen aus, um sie zu löschen.",
-      "lt": "Dukart spustelėkite langelį, kad jį redaguotumėte (ID ir ryšių stulpeliai nekeičiami). Pažymėkite eilutes, kad jas ištrintumėte.",
-      "pt": "Clique duas vezes numa célula para a editar (as colunas de ID e de ligações são fixas). Selecione linhas para as eliminar.",
-      "it": "Fai doppio clic su una cella per modificarla (le colonne ID e collegamenti sono fisse). Seleziona le righe per eliminarle.",
-      "no": "Dobbeltklikk på en celle for å redigere den (ID- og koblingskolonnene er faste). Velg rader for å slette dem.",
-      "el": "Κάντε διπλό κλικ σε ένα κελί για να το επεξεργαστείτε (οι στήλες ID και συνδέσεων είναι σταθερές). Επιλέξτε γραμμές για να τις διαγράψετε."
+      "en": "Double-click a cell to edit it, then click outside the cell to save (ID and link columns are fixed). Select rows to delete them.",
+      "es": "Haga doble clic en una celda para editarla y luego haga clic fuera de la celda para guardar (las columnas de ID y de vínculos son fijas). Seleccione filas para eliminarlas.",
+      "fr": "Double-cliquez sur une cellule pour la modifier, puis cliquez en dehors de la cellule pour enregistrer (les colonnes ID et liens sont fixes). Sélectionnez des lignes pour les supprimer.",
+      "de": "Doppelklicken Sie auf eine Zelle, um sie zu bearbeiten, und klicken Sie dann außerhalb der Zelle, um zu speichern (ID- und Verknüpfungsspalten sind fest). Wählen Sie Zeilen aus, um sie zu löschen.",
+      "lt": "Dukart spustelėkite langelį, kad jį redaguotumėte, tada spustelėkite už langelio ribų, kad išsaugotumėte (ID ir ryšių stulpeliai nekeičiami). Pažymėkite eilutes, kad jas ištrintumėte.",
+      "pt": "Clique duas vezes numa célula para a editar e depois clique fora da célula para guardar (as colunas de ID e de ligações são fixas). Selecione linhas para as eliminar.",
+      "it": "Fai doppio clic su una cella per modificarla, poi fai clic fuori dalla cella per salvare (le colonne ID e collegamenti sono fisse). Seleziona le righe per eliminarle.",
+      "no": "Dobbeltklikk på en celle for å redigere den, og klikk deretter utenfor cellen for å lagre (ID- og koblingskolonnene er faste). Velg rader for å slette dem.",
+      "el": "Κάντε διπλό κλικ σε ένα κελί για να το επεξεργαστείτε και μετά κάντε κλικ έξω από το κελί για αποθήκευση (οι στήλες ID και συνδέσεων είναι σταθερές). Επιλέξτε γραμμές για να τις διαγράψετε."
     },
     "modules.isa.data_entry.common.delete_selected": {
       "en": "Delete selected",
