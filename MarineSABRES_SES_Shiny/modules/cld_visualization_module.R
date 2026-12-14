@@ -376,6 +376,16 @@ cld_viz_ui <- function(id, i18n) {
           selected = 3,
           width = "100%"
         ),
+        # Context-dependent link: the sign may reverse with the situation
+        # (feedback 2026-12-14). The chosen sign is kept for analyses.
+        checkboxInput(
+          ns("edit_edge_context_dependent"),
+          i18n$t("modules.cld.visualization.context_dependent"),
+          value = FALSE,
+          width = "100%"
+        ),
+        tags$small(class = "form-text text-muted",
+                   i18n$t("modules.cld.visualization.context_dependent_help")),
         div(
           class = "popup-buttons",
           tags$button(
@@ -1308,6 +1318,8 @@ cld_viz_server <- function(id, project_data_reactive, i18n, event_bus = NULL,
       ))
       updateSelectInput(session, "edit_edge_strength", selected = pend$strength)
       updateSelectInput(session, "edit_edge_confidence", selected = as.character(pend$confidence))
+      updateCheckboxInput(session, "edit_edge_context_dependent",
+                          value = isTRUE(pend$context_dependent))
       shinyjs::show("edit_edge_modal_container")
     }
 
@@ -1429,7 +1441,9 @@ cld_viz_server <- function(id, project_data_reactive, i18n, event_bus = NULL,
         # the edge's own sign is preselected; an unknown edge starts unset
         polarity = if (has_row) read_polarity_pick(edge_row$polarity[1]) else NA_character_,
         strength = if (has_row && !is.na(edge_row$strength[1])) edge_row$strength[1] else "medium",
-        confidence = if (has_row && !is.na(edge_row$confidence[1])) edge_row$confidence[1] else 3L
+        confidence = if (has_row && !is.na(edge_row$confidence[1])) edge_row$confidence[1] else 3L,
+        context_dependent = has_row && "context_dependent" %in% names(edge_row) &&
+          isTRUE(edge_row$context_dependent[1])
       ))
     })
 
@@ -1448,6 +1462,7 @@ cld_viz_server <- function(id, project_data_reactive, i18n, event_bus = NULL,
         new_strength <- input$edit_edge_strength %||% pend$strength
         new_confidence <- suppressWarnings(as.integer(input$edit_edge_confidence %||% pend$confidence))
         if (length(new_confidence) != 1L || is.na(new_confidence)) new_confidence <- 3L
+        new_context <- isTRUE(input$edit_edge_context_dependent)
 
         debug_log(sprintf("Edge dialog confirmed (%s): polarity=%s, strength=%s, confidence=%d",
                           if (isTRUE(pend$is_new)) "new" else as.character(pend$id),
@@ -1466,6 +1481,7 @@ cld_viz_server <- function(id, project_data_reactive, i18n, event_bus = NULL,
           )
           new_edge$strength <- new_strength
           new_edge$confidence <- new_confidence
+          new_edge$context_dependent <- new_context
           new_edge$width <- edge_props$width
           new_edge$originalWidth <- edge_props$width
           old_ids <- rv$edges$id
@@ -1491,6 +1507,9 @@ cld_viz_server <- function(id, project_data_reactive, i18n, event_bus = NULL,
             rv$edges$polarity[edge_idx] <- new_polarity
             rv$edges$strength[edge_idx] <- new_strength
             rv$edges$confidence[edge_idx] <- new_confidence
+            # NA elsewhere: those edges' cells keep their own token
+            if (!"context_dependent" %in% names(rv$edges)) rv$edges$context_dependent <- NA
+            rv$edges$context_dependent[edge_idx] <- new_context
             rv$edges$color[edge_idx] <- edge_props$color
             rv$edges$width[edge_idx] <- edge_props$width
             rv$edges$label[edge_idx] <- new_polarity

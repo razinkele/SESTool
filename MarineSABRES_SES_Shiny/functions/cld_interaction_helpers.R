@@ -1081,6 +1081,10 @@ sync_cld_to_isa_data <- function(project_data) {
         cell <- paste0(pol, tolower(pick(edges, "strength", i, "medium")), ":",
                        normalize_confidence_level(pick(edges, "confidence", i, "3"), "3"))
       }
+      # Context-dependent flag: the edge row's value when it has one, else the
+      # cell keeps its own token
+      ctx <- if ("context_dependent" %in% names(edges)) edges$context_dependent[i] else NA
+      if (length(ctx) == 1L && !is.na(ctx)) cell <- set_connection_context_flag(cell, isTRUE(as.logical(ctx)))
       adj[[mat_name]][src_e, tgt_e] <- cell
     }
   }

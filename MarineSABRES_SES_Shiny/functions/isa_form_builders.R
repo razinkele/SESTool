@@ -858,6 +858,8 @@ apply_matrix_cell_edit <- function(am, ue, key, i, j, value) {
                  "modules.isa.data_entry.matrix.cell_invalid", value))
     }
     normalized <- paste0(conn$polarity, tolower(conn$strength), ":", conn$confidence)
+    # a typed ":ctx" (context-dependent link) is kept
+    normalized <- set_connection_context_flag(normalized, isTRUE(conn$context_dependent))
   }
   mat[i, j] <- normalized
   am[[key]] <- mat

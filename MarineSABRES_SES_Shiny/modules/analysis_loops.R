@@ -386,6 +386,7 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
     loop_data <- reactiveValues(
       loops = NULL,
       graph = NULL,
+      edges = NULL,   # create_edges_df() rows the loops were found in
       adjacency = NULL,
       detection_complete = FALSE
     )
@@ -635,6 +636,7 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
 
           loop_data$loops <- loop_info
           loop_data$graph <- g
+          loop_data$edges <- edges
           loop_data$all_loops <- all_loops
           loop_data$detection_complete <- TRUE
 
@@ -741,6 +743,7 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
                                             validate_dapsirwrm = !isTRUE(input$show_all_cycles))
 
       loop_data$loops <- loop_info
+      loop_data$edges <- edges
 
       # Update filter info display
       n_total <- attr(loop_info, "n_total") %||% 0
@@ -879,12 +882,25 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
 
       loop_row <- loop_data$loops[loop_data$loops$LoopID == input$selected_loop, ]
 
+      # A context-dependent link makes the loop's type hold only for the
+      # situation its sign was chosen for (feedback 2026-12-14)
+      ctx_note <- ""
+      if (nrow(loop_row) == 1 && !is.na(loop_row$NodeIDs)) {
+        ctx <- loop_context_dependent_links(strsplit(loop_row$NodeIDs, ",")[[1]], loop_data$edges)
+        if (nrow(ctx) > 0) {
+          ctx_note <- paste0(
+            "\n\n", i18n$t("modules.analysis.loops.prop_context_dependent"), " (", nrow(ctx), ")"
+          )
+        }
+      }
+
       paste0(
         i18n$t("modules.analysis.loops.prop_loop_id"), ": ", loop_row$LoopID, "\n",
         i18n$t("modules.analysis.loops.prop_type"), ": ", loop_row$Type, "\n",
         i18n$t("modules.analysis.loops.prop_polarity"), ": ", loop_row$Type, "\n",
         i18n$t("modules.analysis.loops.prop_length"), ": ", loop_row$Length, " ", i18n$t("modules.analysis.loops.elements_label"), "\n",
-        "\n", i18n$t("modules.analysis.loops.prop_path"), ":\n", loop_row$Elements
+        "\n", i18n$t("modules.analysis.loops.prop_path"), ":\n", loop_row$Elements,
+        ctx_note
       )
     })
 

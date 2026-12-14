@@ -527,6 +527,28 @@
       "it": "ID di elemento sconosciuti: %s",
       "no": "Ukjent(e) element-ID(er): %s",
       "el": "Άγνωστα αναγνωριστικά στοιχείων: %s"
+    },
+    "modules.cld.visualization.context_dependent": {
+      "en": "Context-dependent sign",
+      "es": "Signo dependiente del contexto",
+      "fr": "Signe dépendant du contexte",
+      "de": "Kontextabhängiges Vorzeichen",
+      "lt": "Nuo konteksto priklausantis ženklas",
+      "pt": "Sinal dependente do contexto",
+      "it": "Segno dipendente dal contesto",
+      "no": "Kontekstavhengig fortegn",
+      "el": "Πρόσημο εξαρτώμενο από το πλαίσιο"
+    },
+    "modules.cld.visualization.context_dependent_help": {
+      "en": "Tick if this connection can be reinforcing or opposing depending on the situation. Choose the sign of the usual case: analyses use it. The connection is shown with * and loops through it are flagged.",
+      "es": "Marque si esta conexión puede ser de refuerzo u opuesta según la situación. Elija el signo del caso habitual: los análisis lo utilizan. La conexión se muestra con * y se señalan los bucles que pasan por ella.",
+      "fr": "Cochez si cette connexion peut être de renforcement ou d'opposition selon la situation. Choisissez le signe du cas habituel : les analyses l'utilisent. La connexion est affichée avec * et les boucles qui la traversent sont signalées.",
+      "de": "Ankreuzen, wenn diese Verbindung je nach Situation verstärkend oder abschwächend sein kann. Wählen Sie das Vorzeichen des üblichen Falls: Die Analysen verwenden es. Die Verbindung wird mit * angezeigt, und Schleifen über sie werden markiert.",
+      "lt": "Pažymėkite, jei šis ryšys priklausomai nuo situacijos gali būti stiprinantis arba silpninantis. Pasirinkite įprasto atvejo ženklą: jį naudoja analizės. Ryšys rodomas su *, o per jį einančios kilpos pažymimos.",
+      "pt": "Marque se esta conexão pode ser de reforço ou de oposição conforme a situação. Escolha o sinal do caso habitual: as análises usam-no. A conexão é mostrada com * e os ciclos que passam por ela são assinalados.",
+      "it": "Selezionare se questa connessione può essere di rinforzo o di opposizione a seconda della situazione. Scegliere il segno del caso abituale: le analisi lo utilizzano. La connessione è mostrata con * e i cicli che la attraversano sono segnalati.",
+      "no": "Kryss av hvis denne tilkoblingen kan være forsterkende eller motvirkende avhengig av situasjonen. Velg fortegnet for det vanlige tilfellet: analysene bruker det. Tilkoblingen vises med *, og sløyfer gjennom den blir markert.",
+      "el": "Επιλέξτε αν αυτή η σύνδεση μπορεί να είναι ενισχυτική ή αντίθετη ανάλογα με την περίσταση. Επιλέξτε το πρόσημο της συνήθους περίπτωσης: το χρησιμοποιούν οι αναλύσεις. Η σύνδεση εμφανίζεται με * και οι βρόχοι που περνούν από αυτήν επισημαίνονται."
     }
   }
 }

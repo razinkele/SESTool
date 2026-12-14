@@ -660,6 +660,22 @@ AI_ISA_PROJECT_TABLES <- list(
   out
 }
 
+#' Cell the assistant writes over a project cell
+#'
+#' The assistant knows no context-dependent flag (":ctx", set in the diagram):
+#' a link it changes keeps the flag the project cell had. A removed link
+#' (empty new value) is removed.
+#' @param have the project's current cell; @param newv the assistant's cell
+#' @return the cell to store
+.ai_isa_keep_context_flag <- function(have, newv) {
+  if (length(newv) == 1L && !is.na(newv) && nzchar(newv) &&
+      length(have) == 1L && !is.na(have) && nzchar(have) &&
+      isTRUE(parse_connection_value(have)$context_dependent)) {
+    return(set_connection_context_flag(newv, TRUE))
+  }
+  newv
+}
+
 #' Merge the assistant's changes since it loaded the project into the project
 #'
 #' `base` is the assistant's state when it loaded the project
@@ -840,7 +856,7 @@ merge_into_project <- function(rv, current_data, base) {
     # (set in Standard Entry after the assistant loaded the project).
     have <- am[[mk]][sid, tid]
     if (!nzchar(oldv) && !is.na(have) && nzchar(have)) next
-    am[[mk]][sid, tid] <- newv
+    am[[mk]][sid, tid] <- .ai_isa_keep_context_flag(have, newv)
     ue[[mk]][sid, tid] <- TRUE
   }
   isa$adjacency_matrices <- am
