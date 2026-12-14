@@ -5103,6 +5103,17 @@
       "it": "Elementi eliminati:",
       "no": "Slettede elementer:",
       "el": "Διαγραμμένα στοιχεία:"
+    },
+    "modules.isa.data_entry.common.name_is_an_id": {
+      "en": "A name cannot be the same as an element ID.",
+      "es": "Un nombre no puede ser igual al ID de un elemento.",
+      "fr": "Un nom ne peut pas être identique à l'ID d'un élément.",
+      "de": "Ein Name darf nicht mit einer Element-ID übereinstimmen.",
+      "lt": "Pavadinimas negali sutapti su elemento ID.",
+      "pt": "Um nome não pode ser igual ao ID de um elemento.",
+      "it": "Un nome non può essere uguale all'ID di un elemento.",
+      "no": "Et navn kan ikke være det samme som en element-ID.",
+      "el": "Ένα όνομα δεν μπορεί να είναι ίδιο με το ID ενός στοιχείου."
     }
   }
 }

@@ -759,6 +759,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     })
 
     last_loaded_project_id <- NULL
+    ex0_project <- reactiveVal(NULL)   # Exercise 0 form follows the active project
     observeEvent(project_data_reactive()$project_id, {
       project <- project_data_reactive()
       pid <- project$project_id
@@ -781,6 +782,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
           removeNotification(ns("indicator_drift"), session = session)
         }
         last_loaded_project_id <<- pid
+        ex0_project(pid)
       }
       if (!is.null(project) && !is.null(project$data) && !is.null(project$data$isa_data)) {
         debug_log("Loading saved ISA data on project change", "ISA Module")
@@ -944,8 +946,14 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
       # the saved case info, else the project's own metadata. Re-renders when
       # case_info changes (load / Save Exercise 0); metadata is read isolated
       # so an unrelated project write does not wipe what the user is typing.
-      ex0 <- exercise0_values(isa_data$case_info,
-                              isolate(project_data_reactive()$data$metadata))
+      ex0_project()   # re-render on a real project change, even when case_info stays empty
+      pd0 <- isolate(project_data_reactive())
+      md <- if (is.list(pd0$data$metadata)) pd0$data$metadata else list()
+      # The project name lives at the project root; skip the untouched default
+      if (is.null(md$project_name) && !identical(pd0$project_name, "New Project")) {
+        md$project_name <- pd0$project_name
+      }
+      ex0 <- exercise0_values(isa_data$case_info, md)
       tagList(
         div(style = "display: flex; justify-content: space-between; align-items: center;",
           h4(i18n$t("modules.isa.data_entry.ex4.unfolding_complexity_and_impacts_on_welfare")),
@@ -1289,7 +1297,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         isa_data[[key]] <- res$df
         if (!is.null(res$renamed)) {
           rn <- rename_element_in_matrices(isa_data$adjacency_matrices, isa_data$user_edited_matrices,
-                                           prefix, res$renamed$old, res$renamed$new)
+                                           prefix, res$renamed$old, res$renamed$new,
+                                           ids = as.character(res$df[[element_id_col(res$df)]]))
           isa_data$adjacency_matrices   <- rn$am
           isa_data$user_edited_matrices <- rn$ue
         }
@@ -1329,7 +1338,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         elements <- lapply(isa_table_slots, function(k) isa_data[[k]])
         names(elements) <- unname(isa_table_slots)
         out <- delete_isa_elements(elements, key, ids,
-                                   isa_data$adjacency_matrices, isa_data$user_edited_matrices)
+                                   isa_data$adjacency_matrices, isa_data$user_edited_matrices,
+                                   cat = prefix)
         for (k in names(out$elements)) {
           if (!is.null(out$elements[[k]])) isa_data[[k]] <- out$elements[[k]]
         }
@@ -1346,6 +1356,22 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
           removeUI(selector = paste0("#", ns(paste0(prefix, "_panel_", rid))))
         }
         isa_data[[tracker]] <- setdiff(isa_data[[tracker]], out$removed_ids)
+        # Open Response forms link to other responses (R -> R): drop the
+        # deleted ones from their selects, or the next Save brings them back.
+        # Other categories' selects are refreshed by the linked_choice_targets
+        # observers below.
+        if (key == "responses") {
+          r_df <- isa_data$responses
+          r_ids <- if (is.data.frame(r_df) && nrow(r_df) > 0) as.character(r_df[[element_id_col(r_df)]]) else character(0)
+          r_nms <- if (length(r_ids)) as.character(r_df[[match("name", tolower(names(r_df)))]]) else character(0)
+          for (pid in live_panel_ids(input, "r", isa_data$r_panel_ids)) {
+            keep <- r_ids != pid
+            choices <- c("", if (any(keep)) paste0(r_ids[keep], ": ", r_nms[keep]))
+            input_id <- paste0("r_linkedr_", pid)
+            updateSelectInput(session, input_id, choices = choices,
+                              selected = relabel_linked_selection(input[[input_id]], choices))
+          }
+        }
         pending_delete(character(0))
         sync_to_project_data()
         debug_log(sprintf("Deleted %d %s from the table", length(out$removed_ids), key), "ISA Module")

@@ -124,7 +124,7 @@ test_that("deleting elements drops their rows, matrix rows/cols and links to the
              gb_d = matrix("+", 1, 1, dimnames = list("Fish catch", "D001")))
   ue <- list(es_gb = matrix(FALSE, 2, 2, dimnames = dimnames(am$es_gb)))
 
-  out <- delete_isa_elements(elements, "goods_benefits", "GB001", am, ue)
+  out <- delete_isa_elements(elements, "goods_benefits", "GB001", am, ue, cat = "gb")
 
   expect_equal(out$elements$goods_benefits$ID, "GB002")
   expect_equal(out$elements$ecosystem_services$LinkedGB, c("GB002", "GB002"))
@@ -139,4 +139,33 @@ test_that("deleting nothing changes nothing", {
   out <- delete_isa_elements(elements, "goods_benefits", character(0), list(), list())
   expect_identical(out$elements, elements)
   expect_length(out$removed_ids, 0)
+})
+
+# ---- review findings (PR #212) ---------------------------------------------
+
+test_that("a name equal to an element ID is refused", {
+  res <- apply_element_cell_edit(gb_df(), row = 1, col = 2, value = "gb002")
+  expect_false(res$ok)
+  expect_equal(res$error_key, "modules.isa.data_entry.common.name_is_an_id")
+})
+
+test_that("a rename never touches an ID-keyed axis, even if names look like IDs", {
+  m <- matrix("+", 1, 2, dimnames = list("ES001", c("GB001", "GB002")))
+  out <- rename_element_in_matrices(list(es_gb = m), list(), "gb", "GB002", "Tourism",
+                                    ids = c("GB001", "GB002"))
+  expect_identical(out$am$es_gb, m)
+  out2 <- rename_element_in_matrices(list(es_gb = m), list(), "gb", "Fish", "GB002",
+                                     ids = c("GB001", "GB002"))
+  expect_identical(out2$am$es_gb, m)
+})
+
+test_that("deleting by name prunes only the deleted category's axis", {
+  # name-keyed es_gb where an ES and a GB are both called "Fish"
+  m <- matrix(c("+", "+", "", "+"), 2, 2,
+              dimnames = list(c("Fish", "Beach"), c("Fish", "Tourism")))
+  gb <- data.frame(ID = c("GB001", "GB002"), Name = c("Fish", "Tourism"), stringsAsFactors = FALSE)
+  out <- delete_isa_elements(list(goods_benefits = gb), "goods_benefits", "GB001",
+                             list(es_gb = m), list(), cat = "gb")
+  expect_equal(colnames(out$am$es_gb), "Tourism")
+  expect_equal(rownames(out$am$es_gb), c("Fish", "Beach"))   # the ES "Fish" survives
 })

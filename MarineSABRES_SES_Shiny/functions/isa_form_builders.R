@@ -1073,6 +1073,12 @@ apply_element_cell_edit <- function(df, row, col, value) {
     if (!nzchar(value)) return(fail("modules.isa.data_entry.common.name_required"))
     others <- tolower(trimws(as.character(df[[col]][-row])))
     if (tolower(value) %in% others) return(fail("modules.isa.data_entry.common.name_duplicate"))
+    # A name equal to an element ID would be indistinguishable from that ID on
+    # a matrix axis (connections are keyed by ID, or by name after an import)
+    id_idx <- match("id", lc)
+    if (!is.na(id_idx) && tolower(value) %in% tolower(as.character(df[[id_idx]]))) {
+      return(fail("modules.isa.data_entry.common.name_is_an_id"))
+    }
     old <- as.character(df[[col]][row])
     if (!identical(old, value)) {
       id_col <- match("id", lc)
@@ -1093,7 +1099,10 @@ apply_element_cell_edit <- function(df, row, col, value) {
 #' never touched.
 #'
 #' @param cat category token used in matrix keys ("gb","es","mpf","p","a","d","r")
-rename_element_in_matrices <- function(am, ue, cat, old_name, new_name) {
+#' @param ids the category's element IDs: a name that equals one of them is
+#'   an ID on an ID-keyed axis, so nothing is renamed
+rename_element_in_matrices <- function(am, ue, cat, old_name, new_name, ids = character(0)) {
+  if (old_name %in% ids || new_name %in% ids) return(list(am = am, ue = ue))
   ren <- function(lst) {
     if (!is.list(lst)) return(lst)
     for (k in names(lst)) {
@@ -1119,7 +1128,7 @@ rename_element_in_matrices <- function(am, ue, cat, old_name, new_name) {
 #' @param data_key the category's slot in `elements`
 #' @param ids character vector of element IDs to delete
 #' @return list(elements, am, ue, removed_ids)
-delete_isa_elements <- function(elements, data_key, ids, am, ue) {
+delete_isa_elements <- function(elements, data_key, ids, am, ue, cat = NULL) {
   df <- elements[[data_key]]
   ids <- as.character(ids)
   if (length(ids) == 0 || !is.data.frame(df) || nrow(df) == 0) {
@@ -1132,9 +1141,28 @@ delete_isa_elements <- function(elements, data_key, ids, am, ue) {
   removed_names <- if (is.na(name_col)) character(0) else as.character(df[[name_col]][hit])
   elements[[data_key]] <- df[!hit, , drop = FALSE]
 
-  for (key in unique(c(removed_ids, removed_names))) {
+  # IDs are unique across categories (prefixed): prune them on any axis
+  for (key in removed_ids) {
     pr <- prune_element_from_matrices(am, ue, key)
     am <- pr$am; ue <- pr$ue
+  }
+  # Names (name-keyed imports) may repeat across categories: prune them only
+  # on this category's axis of each matrix
+  if (!is.null(cat) && length(removed_names) > 0) {
+    drop_names <- function(lst) {
+      if (!is.list(lst)) return(lst)
+      for (k in names(lst)) {
+        m <- lst[[k]]
+        if (!is.matrix(m)) next
+        parts <- strsplit(k, "_", fixed = TRUE)[[1]]
+        if (length(parts) != 2) next
+        keep_r <- if (parts[1] == cat && !is.null(rownames(m))) !rownames(m) %in% removed_names else rep(TRUE, nrow(m))
+        keep_c <- if (parts[2] == cat && !is.null(colnames(m))) !colnames(m) %in% removed_names else rep(TRUE, ncol(m))
+        if (!all(keep_r) || !all(keep_c)) lst[[k]] <- m[keep_r, keep_c, drop = FALSE]
+      }
+      lst
+    }
+    am <- drop_names(am); ue <- drop_names(ue)
   }
 
   for (k in names(elements)) {

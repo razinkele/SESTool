@@ -96,3 +96,56 @@ test_that("selected loaded elements are deleted with their connections and links
     expect_false("GB001" %in% session$getReturned()()$gb_panel_ids)
   })
 })
+
+test_that("Exercise 0 falls back to the project name at the project root", {
+  prj <- loaded_project()
+  prj$project_name <- "Klaipeda strait"
+  prj$data$isa_data$case_info <- NULL
+  pd <- shiny::reactiveVal(prj)
+  testServer(isa_data_entry_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n()), {
+    session$flushReact()
+    expect_match(output$exercise_0_content$html, 'value="Klaipeda strait"', fixed = TRUE)
+  })
+})
+
+test_that("Exercise 0 follows a switch between two projects without case info", {
+  a <- loaded_project(); a$project_name <- "Project A"; a$data$isa_data$case_info <- NULL
+  b <- a; b$project_id <- "tbl-edit-b"; b$project_name <- "Project B"
+  pd <- shiny::reactiveVal(a)
+  testServer(isa_data_entry_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n()), {
+    session$flushReact()
+    expect_match(output$exercise_0_content$html, 'value="Project A"', fixed = TRUE)
+    pd(b)
+    session$flushReact()
+    expect_match(output$exercise_0_content$html, 'value="Project B"', fixed = TRUE)
+  })
+})
+
+test_that("deleting a response drops it from an open response form's links", {
+  prj <- loaded_project()
+  prj$data$isa_data$responses <- data.frame(ID = "R001", Name = "Quota", stringsAsFactors = FALSE)
+  pd <- shiny::reactiveVal(prj)
+  msgs <- list()
+  # the test session refuses a replaced sendInputMessage: record the update calls
+  local_mocked_bindings(updateSelectInput = function(session, inputId, label = NULL,
+                                                     choices = NULL, selected = NULL) {
+    msgs[[inputId]] <<- list(choices = choices, value = selected)
+  }, .package = "shiny")
+  testServer(isa_data_entry_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n()), {
+    session$flushReact()
+    session$setInputs(add_response = 1)
+    r2 <- tail(session$getReturned()()$r_panel_ids, 1)
+    do.call(session$setInputs, setNames(list("Closure", "R001: Quota"),
+                                        paste0(c("r_name_", "r_linkedr_"), r2)))
+    r_rows <- isolate(pd())$data$isa_data$responses
+    session$setInputs(r_table_rows_selected = match("R001", r_rows[[match("id", tolower(names(r_rows)))]]))
+    session$setInputs(r_delete_selected = 1)
+    session$setInputs(r_delete_confirm = 1)
+    upd <- msgs[[paste0("r_linkedr_", r2)]]
+    expect_false(is.null(upd))
+    expect_false(any(grepl("R001", unlist(upd$value))))
+  })
+})
