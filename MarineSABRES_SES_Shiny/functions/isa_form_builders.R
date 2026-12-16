@@ -1008,12 +1008,21 @@ draw_loop_closure_diagram <- function(loops, drivers, goods_benefits, i18n) {
   pos_col <- if (exists("EDGE_COLORS")) EDGE_COLORS$reinforcing else "#80b8d7"
   neg_col <- if (exists("EDGE_COLORS")) EDGE_COLORS$opposing else "#dc131e"
   lwd_of <- c(weak = 1.2, medium = 2.4, strong = 3.8)
+  # The Add button allows the same pair more than once (e.g. one + and one -):
+  # give each copy its own parallel route so none hides another.
+  pair_key <- paste(loops$GBID, loops$DriverID, sep = "\r")
+  pair_n <- as.integer(table(pair_key)[pair_key])
+  pair_k <- stats::ave(seq_along(pair_key), pair_key, FUN = seq_along)
+  route_dy <- (pair_k - (pair_n + 1) / 2) * min(0.04, half_h)
+  route_y <- numeric(nrow(loops))
   for (i in seq_len(nrow(loops))) {
     eff <- as.character(loops$Effect[i])
     col <- if (identical(eff, "-")) neg_col else if (identical(eff, "+")) pos_col else "grey60"
     lwd <- lwd_of[as.character(loops$Strength[i])]
     if (is.na(lwd)) lwd <- 2
-    y0 <- gb_y[[as.character(loops$GBID[i])]]; y1 <- d_y[[as.character(loops$DriverID[i])]]
+    y0 <- gb_y[[as.character(loops$GBID[i])]] + route_dy[i]
+    y1 <- d_y[[as.character(loops$DriverID[i])]] + route_dy[i]
+    route_y[i] <- (y0 + y1) / 2
     graphics::arrows(x_gb + half_w, y0, x_d - half_w, y1, length = 0.12, angle = 22,
                      col = col, lwd = lwd)
     graphics::text((x_gb + x_d) / 2, (y0 + y1) / 2,
@@ -1033,7 +1042,8 @@ draw_loop_closure_diagram <- function(loops, drivers, goods_benefits, i18n) {
                    legend = c(i18n$t("common.choices.effect_positive"),
                               i18n$t("common.choices.effect_negative")))
 
-  invisible(list(n_links = nrow(loops), gb_ids = gb_ids, driver_ids = d_ids))
+  invisible(list(n_links = nrow(loops), gb_ids = gb_ids, driver_ids = d_ids,
+                 route_mid_y = route_y))
 }
 
 #' Exercise 6 "Current loop connections" table, for display.

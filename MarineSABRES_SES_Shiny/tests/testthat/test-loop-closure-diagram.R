@@ -41,6 +41,18 @@ test_that("links to removed elements are skipped, and nothing to draw shows the 
   expect_equal(draw_to_file(loops, drivers[0, ], gbs, make_test_i18n())$res$n_links, 0L)
 })
 
+test_that("the same pair added twice gets two separate arrows", {
+  twice <- rbind(loops, data.frame(DriverID = "D001", GBID = "GB001", Effect = "-",
+                                   Strength = "weak", Confidence = 2L, Mechanism = ""))
+  res <- draw_to_file(twice, drivers, gbs, make_test_i18n())$res
+  expect_equal(res$n_links, 3L)
+  same <- twice$DriverID == "D001" & twice$GBID == "GB001"
+  expect_equal(length(unique(round(res$route_mid_y[same], 6))), 2L)
+  # a pair with a single link keeps the straight route between the box centres
+  single <- draw_to_file(loops, drivers, gbs, make_test_i18n())$res
+  expect_equal(length(unique(round(single$route_mid_y, 6))), 2L)
+})
+
 test_that("Exercise 6 renders the real diagram, not the placeholder", {
   rel <- "modules/isa_data_entry_module.R"
   path <- Filter(file.exists, c(file.path(getwd(), "../..", rel), rel))[[1]]
