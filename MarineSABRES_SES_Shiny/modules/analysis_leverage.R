@@ -412,7 +412,7 @@ analysis_leverage_server <- function(id, project_data_reactive, i18n, event_bus 
         visNetwork(nodes, edges, width = "100%", height = PLOT_HEIGHT_XL) %>%
           visNodes(shape = "dot", font = list(size = 14)) %>%
           visEdges(arrows = "to", smooth = list(enabled = TRUE, type = "continuous")) %>%
-          visOptions(highlightNearest = list(enabled = TRUE, degree = 1, hover = TRUE), nodesIdSelection = FALSE) %>%
+          visOptions(highlightNearest = ses_highlight_nearest(), nodesIdSelection = FALSE) %>%
           visInteraction(navigationButtons = TRUE, hover = TRUE, tooltipDelay = 100) %>%
           visLayout(randomSeed = 42) %>%
           visPhysics(

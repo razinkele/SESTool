@@ -949,7 +949,7 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
 
       visNetwork(nodes_df, edges_df) %>%
         visEdges(smooth = list(enabled = TRUE, type = "curvedCW")) %>%
-        visOptions(highlightNearest = TRUE) %>%
+        visOptions(highlightNearest = ses_highlight_nearest(hover = FALSE)) %>%
         visLayout(randomSeed = 123) %>%
         vis_export_png_hd(name = "loop", label = i18n$t("common.buttons.download_png"))
     })

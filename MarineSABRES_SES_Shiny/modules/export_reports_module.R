@@ -429,7 +429,7 @@ export_reports_server <- function(id, project_data_reactive, i18n, event_bus = N
             viz <- visNetwork(nodes, edges, width = paste0(width, "px"), height = paste0(height, "px")) %>%
               visNodes(borderWidth = 2, font = list(size = 14)) %>%
               visEdges(arrows = "to", smooth = list(enabled = TRUE, type = "curvedCW")) %>%
-              visOptions(highlightNearest = list(enabled = TRUE, hover = TRUE), nodesIdSelection = TRUE) %>%
+              visOptions(highlightNearest = ses_highlight_nearest(), nodesIdSelection = TRUE) %>%
               visInteraction(navigationButtons = TRUE, hover = TRUE, zoomView = TRUE)
             # saveWidget wants a real .html path; write to a temp then copy to the
             # extension-less downloadHandler file.

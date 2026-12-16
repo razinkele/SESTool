@@ -1103,9 +1103,24 @@ apply_standard_styling <- function(visnet) {
     ) %>%
     # Options
     visOptions(
-      highlightNearest = list(enabled = TRUE, degree = 1, hover = TRUE),
+      highlightNearest = ses_highlight_nearest(),
       selectedBy = "group"
     )
+}
+
+#' highlightNearest options shared by every SES network view
+#'
+#' Hovering (or clicking) an element highlights the elements that affect it
+#' and the ones it affects, one step each way, and greys every connection with
+#' a greyed end (feedback 2026-12-10 "Highlights on the network"). visNetwork's
+#' default "all" algorithm kept arrows from a neighbour to a greyed element
+#' coloured, and its labelOnly ring showed labels on elements left grey.
+#'
+#' @param hover highlight on hover as well as on click
+#' @return list for visOptions(highlightNearest = )
+ses_highlight_nearest <- function(hover = TRUE) {
+  list(enabled = TRUE, hover = hover, algorithm = "hierarchical",
+       degree = list(from = 1, to = 1), labelOnly = FALSE)
 }
 
 #' Darken a color for borders
@@ -1202,11 +1217,7 @@ apply_graphical_ses_styling <- function(visnet) {
     visOptions(
       clickToUse = FALSE,
       manipulation = FALSE,  # Disable manual drag-to-connect
-      highlightNearest = list(
-        enabled = TRUE,
-        degree = 1,
-        hover = TRUE
-      ),
+      highlightNearest = ses_highlight_nearest(),
       nodesIdSelection = FALSE
     ) %>%
     visInteraction(
