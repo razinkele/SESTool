@@ -1160,6 +1160,16 @@ apply_hierarchical_layout <- function(visnet, direction = "DU",
       edgeMinimization = TRUE,
       parentCentralization = TRUE,
       sortMethod = "directed"
+    ) %>%
+    # Without this vis.js runs its default hierarchicalRepulsion physics with
+    # nodeDistance = 120, which pulls the elements of one level to ~120 apart
+    # whatever nodeSpacing says, so their names ran into each other (feedback
+    # 2026-12-16 "In visualization text is merging"). 170 keeps a 20-character
+    # wrapped label clear of its neighbour at the same zoom, without
+    # reshuffling the columns the way 250 did.
+    visPhysics(
+      solver = "hierarchicalRepulsion",
+      hierarchicalRepulsion = list(nodeDistance = 170)
     )
 }
 
