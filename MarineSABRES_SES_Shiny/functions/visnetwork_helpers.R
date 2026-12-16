@@ -1064,10 +1064,13 @@ apply_standard_styling <- function(visnet) {
                   border = darken_color(ELEMENT_COLORS[["Responses"]])),
       shape = ELEMENT_SHAPES[["Responses"]]
     ) %>%
-    # Legend - with main title styled to have top and left margin
+    # Legend - with main title styled to have top and left margin.
+    # zoom = FALSE: visLegend() leaves zoom on, so scrolling over the legend
+    # zoomed it with no way back to the fitted size (feedback 2026-12-16 "Legend").
     visLegend(
       width = 0.15,
       position = "right",
+      zoom = FALSE,
       main = list(text = "DAPSI(W)R(M)", style = "padding-top: 85px; padding-left: 35px; display: block;")
     ) %>%
     # Interaction options

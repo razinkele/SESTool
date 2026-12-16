@@ -187,7 +187,7 @@ setup_export_handlers <- function(input, output, session, project_data, i18n) {
             hover = TRUE,
             zoomView = TRUE
           ) %>%
-          visLegend(width = 0.1, position = "right")
+          visLegend(width = 0.1, position = "right", zoom = FALSE)
 
         visSave(viz, file)
 
