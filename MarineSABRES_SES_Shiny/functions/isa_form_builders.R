@@ -951,58 +951,6 @@ saved_isa_has_elements <- function(saved) {
   }, logical(1)))
 }
 
-#' Exercise 6 "Current loop connections" table, for display.
-#'
-#' Each connection shows both elements as "code: name" (feedback P44: codes
-#' alone were hard to read); a code whose element no longer exists is shown on
-#' its own. Headers and values are translated.
-#' @param loops data.frame with DriverID, GBID, Effect, Strength, Confidence
-#' @param drivers,goods_benefits element tables with ID and Name
-#' @param i18n translator with $t()
-#' @return data.frame, one row per connection, in the same order as `loops`
-format_loop_connections_table <- function(loops, drivers, goods_benefits, i18n) {
-  label_for <- function(ids, tbl) {
-    ids <- as.character(ids)
-    nm <- if (is.data.frame(tbl) && nrow(tbl) > 0) {
-      as.character(tbl$Name)[match(ids, as.character(tbl$ID))]
-    } else {
-      rep(NA_character_, length(ids))
-    }
-    ifelse(is.na(nm) | !nzchar(nm), ids, paste0(ids, ": ", nm))
-  }
-  n <- if (is.data.frame(loops)) nrow(loops) else 0L
-  if (n == 0) {
-    loops <- data.frame(DriverID = character(), GBID = character(), Effect = character(),
-                        Strength = character(), Confidence = integer(),
-                        stringsAsFactors = FALSE)
-  }
-  tr <- function(keys) vapply(keys, function(k) {
-    if (is.na(k)) "" else as.character(i18n$t(k))
-  }, character(1), USE.NAMES = FALSE)
-  effect_key <- c("+" = "common.choices.effect_positive",
-                  "-" = "common.choices.effect_negative")[as.character(loops$Effect)]
-  strength_key <- c(weak = "common.labels.weak", medium = "common.labels.medium",
-                    strong = "common.labels.strong")[as.character(loops$Strength)]
-  conf_key <- c("common.labels.very_low", "common.labels.low", "common.labels.medium",
-                "common.labels.high", "common.labels.very_high")[
-                  suppressWarnings(as.integer(loops$Confidence))]
-  connection <- if (n == 0) character() else
-    # the direction the link is saved in: Goods & Benefits -> Driver (matrix gb_d)
-    paste0(label_for(loops$GBID, goods_benefits), " \u2192 ", label_for(loops$DriverID, drivers))
-  out <- data.frame(
-    connection,
-    tr(unname(effect_key)),
-    ifelse(is.na(strength_key), as.character(loops$Strength), tr(unname(strength_key))),
-    tr(conf_key),
-    stringsAsFactors = FALSE
-  )
-  names(out) <- c(i18n$t("modules.cld.visualization.connection"),
-                  i18n$t("modules.isa.data_entry.common.effect"),
-                  sub("\\s*:\\s*$", "",i18n$t("modules.isa.data_entry.common.strength")),
-                  i18n$t("modules.isa.data_entry.common.confidence_level"))
-  out
-}
-
 #' Draw the Exercise 6 loop closure diagram (Goods & Benefits -> Drivers)
 #'
 #' Base-graphics diagram of the closing-loop links listed in the Exercise 6
@@ -1086,4 +1034,56 @@ draw_loop_closure_diagram <- function(loops, drivers, goods_benefits, i18n) {
                               i18n$t("common.choices.effect_negative")))
 
   invisible(list(n_links = nrow(loops), gb_ids = gb_ids, driver_ids = d_ids))
+}
+
+#' Exercise 6 "Current loop connections" table, for display.
+#'
+#' Each connection shows both elements as "code: name" (feedback P44: codes
+#' alone were hard to read); a code whose element no longer exists is shown on
+#' its own. Headers and values are translated.
+#' @param loops data.frame with DriverID, GBID, Effect, Strength, Confidence
+#' @param drivers,goods_benefits element tables with ID and Name
+#' @param i18n translator with $t()
+#' @return data.frame, one row per connection, in the same order as `loops`
+format_loop_connections_table <- function(loops, drivers, goods_benefits, i18n) {
+  label_for <- function(ids, tbl) {
+    ids <- as.character(ids)
+    nm <- if (is.data.frame(tbl) && nrow(tbl) > 0) {
+      as.character(tbl$Name)[match(ids, as.character(tbl$ID))]
+    } else {
+      rep(NA_character_, length(ids))
+    }
+    ifelse(is.na(nm) | !nzchar(nm), ids, paste0(ids, ": ", nm))
+  }
+  n <- if (is.data.frame(loops)) nrow(loops) else 0L
+  if (n == 0) {
+    loops <- data.frame(DriverID = character(), GBID = character(), Effect = character(),
+                        Strength = character(), Confidence = integer(),
+                        stringsAsFactors = FALSE)
+  }
+  tr <- function(keys) vapply(keys, function(k) {
+    if (is.na(k)) "" else as.character(i18n$t(k))
+  }, character(1), USE.NAMES = FALSE)
+  effect_key <- c("+" = "common.choices.effect_positive",
+                  "-" = "common.choices.effect_negative")[as.character(loops$Effect)]
+  strength_key <- c(weak = "common.labels.weak", medium = "common.labels.medium",
+                    strong = "common.labels.strong")[as.character(loops$Strength)]
+  conf_key <- c("common.labels.very_low", "common.labels.low", "common.labels.medium",
+                "common.labels.high", "common.labels.very_high")[
+                  suppressWarnings(as.integer(loops$Confidence))]
+  connection <- if (n == 0) character() else
+    # the direction the link is saved in: Goods & Benefits -> Driver (matrix gb_d)
+    paste0(label_for(loops$GBID, goods_benefits), " \u2192 ", label_for(loops$DriverID, drivers))
+  out <- data.frame(
+    connection,
+    tr(unname(effect_key)),
+    ifelse(is.na(strength_key), as.character(loops$Strength), tr(unname(strength_key))),
+    tr(conf_key),
+    stringsAsFactors = FALSE
+  )
+  names(out) <- c(i18n$t("modules.cld.visualization.connection"),
+                  i18n$t("modules.isa.data_entry.common.effect"),
+                  sub("\\s*:\\s*$", "",i18n$t("modules.isa.data_entry.common.strength")),
+                  i18n$t("modules.isa.data_entry.common.confidence_level"))
+  out
 }
