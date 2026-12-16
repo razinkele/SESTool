@@ -759,6 +759,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     })
 
     last_loaded_project_id <- NULL
+    ex0_project <- reactiveVal(NULL)   # Exercise 0 form follows the active project
     observeEvent(project_data_reactive()$project_id, {
       project <- project_data_reactive()
       pid <- project$project_id
@@ -781,6 +782,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
           removeNotification(ns("indicator_drift"), session = session)
         }
         last_loaded_project_id <<- pid
+        ex0_project(pid)
       }
       if (!is.null(project) && !is.null(project$data) && !is.null(project$data$isa_data)) {
         debug_log("Loading saved ISA data on project change", "ISA Module")
@@ -940,6 +942,18 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
 
     # Render Exercise 0 content ----
     output$exercise_0_content <- renderUI({
+      # Show what the project already holds (feedback 2026-12-14 "No data"):
+      # the saved case info, else the project's own metadata. Re-renders when
+      # case_info changes (load / Save Exercise 0); metadata is read isolated
+      # so an unrelated project write does not wipe what the user is typing.
+      ex0_project()   # re-render on a real project change, even when case_info stays empty
+      pd0 <- isolate(project_data_reactive())
+      md <- if (is.list(pd0$data$metadata)) pd0$data$metadata else list()
+      # The project name lives at the project root; skip the untouched default
+      if (is.null(md$project_name) && !identical(pd0$project_name, "New Project")) {
+        md$project_name <- pd0$project_name
+      }
+      ex0 <- exercise0_values(isa_data$case_info, md)
       tagList(
         div(style = "display: flex; justify-content: space-between; align-items: center;",
           h4(i18n$t("modules.isa.data_entry.ex4.unfolding_complexity_and_impacts_on_welfare")),
@@ -955,19 +969,19 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(6,
             h5(i18n$t("modules.isa.data_entry.common.case_study_context")),
-            textInput(ns("case_name"), i18n$t("common.labels.case_study_name"), placeholder = i18n$t("modules.isa.data_entry.common.eg_baltic_sea_fisheries")),
-            textAreaInput(ns("case_description"), i18n$t("common.labels.brief_description"),
+            textInput(ns("case_name"), i18n$t("common.labels.case_study_name"), value = ex0$name, placeholder = i18n$t("modules.isa.data_entry.common.eg_baltic_sea_fisheries")),
+            textAreaInput(ns("case_description"), i18n$t("common.labels.brief_description"), value = ex0$description,
                          placeholder = i18n$t("modules.isa.data_entry.common.describe_your_marine_case_study_context"),
                          rows = 4),
-            textInput(ns("geographic_scope"), i18n$t("modules.isa.data_entry.common.geographic_scope"), placeholder = i18n$t("modules.isa.data_entry.common.eg_baltic_sea_north_atlantic")),
-            textInput(ns("temporal_scope"), i18n$t("modules.isa.data_entry.common.temporal_scope"), placeholder = i18n$t("modules.isa.data_entry.common.eg_2000_2024"))
+            textInput(ns("geographic_scope"), i18n$t("modules.isa.data_entry.common.geographic_scope"), value = ex0$geographic_scope, placeholder = i18n$t("modules.isa.data_entry.common.eg_baltic_sea_north_atlantic")),
+            textInput(ns("temporal_scope"), i18n$t("modules.isa.data_entry.common.temporal_scope"), value = ex0$temporal_scope, placeholder = i18n$t("modules.isa.data_entry.common.eg_2000_2024"))
           ),
           column(6,
             h5(i18n$t("modules.isa.data_entry.common.initial_complexity_mapping")),
-            textAreaInput(ns("welfare_impacts"), i18n$t("modules.isa.data_entry.ex4.identified_welfare_impacts"),
+            textAreaInput(ns("welfare_impacts"), i18n$t("modules.isa.data_entry.ex4.identified_welfare_impacts"), value = ex0$welfare_impacts,
                          placeholder = i18n$t("modules.isa.data_entry.welfare_impacts_prompt"),
                          rows = 4),
-            textAreaInput(ns("key_stakeholders"), i18n$t("modules.isa.data_entry.common.key_stakeholders"),
+            textAreaInput(ns("key_stakeholders"), i18n$t("modules.isa.data_entry.common.key_stakeholders"), value = ex0$key_stakeholders,
                          placeholder = i18n$t("modules.isa.data_entry.common.who_is_affected_who_makes_decisions"),
                          rows = 4)
           )
@@ -1002,7 +1016,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.ex789.current_goods_and_benefits")),
-            DTOutput(ns("gb_table"))
+            DTOutput(ns("gb_table")),
+            element_table_tools_ui(ns, "gb", i18n)
           )
         ),
 
@@ -1035,7 +1050,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.ex789.current_ecosystem_services")),
-            DTOutput(ns("es_table"))
+            DTOutput(ns("es_table")),
+            element_table_tools_ui(ns, "es", i18n)
           )
         ),
 
@@ -1068,7 +1084,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.common.current_marine_processes")),
-            DTOutput(ns("mpf_table"))
+            DTOutput(ns("mpf_table")),
+            element_table_tools_ui(ns, "mpf", i18n)
           )
         ),
 
@@ -1101,7 +1118,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.common.current_pressures")),
-            DTOutput(ns("p_table"))
+            DTOutput(ns("p_table")),
+            element_table_tools_ui(ns, "p", i18n)
           )
         ),
 
@@ -1134,7 +1152,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.common.current_activities")),
-            DTOutput(ns("a_table"))
+            DTOutput(ns("a_table")),
+            element_table_tools_ui(ns, "a", i18n)
           )
         ),
 
@@ -1167,7 +1186,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
         fluidRow(
           column(12,
             h5(i18n$t("modules.isa.data_entry.ex1.current_drivers")),
-            DTOutput(ns("d_table"))
+            DTOutput(ns("d_table")),
+            element_table_tools_ui(ns, "d", i18n)
           )
         ),
 
@@ -1222,12 +1242,142 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
                      class = "btn-primary"),
         actionButton(ns("save_responses"), i18n$t("modules.isa.data_entry.responses.save"),
                      class = "btn-success"),
-        DT::DTOutput(ns("r_table"))
+        DT::DTOutput(ns("r_table")),
+            element_table_tools_ui(ns, "r", i18n)
       )
     })
 
     output$r_table <- DT::renderDT({
-      DT::datatable(isa_data$responses, options = list(pageLength = 10), rownames = FALSE)
+      render_element_table(isa_data$responses)
+    })
+
+    # Editable element tables (feedback 2026-12-10 "Not possible to edit",
+    # 2026-12-14 "No data") ----
+    # Loaded/imported elements have no form panels, so the "Current ..." table
+    # is where they are corrected: cells edit in place (ID and Linked* stay
+    # locked: links go through the forms / connection matrix) and selected
+    # rows can be deleted. Elements still open in a form above are edited
+    # there, so a later Save of the form cannot overwrite a table edit.
+    table_refresh <- reactiveVal(0)
+    render_element_table <- function(df) {
+      table_refresh()   # bumped to re-draw a refused edit back to its old value
+      if (!is.data.frame(df) || ncol(df) == 0) {
+        return(DT::datatable(data.frame(), rownames = FALSE, options = list(pageLength = 10)))
+      }
+      DT::datatable(df, rownames = FALSE, selection = "multiple",
+                    options = list(pageLength = 10),
+                    editable = list(target = "cell",
+                                    disable = list(columns = isa_table_locked_cols(names(df)) - 1L)))
+    }
+    isa_table_slots <- c(gb = "goods_benefits", es = "ecosystem_services",
+                         mpf = "marine_processes", p = "pressures",
+                         a = "activities", d = "drivers", r = "responses")
+    element_id_col <- function(df) match("id", tolower(names(df)))
+
+    for (slot_prefix in names(isa_table_slots)) local({
+      prefix <- slot_prefix
+      key <- isa_table_slots[[prefix]]
+      tracker <- paste0(prefix, "_panel_ids")
+      pending_delete <- reactiveVal(character(0))
+
+      observeEvent(input[[paste0(prefix, "_table_cell_edit")]], {
+        info <- input[[paste0(prefix, "_table_cell_edit")]]
+        df <- isa_data[[key]]
+        refuse <- function(msg_key) {
+          showNotification(i18n$t(msg_key), type = "warning")
+          table_refresh(table_refresh() + 1)
+        }
+        if (!is.data.frame(df) || info$row < 1 || info$row > nrow(df)) return(refuse("modules.isa.data_entry.common.cell_not_editable"))
+        row_id <- as.character(df[[element_id_col(df)]][info$row])
+        if (row_id %in% live_panel_ids(input, prefix, isa_data[[tracker]])) {
+          return(refuse("modules.isa.data_entry.common.edit_in_form_above"))
+        }
+        res <- apply_element_cell_edit(df, info$row, info$col + 1L, info$value)
+        if (!isTRUE(res$ok)) return(refuse(res$error_key))
+        isa_data[[key]] <- res$df
+        if (!is.null(res$renamed)) {
+          rn <- rename_element_in_matrices(isa_data$adjacency_matrices, isa_data$user_edited_matrices,
+                                           prefix, res$renamed$old, res$renamed$new,
+                                           ids = as.character(res$df[[element_id_col(res$df)]]))
+          isa_data$adjacency_matrices   <- rn$am
+          isa_data$user_edited_matrices <- rn$ue
+        }
+        sync_to_project_data()
+        debug_log(sprintf("Table edit: %s row %d col %d", key, info$row, info$col + 1L), "ISA Module")
+        showNotification(i18n$t("modules.isa.data_entry.common.change_saved"), type = "message", duration = 2)
+      }, ignoreInit = TRUE)
+
+      observeEvent(input[[paste0(prefix, "_delete_selected")]], {
+        df <- isa_data[[key]]
+        sel <- input[[paste0(prefix, "_table_rows_selected")]]
+        if (!is.data.frame(df) || length(sel) == 0) {
+          showNotification(i18n$t("modules.isa.data_entry.common.select_rows_to_delete"), type = "warning")
+          return()
+        }
+        sel <- sel[sel >= 1 & sel <= nrow(df)]
+        ids <- as.character(df[[element_id_col(df)]][sel])
+        names_sel <- as.character(df[[match("name", tolower(names(df)))]][sel])
+        pending_delete(ids)
+        showModal(modalDialog(
+          title = i18n$t("modules.isa.data_entry.common.delete_selected"),
+          p(i18n$t("modules.isa.data_entry.common.confirm_delete_elements")),
+          tags$ul(lapply(paste0(ids, ": ", names_sel), tags$li)),
+          footer = tagList(
+            modalButton(i18n$t("common.buttons.cancel")),
+            actionButton(ns(paste0(prefix, "_delete_confirm")), i18n$t("common.buttons.delete"),
+                         class = "btn-danger")
+          ),
+          easyClose = TRUE
+        ))
+      }, ignoreInit = TRUE)
+
+      observeEvent(input[[paste0(prefix, "_delete_confirm")]], {
+        ids <- pending_delete()
+        removeModal()
+        if (length(ids) == 0) return()
+        elements <- lapply(isa_table_slots, function(k) isa_data[[k]])
+        names(elements) <- unname(isa_table_slots)
+        out <- delete_isa_elements(elements, key, ids,
+                                   isa_data$adjacency_matrices, isa_data$user_edited_matrices,
+                                   cat = prefix)
+        for (k in names(out$elements)) {
+          if (!is.null(out$elements[[k]])) isa_data[[k]] <- out$elements[[k]]
+        }
+        isa_data$adjacency_matrices   <- out$am
+        isa_data$user_edited_matrices <- out$ue
+        # Exercise 6 loop links point at GB / Drivers by ID
+        lc <- isa_data$loop_connections
+        if (is.data.frame(lc) && nrow(lc) > 0) {
+          drop <- (if ("GBID" %in% names(lc)) lc$GBID %in% out$removed_ids else FALSE) |
+                  (if ("DriverID" %in% names(lc)) lc$DriverID %in% out$removed_ids else FALSE)
+          isa_data$loop_connections <- lc[!drop, , drop = FALSE]
+        }
+        for (rid in intersect(out$removed_ids, isa_data[[tracker]])) {
+          removeUI(selector = paste0("#", ns(paste0(prefix, "_panel_", rid))))
+        }
+        isa_data[[tracker]] <- setdiff(isa_data[[tracker]], out$removed_ids)
+        # Open Response forms link to other responses (R -> R): drop the
+        # deleted ones from their selects, or the next Save brings them back.
+        # Other categories' selects are refreshed by the linked_choice_targets
+        # observers below.
+        if (key == "responses") {
+          r_df <- isa_data$responses
+          r_ids <- if (is.data.frame(r_df) && nrow(r_df) > 0) as.character(r_df[[element_id_col(r_df)]]) else character(0)
+          r_nms <- if (length(r_ids)) as.character(r_df[[match("name", tolower(names(r_df)))]]) else character(0)
+          for (pid in live_panel_ids(input, "r", isa_data$r_panel_ids)) {
+            keep <- r_ids != pid
+            choices <- c("", if (any(keep)) paste0(r_ids[keep], ": ", r_nms[keep]))
+            input_id <- paste0("r_linkedr_", pid)
+            updateSelectInput(session, input_id, choices = choices,
+                              selected = relabel_linked_selection(input[[input_id]], choices))
+          }
+        }
+        pending_delete(character(0))
+        sync_to_project_data()
+        debug_log(sprintf("Deleted %d %s from the table", length(out$removed_ids), key), "ISA Module")
+        showNotification(paste(i18n$t("modules.isa.data_entry.common.elements_deleted"),
+                               length(out$removed_ids)), type = "message")
+      }, ignoreInit = TRUE)
     })
 
     # Render Exercises 7-9 content ----
@@ -1534,7 +1684,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     })
 
     output$gb_table <- renderDT({
-      datatable(isa_data$goods_benefits, options = list(pageLength = 10), rownames = FALSE)
+      render_element_table(isa_data$goods_benefits)
     })
 
     observeEvent(input$save_ex1, {
@@ -1587,7 +1737,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     })
 
     output$es_table <- renderDT({
-      datatable(isa_data$ecosystem_services, options = list(pageLength = 10), rownames = FALSE)
+      render_element_table(isa_data$ecosystem_services)
     })
 
     observeEvent(input$save_ex2a, {
@@ -1642,7 +1792,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     })
 
     output$mpf_table <- renderDT({
-      datatable(isa_data$marine_processes, options = list(pageLength = 10), rownames = FALSE)
+      render_element_table(isa_data$marine_processes)
     })
 
     observeEvent(input$save_ex2b, {
@@ -1681,7 +1831,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     })
 
     output$p_table <- renderDT({
-      datatable(isa_data$pressures, options = list(pageLength = 10), rownames = FALSE)
+      render_element_table(isa_data$pressures)
     })
 
     observeEvent(input$save_ex3, {
@@ -1720,7 +1870,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     })
 
     output$a_table <- renderDT({
-      datatable(isa_data$activities, options = list(pageLength = 10), rownames = FALSE)
+      render_element_table(isa_data$activities)
     })
 
     observeEvent(input$save_ex4, {
@@ -1759,7 +1909,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     })
 
     output$d_table <- renderDT({
-      datatable(isa_data$drivers, options = list(pageLength = 10), rownames = FALSE)
+      render_element_table(isa_data$drivers)
     })
 
     observeEvent(input$save_ex5, {

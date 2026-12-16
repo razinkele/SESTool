@@ -1002,3 +1002,193 @@ format_loop_connections_table <- function(loops, drivers, goods_benefits, i18n) 
                   i18n$t("modules.isa.data_entry.common.confidence_level"))
   out
 }
+
+# ============================================================================
+# EDITABLE ELEMENT TABLES + EXERCISE 0 PRE-FILL
+# (user feedback 2026-12-10 "Not possible to edit", 2026-12-14 "No data")
+# ============================================================================
+# Elements adopted from a project load / import have no form panels, so their
+# only on-screen form is the "Current ..." table under each exercise. These
+# pure helpers let that table be edited in place and rows be deleted, and let
+# Exercise 0 show what the project already holds.
+
+#' Values for the Exercise 0 form: the saved case info, else project metadata
+#'
+#' @param case_info list saved by Save Exercise 0 (may be NULL / empty)
+#' @param metadata project_data$data$metadata (may be NULL)
+#' @return named list of six single strings ("" when unknown)
+exercise0_values <- function(case_info, metadata = NULL) {
+  str1 <- function(x) {
+    if (is.null(x) || length(x) == 0 || is.list(x)) return("")
+    x <- as.character(x[[1]])
+    if (is.na(x)) "" else x
+  }
+  pick <- function(...) {
+    for (v in list(...)) { s <- str1(v); if (nzchar(s)) return(s) }
+    ""
+  }
+  ci <- if (is.list(case_info)) case_info else list()
+  md <- if (is.list(metadata)) metadata else list()
+  list(
+    name             = pick(ci$name, md$project_name),
+    description      = pick(ci$description, md$focal_issue, md$main_issue),
+    geographic_scope = pick(ci$geographic_scope, md$da_site, md$regional_sea),
+    temporal_scope   = pick(ci$temporal_scope),
+    welfare_impacts  = pick(ci$welfare_impacts),
+    key_stakeholders = pick(ci$key_stakeholders)
+  )
+}
+
+#' 1-based indices of element-table columns that must not be edited in place
+#'
+#' ID (the key every matrix and link uses), the Linked* columns (links are
+#' edited through the forms / the connection matrix, which keep the matrices
+#' in step) and registry provenance columns.
+isa_table_locked_cols <- function(col_names) {
+  lc <- tolower(col_names)
+  which(lc == "id" | startsWith(lc, "linked") | startsWith(lc, "registry_"))
+}
+
+#' Apply one DataTables cell edit to an element frame
+#'
+#' @param df element data.frame (TitleCase or lowercased columns)
+#' @param row 1-based row index
+#' @param col 1-based column index (DT's 0-based info$col + 1 with rownames = FALSE)
+#' @param value the new cell text
+#' @return list(ok, df, error_key, renamed) — `renamed` is
+#'   list(id, old, new) when the Name changed, else NULL. On refusal `df` is
+#'   returned unchanged.
+apply_element_cell_edit <- function(df, row, col, value) {
+  fail <- function(key) list(ok = FALSE, df = df, error_key = key, renamed = NULL)
+  if (!is.data.frame(df) || row < 1 || row > nrow(df) || col < 1 || col > ncol(df)) {
+    return(fail("modules.isa.data_entry.common.cell_not_editable"))
+  }
+  if (col %in% isa_table_locked_cols(names(df))) {
+    return(fail("modules.isa.data_entry.common.cell_not_editable"))
+  }
+  value <- trimws(as.character(value %||% ""))
+  lc <- tolower(names(df))
+  renamed <- NULL
+  if (lc[col] == "name") {
+    if (!nzchar(value)) return(fail("modules.isa.data_entry.common.name_required"))
+    others <- tolower(trimws(as.character(df[[col]][-row])))
+    if (tolower(value) %in% others) return(fail("modules.isa.data_entry.common.name_duplicate"))
+    # A name equal to an element ID would be indistinguishable from that ID on
+    # a matrix axis (connections are keyed by ID, or by name after an import)
+    id_idx <- match("id", lc)
+    if (!is.na(id_idx) && tolower(value) %in% tolower(as.character(df[[id_idx]]))) {
+      return(fail("modules.isa.data_entry.common.name_is_an_id"))
+    }
+    old <- as.character(df[[col]][row])
+    if (!identical(old, value)) {
+      id_col <- match("id", lc)
+      renamed <- list(id = if (is.na(id_col)) NA_character_ else as.character(df[[id_col]][row]),
+                      old = old, new = value)
+    }
+  }
+  df[[col]][row] <- if (is.numeric(df[[col]])) suppressWarnings(as.numeric(value)) else value
+  list(ok = TRUE, df = df, error_key = NULL, renamed = renamed)
+}
+
+#' Follow an element rename into NAME-keyed matrices
+#'
+#' Matrices built by the Standard Entry are keyed by element ID and need no
+#' change; matrices from an Excel import can be keyed by name. Only the side
+#' of each matrix that belongs to `cat` (the matrix key is SOURCE_TARGET,
+#' e.g. "es_gb") is renamed, so a same-named element of another category is
+#' never touched.
+#'
+#' @param cat category token used in matrix keys ("gb","es","mpf","p","a","d","r")
+#' @param ids the category's element IDs: a name that equals one of them is
+#'   an ID on an ID-keyed axis, so nothing is renamed
+rename_element_in_matrices <- function(am, ue, cat, old_name, new_name, ids = character(0)) {
+  if (old_name %in% ids || new_name %in% ids) return(list(am = am, ue = ue))
+  ren <- function(lst) {
+    if (!is.list(lst)) return(lst)
+    for (k in names(lst)) {
+      m <- lst[[k]]
+      if (!is.matrix(m)) next
+      parts <- strsplit(k, "_", fixed = TRUE)[[1]]
+      if (length(parts) != 2) next
+      if (parts[1] == cat && !is.null(rownames(m))) rownames(m)[rownames(m) == old_name] <- new_name
+      if (parts[2] == cat && !is.null(colnames(m))) colnames(m)[colnames(m) == old_name] <- new_name
+      lst[[k]] <- m
+    }
+    lst
+  }
+  list(am = ren(am), ue = ren(ue))
+}
+
+#' Delete elements of one category everywhere they are referenced
+#'
+#' Drops the rows, their row/column in every matrix (by ID, and by name for
+#' name-keyed imports) and their ID from every other frame's Linked* columns.
+#'
+#' @param elements named list of element frames (goods_benefits, ...)
+#' @param data_key the category's slot in `elements`
+#' @param ids character vector of element IDs to delete
+#' @return list(elements, am, ue, removed_ids)
+delete_isa_elements <- function(elements, data_key, ids, am, ue, cat = NULL) {
+  df <- elements[[data_key]]
+  ids <- as.character(ids)
+  if (length(ids) == 0 || !is.data.frame(df) || nrow(df) == 0) {
+    return(list(elements = elements, am = am, ue = ue, removed_ids = character(0)))
+  }
+  lc <- tolower(names(df))
+  id_col <- match("id", lc); name_col <- match("name", lc)
+  hit <- as.character(df[[id_col]]) %in% ids
+  removed_ids <- as.character(df[[id_col]][hit])
+  removed_names <- if (is.na(name_col)) character(0) else as.character(df[[name_col]][hit])
+  elements[[data_key]] <- df[!hit, , drop = FALSE]
+
+  # IDs are unique across categories (prefixed): prune them on any axis
+  for (key in removed_ids) {
+    pr <- prune_element_from_matrices(am, ue, key)
+    am <- pr$am; ue <- pr$ue
+  }
+  # Names (name-keyed imports) may repeat across categories: prune them only
+  # on this category's axis of each matrix
+  if (!is.null(cat) && length(removed_names) > 0) {
+    drop_names <- function(lst) {
+      if (!is.list(lst)) return(lst)
+      for (k in names(lst)) {
+        m <- lst[[k]]
+        if (!is.matrix(m)) next
+        parts <- strsplit(k, "_", fixed = TRUE)[[1]]
+        if (length(parts) != 2) next
+        keep_r <- if (parts[1] == cat && !is.null(rownames(m))) !rownames(m) %in% removed_names else rep(TRUE, nrow(m))
+        keep_c <- if (parts[2] == cat && !is.null(colnames(m))) !colnames(m) %in% removed_names else rep(TRUE, ncol(m))
+        if (!all(keep_r) || !all(keep_c)) lst[[k]] <- m[keep_r, keep_c, drop = FALSE]
+      }
+      lst
+    }
+    am <- drop_names(am); ue <- drop_names(ue)
+  }
+
+  for (k in names(elements)) {
+    f <- elements[[k]]
+    if (!is.data.frame(f) || nrow(f) == 0) next
+    for (cn in names(f)[startsWith(tolower(names(f)), "linked")]) {
+      f[[cn]] <- vapply(f[[cn]], function(x) {
+        segs <- parse_linked(x)
+        # Legacy values carry "GB001: Label" segments: compare on the bare ID
+        seg_ids <- trimws(sub(":.*$", "", segs))
+        if (!any(seg_ids %in% removed_ids)) return(if (is.na(x)) NA_character_ else as.character(x))
+        serialize_linked(segs[!seg_ids %in% removed_ids])
+      }, character(1), USE.NAMES = FALSE)
+    }
+    elements[[k]] <- f
+  }
+  list(elements = elements, am = am, ue = ue, removed_ids = removed_ids)
+}
+
+#' Edit hint + "Delete selected" button shown under an element table
+element_table_tools_ui <- function(ns, prefix, i18n) {
+  div(class = "isa-table-tools", style = "margin: .5rem 0 1rem 0;",
+    tags$small(class = "text-muted", i18n$t("modules.isa.data_entry.common.table_edit_hint")),
+    actionButton(ns(paste0(prefix, "_delete_selected")),
+                 i18n$t("modules.isa.data_entry.common.delete_selected"),
+                 icon = icon("trash"), class = "btn-outline-danger btn-sm",
+                 style = "margin-left: .5rem;")
+  )
+}
