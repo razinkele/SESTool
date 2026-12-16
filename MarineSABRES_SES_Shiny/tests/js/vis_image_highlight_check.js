@@ -23,7 +23,11 @@ function run() {
                    activity_shape: activity.shape, activity_color: activity.color };
   ctx.resetOneNode(driver, options, network);
   ctx.resetOneNode(activity, options, network);
-  return { dimmed: dimmed,
+  // a driver already faded by the loop highlight keeps that fade after the hover reset
+  const faded = { id: 1, shape: "image", image: "shapes/octagon.svg", label: "Faded", color: "#776db3", opacity: 0.3 };
+  ctx.nodeAsHardToRead(faded, options, "rgba(200,200,200,0.5)", "rgba(200,200,200,1)", network, "node");
+  ctx.resetOneNode(faded, options, network);
+  return { dimmed: dimmed, faded_after_reset: faded.opacity,
            reset: { driver_shape: driver.shape, driver_opacity: driver.opacity, driver_label: driver.label,
                     activity_shape: activity.shape, activity_label: activity.label } };
 }

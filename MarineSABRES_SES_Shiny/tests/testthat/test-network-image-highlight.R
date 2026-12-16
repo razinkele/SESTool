@@ -36,6 +36,9 @@ test_that("a greyed-out Driver keeps its octagon image and is faded, then restor
   expect_equal(res$after$reset$driver_opacity, 1)
   expect_equal(res$after$reset$driver_label, "Driver")
 
+  # A driver the loop highlight had faded (opacity 0.3) gets that fade back.
+  expect_equal(res$after$faded_after_reset, 0.3)
+
   # Ordinary shapes are untouched by the fix.
   expect_equal(res$after$dimmed$activity_shape, "hexagon")
   expect_equal(res$after$dimmed$activity_color, res$before$dimmed$activity_color)

@@ -7,7 +7,8 @@
 // (imageNodeAsHardToRead in htmlwidgets/visNetwork.js) swaps a greyed-out
 // "image" node to shape "square"; Drivers are the only image nodes. Here a
 // greyed-out image node keeps its shape and is drawn faded (node opacity), and
-// the reset restores full opacity. visNetwork still saves/hides the label and
+// the reset restores the opacity it had before (1, or e.g. 0.3 while the
+// loop highlight in cld_interaction_helpers.R fades it). visNetwork still saves/hides the label and
 // colour and sets hiddenImage, so its own reset path is unchanged.
 //
 // visNetwork declares these as global functions and calls them by name, so
@@ -29,9 +30,13 @@
       origHard.apply(this, arguments);
       if (imageType !== "image") return;          // circularImage: unchanged
       if (type === "node") {
+        if (node.sesHiddenOpacity === undefined) node.sesHiddenOpacity = node.opacity === undefined ? 1 : node.opacity;
         node.shape = "image";
         node.opacity = SES_DIMMED_IMAGE_OPACITY;
       } else {
+        if (node.options.sesHiddenOpacity === undefined) {
+          node.setOptions({ sesHiddenOpacity: node.options.opacity === undefined ? 1 : node.options.opacity });
+        }
         node.setOptions({ shape: "image", opacity: SES_DIMMED_IMAGE_OPACITY });
       }
     };
@@ -40,9 +45,11 @@
     var patchedReset = function (node, imageType, type) {
       origReset.apply(this, arguments);
       if (type === "node") {
-        node.opacity = 1;
+        node.opacity = node.sesHiddenOpacity === undefined ? 1 : node.sesHiddenOpacity;
+        node.sesHiddenOpacity = undefined;
       } else {
-        node.setOptions({ opacity: 1 });
+        var o = node.options.sesHiddenOpacity;
+        node.setOptions({ opacity: o === undefined ? 1 : o, sesHiddenOpacity: undefined });
       }
     };
 
