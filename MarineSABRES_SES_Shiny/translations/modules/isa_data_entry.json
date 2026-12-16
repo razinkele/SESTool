@@ -4653,39 +4653,6 @@
       "no": "DAPSI(W)R(M) Sløyfelukking-diagram",
       "el": "Διάγραμμα Κλεισίματος Βρόχου DAPSI(W)R(M)"
     },
-    "modules.isa_data_entry.loop_diagram_xlab": {
-      "en": "System Components",
-      "es": "Componentes del Sistema",
-      "fr": "Composants du Système",
-      "de": "Systemkomponenten",
-      "lt": "Sistemos komponentai",
-      "pt": "Componentes do Sistema",
-      "it": "Componenti del Sistema",
-      "no": "Systemkomponenter",
-      "el": "Στοιχεία Συστήματος"
-    },
-    "modules.isa_data_entry.loop_diagram_ylab": {
-      "en": "Connections",
-      "es": "Conexiones",
-      "fr": "Connexions",
-      "de": "Verbindungen",
-      "lt": "Ryšiai",
-      "pt": "Conexões",
-      "it": "Connessioni",
-      "no": "Forbindelser",
-      "el": "Συνδέσεις"
-    },
-    "modules.isa_data_entry.loop_diagram_placeholder": {
-      "en": "Loop diagram will be generated\nfrom your data entries",
-      "es": "El diagrama de bucle se generará\na partir de sus entradas de datos",
-      "fr": "Le diagramme de boucle sera généré\nà partir de vos entrées de données",
-      "de": "Schleifendiagramm wird aus\nIhren Dateneinträgen generiert",
-      "lt": "Kilpos diagrama bus sugeneruota\niš jūsų duomenų įrašų",
-      "pt": "O diagrama de ciclo será gerado\na partir de suas entradas de dados",
-      "it": "Il diagramma del ciclo sarà generato\ndalle tue voci di dati",
-      "no": "Sløyfediagram genereres\nfra dataoppføringene dine",
-      "el": "Το διάγραμμα βρόχου θα δημιουργηθεί\nαπό τις καταχωρήσεις δεδομένων σας"
-    },
     "modules.isa.data_entry.responses.tab_title": {
       "en": "Responses & Measures",
       "es": "Respuestas y medidas",
