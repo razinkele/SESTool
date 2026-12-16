@@ -1002,3 +1002,88 @@ format_loop_connections_table <- function(loops, drivers, goods_benefits, i18n) 
                   i18n$t("modules.isa.data_entry.common.confidence_level"))
   out
 }
+
+#' Draw the Exercise 6 loop closure diagram (Goods & Benefits -> Drivers)
+#'
+#' Base-graphics diagram of the closing-loop links listed in the Exercise 6
+#' table: Goods & Benefits on the left, Drivers on the right, one arrow per
+#' link, blue for a positive effect and red for a negative one, thicker for
+#' stronger links. Links whose element no longer exists are skipped. With
+#' nothing to draw it shows the table's empty-state text instead.
+#' (User feedback 2026-12-16, "No closing loop diagram": it was a placeholder.)
+#'
+#' @param loops data.frame with DriverID, GBID, Effect, Strength (loop_connections)
+#' @param drivers,goods_benefits element data.frames with ID and Name
+#' @param i18n translator
+#' @return invisibly, list(n_links, gb_ids, driver_ids) of what was drawn
+draw_loop_closure_diagram <- function(loops, drivers, goods_benefits, i18n) {
+  ids_of <- function(tbl) if (is.data.frame(tbl) && nrow(tbl) > 0 && "ID" %in% names(tbl)) as.character(tbl$ID) else character(0)
+  d_ids_all <- ids_of(drivers)
+  gb_ids_all <- ids_of(goods_benefits)
+
+  ok <- is.data.frame(loops) && nrow(loops) > 0 && all(c("DriverID", "GBID") %in% names(loops))
+  if (ok) {
+    loops <- loops[as.character(loops$DriverID) %in% d_ids_all &
+                   as.character(loops$GBID) %in% gb_ids_all, , drop = FALSE]
+    ok <- nrow(loops) > 0
+  }
+
+  old_par <- graphics::par(mar = c(0.5, 0.5, 2.5, 0.5))
+  on.exit(graphics::par(old_par), add = TRUE)
+  graphics::plot.new()
+  graphics::plot.window(xlim = c(0, 1), ylim = c(0, 1))
+  graphics::title(main = i18n$t("modules.isa_data_entry.loop_diagram_title"))
+
+  if (!ok) {
+    graphics::text(0.5, 0.5, i18n$t("modules.isa.data_entry.ex6.no_loop_connections"),
+                   cex = 1.3, col = "grey40")
+    return(invisible(list(n_links = 0L, gb_ids = character(0), driver_ids = character(0))))
+  }
+
+  gb_ids <- intersect(gb_ids_all, as.character(loops$GBID))
+  d_ids <- intersect(d_ids_all, as.character(loops$DriverID))
+  label_of <- function(ids, tbl) {
+    nm <- if ("Name" %in% names(tbl)) as.character(tbl$Name)[match(ids, as.character(tbl$ID))] else NA_character_
+    nm <- ifelse(is.na(nm) | !nzchar(nm), ids, nm)
+    ifelse(nchar(nm) > 28, paste0(substr(nm, 1, 27), "\u2026"), nm)
+  }
+  y_of <- function(n) if (n == 1) 0.45 else seq(0.84, 0.16, length.out = n)
+  gb_y <- setNames(y_of(length(gb_ids)), gb_ids)
+  d_y <- setNames(y_of(length(d_ids)), d_ids)
+  x_gb <- 0.22; x_d <- 0.78; half_w <- 0.2; half_h <- min(0.05, 0.3 / max(length(gb_ids), length(d_ids)))
+
+  cex_lab <- if (max(length(gb_ids), length(d_ids)) > 8) 0.7 else 0.9
+  graphics::text(x_gb, 0.95, i18n$t("modules.isa.data_entry.ex789.goods_benefits"), font = 2)
+  graphics::text(x_d, 0.95, i18n$t("modules.isa.data_entry.ex1.drivers_label"), font = 2)
+
+  # Arrows first, so the boxes sit on top of their ends
+  pos_col <- if (exists("EDGE_COLORS")) EDGE_COLORS$reinforcing else "#80b8d7"
+  neg_col <- if (exists("EDGE_COLORS")) EDGE_COLORS$opposing else "#dc131e"
+  lwd_of <- c(weak = 1.2, medium = 2.4, strong = 3.8)
+  for (i in seq_len(nrow(loops))) {
+    eff <- as.character(loops$Effect[i])
+    col <- if (identical(eff, "-")) neg_col else if (identical(eff, "+")) pos_col else "grey60"
+    lwd <- lwd_of[as.character(loops$Strength[i])]
+    if (is.na(lwd)) lwd <- 2
+    y0 <- gb_y[[as.character(loops$GBID[i])]]; y1 <- d_y[[as.character(loops$DriverID[i])]]
+    graphics::arrows(x_gb + half_w, y0, x_d - half_w, y1, length = 0.12, angle = 22,
+                     col = col, lwd = lwd)
+    graphics::text((x_gb + x_d) / 2, (y0 + y1) / 2,
+                   if (identical(eff, "-")) "\u2212" else if (identical(eff, "+")) "+" else "?",
+                   col = col, font = 2, cex = 1.2, pos = 3, offset = 0.2)
+  }
+
+  gb_fill <- if (exists("ELEMENT_COLORS")) ELEMENT_COLORS[["Goods & Benefits"]] else "#fff1a2"
+  d_fill <- if (exists("ELEMENT_COLORS")) ELEMENT_COLORS[["Drivers"]] else "#776db3"
+  graphics::rect(x_gb - half_w, gb_y - half_h, x_gb + half_w, gb_y + half_h, col = gb_fill, border = "grey30")
+  graphics::text(x_gb, gb_y, label_of(gb_ids, goods_benefits), cex = cex_lab)
+  graphics::rect(x_d - half_w, d_y - half_h, x_d + half_w, d_y + half_h, col = d_fill, border = "grey30")
+  graphics::text(x_d, d_y, label_of(d_ids, drivers), cex = cex_lab, col = "white")
+
+  graphics::legend("bottom", horiz = TRUE, bty = "n", cex = 0.85, lwd = 2.4,
+                   col = c(pos_col, neg_col),
+                   legend = c(i18n$t("common.choices.effect_positive"),
+                              i18n$t("common.choices.effect_negative")))
+
+  invisible(list(n_links = nrow(loops), gb_ids = gb_ids, driver_ids = d_ids))
+}

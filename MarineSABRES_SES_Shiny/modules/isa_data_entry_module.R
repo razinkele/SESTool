@@ -1954,13 +1954,11 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     })
 
     # Exercise 6: Loop closure visualization ----
+    # Draws the links listed in the table above (feedback 2026-12-16: it was a
+    # placeholder that never showed them).
     output$loop_diagram <- renderPlot({
-      # Placeholder for loop closure diagram
-      plot(1:10, 1:10, main = i18n$t("modules.isa_data_entry.loop_diagram_title"),
-           xlab = i18n$t("modules.isa_data_entry.loop_diagram_xlab"),
-           ylab = i18n$t("modules.isa_data_entry.loop_diagram_ylab"),
-           type = "n")
-      text(5, 5, i18n$t("modules.isa_data_entry.loop_diagram_placeholder"), cex = 1.5)
+      draw_loop_closure_diagram(isa_data$loop_connections, isa_data$drivers,
+                                isa_data$goods_benefits, i18n)
     })
 
     # Add loop connection ----
