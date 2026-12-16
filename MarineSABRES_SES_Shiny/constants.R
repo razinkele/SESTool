@@ -292,6 +292,12 @@ DEFAULT_GROUP_SHAPE <- "ellipse"
 # Delay categories for temporal lag between cause and effect
 DELAY_CATEGORIES <- c("immediate", "short-term", "medium-term", "long-term")
 
+# Matrix-cell token of a context-dependent link ("+strong:4:ctx"): its sign may
+# reverse with the situation. The sign itself stays "+" or "-" for analyses.
+CONNECTION_CONTEXT_TOKEN <- "ctx"
+# Marker appended to the sign label of such a link in network views
+CONNECTION_CONTEXT_MARK <- "*"
+
 DELAY_LABELS <- c(
   "immediate" = "Immediate",
   "short-term" = "Short-term",

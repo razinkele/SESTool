@@ -1110,6 +1110,17 @@
       "it": "I cicli non standard potrebbero non rappresentare loop di retroazione significativi nel framework DAPSI(W)R(M).",
       "no": "Ikke-standardsykluser representerer kanskje ikke meningsfulle tilbakekoblingsløkker i DAPSI(W)R(M)-rammeverket.",
       "el": "Οι μη τυπικοί κύκλοι μπορεί να μην αντιπροσωπεύουν σημαντικούς βρόχους ανατροφοδότησης στο πλαίσιο DAPSI(W)R(M)."
+    },
+    "modules.analysis.loops.prop_context_dependent": {
+      "en": "Contains context-dependent connections: this loop's type holds only where their signs hold",
+      "es": "Contiene conexiones dependientes del contexto: el tipo de este bucle solo se cumple donde se cumplen sus signos",
+      "fr": "Contient des connexions dépendant du contexte : le type de cette boucle ne vaut que là où leurs signes valent",
+      "de": "Enthält kontextabhängige Verbindungen: Der Typ dieser Schleife gilt nur, wo deren Vorzeichen gelten",
+      "lt": "Yra nuo konteksto priklausančių ryšių: šios kilpos tipas galioja tik ten, kur galioja jų ženklai",
+      "pt": "Contém conexões dependentes do contexto: o tipo deste ciclo só se verifica onde os seus sinais se verificam",
+      "it": "Contiene connessioni dipendenti dal contesto: il tipo di questo ciclo vale solo dove valgono i loro segni",
+      "no": "Inneholder kontekstavhengige tilkoblinger: sløyfens type gjelder bare der fortegnene deres gjelder",
+      "el": "Περιέχει συνδέσεις εξαρτώμενες από το πλαίσιο: ο τύπος αυτού του βρόχου ισχύει μόνο όπου ισχύουν τα πρόσημά τους"
     }
   }
 }

@@ -344,6 +344,7 @@ create_edges_df <- function(isa_data, adjacency_matrices) {
     confidence = integer(),
     delay = character(),
     delay_years = numeric(),
+    context_dependent = logical(),
     label = character(),
     font.size = numeric()
 
@@ -931,6 +932,7 @@ process_adjacency_matrix <- function(adj_matrix, from_prefix, to_prefix,
           tryCatch({
             edge_delay <- connection$delay %||% NA_character_
             edge_delay_years <- connection$delay_years %||% NA_real_
+            edge_ctx <- isTRUE(connection$context_dependent)
 
             edge <- data.frame(
               from = paste0(from_prefix, "_", i),
@@ -943,14 +945,18 @@ process_adjacency_matrix <- function(adj_matrix, from_prefix, to_prefix,
                 from_name, to_name,
                 connection$polarity, connection$strength,
                 connection$confidence,
-                edge_delay, edge_delay_years
+                edge_delay, edge_delay_years,
+                context_dependent = edge_ctx
               ),
               polarity = connection$polarity,
               strength = connection$strength,
               confidence = connection$confidence,
               delay = edge_delay %||% NA_character_,
               delay_years = edge_delay_years %||% NA_real_,
-              label = connection$polarity,
+              context_dependent = edge_ctx,
+              # "+*" / "-*" marks a context-dependent link (dashes already
+              # show the delay); the polarity column keeps the plain sign
+              label = paste0(connection$polarity, if (edge_ctx) CONNECTION_CONTEXT_MARK else ""),
               font.size = 10,
 
               row.names = NULL
@@ -983,7 +989,8 @@ process_adjacency_matrix <- function(adj_matrix, from_prefix, to_prefix,
 #' @return HTML string for tooltip
 create_edge_tooltip <- function(from_name, to_name, polarity, strength,
                                 confidence = CONFIDENCE_DEFAULT,
-                                delay = NA_character_, delay_years = NA_real_) {
+                                delay = NA_character_, delay_years = NA_real_,
+                                context_dependent = FALSE) {
   polarity_text <- ifelse(polarity == "+", "Reinforcing", "Opposing")
   confidence_text <- CONFIDENCE_LABELS[as.character(confidence)]
 
@@ -996,6 +1003,9 @@ create_edge_tooltip <- function(from_name, to_name, polarity, strength,
       delay_text <- paste0(DELAY_LABELS[[delay]], " (", DELAY_RANGES[[delay]], ")")
     }
     delay_html <- sprintf("<br>Temporal delay: %s", delay_text)
+  }
+  if (isTRUE(context_dependent)) {
+    delay_html <- paste0(delay_html, "<br>Context-dependent: the sign may reverse with the situation")
   }
 
   esc <- htmltools::htmlEscape

@@ -95,3 +95,14 @@ test_that(".json_to_matrix handles empty and ragged input", {
   expect_null(.json_to_matrix(list(list("a", "b"), list("c"))))
   expect_equal(.json_to_matrix(list(list("a", NULL), list(NA, "d"))), matrix(c("a", "", "", "d"), 2, byrow = TRUE))
 })
+
+test_that("feedback-53: a context-dependent cell survives JSON save and both load paths", {
+  pd <- fixture()
+  pd$data$isa_data$adjacency_matrices$d_a["D001", "A001"] <- "+strong:4:ctx"
+  for (isa in list(
+    normalize_json_project_data(safe_parse_json(to_json(pd)))$data$isa_data,
+    normalize_json_project_data(jsonlite::fromJSON(to_json(pd), simplifyVector = TRUE))$data$isa_data)) {
+    expect_equal(isa$adjacency_matrices$d_a["D001", "A001"], "+strong:4:ctx")
+    expect_true(parse_connection_value(isa$adjacency_matrices$d_a["D001", "A001"])$context_dependent)
+  }
+})

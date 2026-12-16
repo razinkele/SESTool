@@ -915,6 +915,28 @@ classify_loop_type <- function(loop_nodes, edges = NULL, edge_lookup = NULL) {
   ifelse(n_negative %% 2 == 0, "Reinforcing", "Balancing")
 }
 
+#' Context-dependent links of a loop
+#'
+#' A loop's type (reinforcing/balancing) assumes every sign holds; a link whose
+#' sign may reverse with the situation (matrix token ":ctx") makes the type
+#' conditional on that situation.
+#'
+#' @param loop_nodes node IDs of the loop in order (closing link implied)
+#' @param edges edges data.frame from create_edges_df() (from, to, and the
+#'   context_dependent column; without it no link is flagged)
+#' @return data.frame(from, to) of the loop's context-dependent links
+loop_context_dependent_links <- function(loop_nodes, edges) {
+  none <- data.frame(from = character(0), to = character(0), stringsAsFactors = FALSE)
+  n <- length(loop_nodes)
+  if (n == 0 || is.null(edges) || !nrow(edges) || !"context_dependent" %in% names(edges)) return(none)
+  flagged <- edges[!is.na(edges$context_dependent) & edges$context_dependent, c("from", "to"), drop = FALSE]
+  if (!nrow(flagged)) return(none)
+  from <- as.character(loop_nodes)
+  to <- as.character(loop_nodes[(seq_len(n) %% n) + 1])
+  hit <- paste(from, to, sep = "->") %in% paste(flagged$from, flagged$to, sep = "->")
+  data.frame(from = from[hit], to = to[hit], stringsAsFactors = FALSE)
+}
+
 #' Create edge lookup table for fast edge polarity access
 #'
 #' @param edges Edges dataframe with from, to, and polarity columns

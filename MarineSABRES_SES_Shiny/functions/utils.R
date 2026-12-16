@@ -35,6 +35,12 @@ is_valid_email <- function(email) {
 # CONNECTION PARSING
 # ============================================================================
 
+# The ":ctx" token (constants.R CONNECTION_CONTEXT_TOKEN); a fallback keeps
+# utils.R usable where it is sourced without constants.R (standalone tests)
+.connection_context_token <- function() {
+  if (exists("CONNECTION_CONTEXT_TOKEN", inherits = TRUE)) CONNECTION_CONTEXT_TOKEN else "ctx"
+}
+
 #' Parse Connection Value
 #'
 #' Converts adjacency matrix value to list with polarity, strength, confidence,
@@ -51,6 +57,20 @@ parse_connection_value <- function(value) {
 
   delay <- NA_character_
   delay_years <- NA_real_
+
+  # Context-dependent flag: a ":ctx" token after the polarity/strength (its
+  # sign may reverse with the situation; the sign stays "+" or "-"). Taken out
+  # before the positional parts, so "+strong:4:ctx" and
+  # "+strong:4:short-term:2.5:ctx" parse as without it.
+  context_dependent <- FALSE
+  if (grepl(":", value)) {
+    tokens <- strsplit(value, ":")[[1]]
+    is_ctx <- seq_along(tokens) > 1 & trimws(tokens) == .connection_context_token()
+    if (any(is_ctx)) {
+      context_dependent <- TRUE
+      value <- paste(tokens[!is_ctx], collapse = ":")
+    }
+  }
 
   # Check if confidence/delay is included (format: "+strong:4" or "+strong:4:short-term:2.5")
   if (grepl(":", value)) {
@@ -96,7 +116,28 @@ parse_connection_value <- function(value) {
   strength <- tolower(substr(polarity_strength, 2, nchar(polarity_strength)))
 
   list(polarity = polarity, strength = strength, confidence = confidence,
-       delay = delay, delay_years = delay_years)
+       delay = delay, delay_years = delay_years,
+       context_dependent = context_dependent)
+}
+
+#' Set or clear the context-dependent token of a matrix cell
+#'
+#' @param cell matrix cell, e.g. "+strong:4" or "-weak:2:long-term"
+#' @param flag TRUE to mark the link context-dependent, FALSE to clear it
+#' @return the cell with ":ctx" appended once (flag) or removed; an empty or
+#'   NA cell is returned unchanged (no link, nothing to flag)
+set_connection_context_flag <- function(cell, flag) {
+  if (length(cell) != 1L || is.na(cell) || !nzchar(cell)) return(cell)
+  tokens <- strsplit(cell, ":")[[1]]
+  keep <- !(seq_along(tokens) > 1 & trimws(tokens) == .connection_context_token())
+  out <- paste(tokens[keep], collapse = ":")
+  if (isTRUE(flag)) {
+    # a bare "+strong" cell gets its confidence first, so ":ctx" is never read
+    # as the confidence by a parser that does not know the token
+    if (!grepl(":", out)) out <- paste0(out, ":", CONFIDENCE_DEFAULT)
+    out <- paste0(out, ":", .connection_context_token())
+  }
+  out
 }
 
 # ============================================================================
