@@ -929,7 +929,7 @@ analysis_simplify_server <- function(id, project_data_reactive, i18n, event_bus 
     # Helper to build a standard visNetwork with common options
     build_vis_network <- function(nodes, edges, height = PLOT_HEIGHT_LG, zoom = FALSE) {
       visNetwork(nodes, edges, height = height) %>%
-        visOptions(highlightNearest = TRUE, nodesIdSelection = TRUE) %>%
+        visOptions(highlightNearest = ses_highlight_nearest(hover = FALSE), nodesIdSelection = TRUE) %>%
         visLayout(randomSeed = 42) %>%
         visPhysics(stabilization = TRUE, barnesHut = list(gravitationalConstant = -2000, springLength = 200)) %>%
         visInteraction(navigationButtons = TRUE, hover = TRUE, zoomView = zoom) %>%

@@ -179,7 +179,7 @@ setup_export_handlers <- function(input, output, session, project_data, i18n) {
             smooth = list(enabled = TRUE, type = "curvedCW")
           ) %>%
           visOptions(
-            highlightNearest = list(enabled = TRUE, hover = TRUE),
+            highlightNearest = ses_highlight_nearest(),
             nodesIdSelection = TRUE
           ) %>%
           visInteraction(
