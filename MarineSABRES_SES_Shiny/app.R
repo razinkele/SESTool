@@ -293,6 +293,7 @@ bs4DashPage(
       tags$link(rel = "stylesheet", type = "text/css", href = "isa-forms.css"),  # ISA form styles
       tags$link(rel = "stylesheet", type = "text/css", href = "workflow-stepper.css"),  # Workflow stepper
       tags$script(src = "custom.js"),
+      tags$script(src = "vis-image-highlight.js"),  # Driver octagons stay octagons when greyed by hover
 
       tags$style(HTML("
         /* Persistent loading overlay */
