@@ -42,14 +42,22 @@
     };
     patchedHard.sesPatched = true;
 
+    // Restore the saved opacity only while the node still has the dimmed value.
+    // If something set a new opacity while it was greyed (the loop highlight
+    // writes 0.3 or 1), that newer value is kept.
+    function restoredOpacity(current, saved) {
+      if (current !== SES_DIMMED_IMAGE_OPACITY) return current === undefined ? 1 : current;
+      return saved === undefined ? 1 : saved;
+    }
+
     var patchedReset = function (node, imageType, type) {
       origReset.apply(this, arguments);
       if (type === "node") {
-        node.opacity = node.sesHiddenOpacity === undefined ? 1 : node.sesHiddenOpacity;
+        node.opacity = restoredOpacity(node.opacity, node.sesHiddenOpacity);
         node.sesHiddenOpacity = undefined;
       } else {
-        var o = node.options.sesHiddenOpacity;
-        node.setOptions({ opacity: o === undefined ? 1 : o, sesHiddenOpacity: undefined });
+        node.setOptions({ opacity: restoredOpacity(node.options.opacity, node.options.sesHiddenOpacity),
+                          sesHiddenOpacity: undefined });
       }
     };
 

@@ -27,7 +27,13 @@ function run() {
   const faded = { id: 1, shape: "image", image: "shapes/octagon.svg", label: "Faded", color: "#776db3", opacity: 0.3 };
   ctx.nodeAsHardToRead(faded, options, "rgba(200,200,200,0.5)", "rgba(200,200,200,1)", network, "node");
   ctx.resetOneNode(faded, options, network);
-  return { dimmed: dimmed, faded_after_reset: faded.opacity,
+  // a loop selected while the driver is greyed (it sets opacity 0.3 on the node)
+  // keeps that newer fade when the click highlight is cleared
+  const late = { id: 1, shape: "image", image: "shapes/octagon.svg", label: "Late", color: "#776db3" };
+  ctx.nodeAsHardToRead(late, options, "rgba(200,200,200,0.5)", "rgba(200,200,200,1)", network, "node");
+  late.opacity = 0.3;
+  ctx.resetOneNode(late, options, network);
+  return { dimmed: dimmed, faded_after_reset: faded.opacity, loop_after_dim_reset: late.opacity,
            reset: { driver_shape: driver.shape, driver_opacity: driver.opacity, driver_label: driver.label,
                     activity_shape: activity.shape, activity_label: activity.label } };
 }
