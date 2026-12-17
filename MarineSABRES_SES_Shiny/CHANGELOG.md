@@ -7,12 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.17] - 2026-12-17
+
 ### Fixed
 - **Network views: hovering an element highlights exactly what it is connected to.** The elements that affect it and the ones it affects are highlighted, one step each way, and every connection to a greyed-out element is greyed too. Before, arrows from a neighbour to unrelated elements stayed coloured and some unrelated elements kept their labels, so the highlight looked inconsistent (user feedback 2026-12-10). Applies to the CLD, the graphical SES view, the leverage, loop and simplification networks, and the HTML network export.
 - **ISA Data Entry: Exercise 0 shows the loaded project's case information.** After loading a saved project the case study name, description, scope and stakeholders were kept but the form showed empty fields, so it looked as if nothing had been saved. The form now shows the saved values, or the project's own name and site when Exercise 0 was never filled in (user feedback 2026-12-14).
+- **ISA Data Entry, Exercise 6: the loop-closure diagram is drawn.** It showed only a placeholder. It now shows the links from Goods & Benefits back to Drivers, coloured by effect (+/-) and drawn thicker for stronger links (user feedback 2026-12-16).
+- **Network views: Drivers keep their octagon shape when another element is highlighted.** Greyed-out Drivers turned into squares; they now stay octagons and are drawn faded (user feedback 2026-12-16).
+- **Network views: scrolling over the legend no longer zooms it.** The mouse wheel over the legend enlarged it instead of the network (user feedback 2026-12-16).
+- **CLD, hierarchical layout: element labels no longer run into each other.** Elements on the same level are spaced further apart. Large networks therefore start a little more zoomed out (user feedback 2026-12-16).
 
 ### Added
 - **ISA Data Entry: elements loaded from a project or an Excel file can be edited and deleted.** Double-click a cell in a "Current ..." table to correct a name, type or description, then click outside the cell to save; select rows and use "Delete selected" to remove elements together with their connections. ID and link columns stay fixed: links are changed in the forms or the connection matrix (user feedback 2026-12-10, 2026-12-14).
+- **Connections can be marked context-dependent.** In the CLD edit-connection dialog, tick 'Context-dependent sign' for a link whose effect may reverse with the situation. The link keeps its + or - sign for all analyses; its label shows `+*` or `-*`, and a selected loop that runs through it says so (user feedback 2026-12-14).
 
 ## [1.37.16] - 2026-12-08
 
