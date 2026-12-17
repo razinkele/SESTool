@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Loop Detection: an empty "Max loop length" or "Max cycles" box no longer stops detection with an error.** The default (8 or 500) is used instead, and typed values outside the allowed range are brought back into it.
 - **Loop Detection: when no loops are found, the page says which links close a loop**, for example Goods & Benefits → Drivers (Exercise 6) or Goods & Benefits → Responses. Links from Responses only to Activities or Pressures do not close one (user feedback 2026-12-16).
+- **Loop Detection: a search that finds no loops clears the results of the previous search.** Before, the loop table, charts and loop list kept showing the earlier loops while the status said none were found.
 
 ## [1.37.17] - 2026-12-17
 

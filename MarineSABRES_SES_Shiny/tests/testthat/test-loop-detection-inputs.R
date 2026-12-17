@@ -89,8 +89,13 @@ test_that("the no-loops hint is translated in all 9 languages", {
 test_that("a search that finds no loops clears the loops of the previous search", {
   # CodeRabbit on PR #219: the status said "no loops" while the table and the
   # exports still showed the loops of the search before.
-  testthat::local_mocked_bindings(showNotification = function(...) invisible(NULL),
-                                  .package = "shiny")
+  choices_sent <- list()
+  testthat::local_mocked_bindings(
+    showNotification = function(...) invisible(NULL),
+    updateSelectInput = function(session, inputId, ..., choices = NULL) {
+      if (identical(inputId, "selected_loop")) choices_sent[[length(choices_sent) + 1]] <<- choices
+      invisible(NULL)
+    }, .package = "shiny")
   pd <- shiny::reactiveVal(loop_project())
   testServer(analysis_loops_server,
              args = list(project_data_reactive = pd, i18n = make_test_i18n()), {
@@ -104,4 +109,7 @@ test_that("a search that finds no loops clears the loops of the previous search"
     expect_null(loop_data$all_loops)
     expect_true(loop_data$detection_complete)
   })
+  # The loop dropdown no longer offers the old loop IDs
+  expect_gt(length(choices_sent), 1)
+  expect_match(as.character(choices_sent[[length(choices_sent)]]), "no_loops_detected")
 })

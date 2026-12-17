@@ -623,6 +623,9 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
             loop_data$graph <- g
             loop_data$edges <- edges
             output$filter_info <- renderUI({ NULL })
+            # The dropdown observer stops on req(NULL), so empty it here
+            updateSelectInput(session, "selected_loop",
+                              choices = c(i18n$t("modules.analysis.loops.no_loops_detected")))
             loop_data$detection_complete <- TRUE
 
             # Say which links close a loop: users who linked Responses only to
