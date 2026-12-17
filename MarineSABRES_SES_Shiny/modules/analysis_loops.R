@@ -617,6 +617,12 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
             project_data$last_modified <- Sys.time()
             project_data_reactive(project_data)
 
+            # Drop the previous search's loops, or the table and exports keep showing them
+            loop_data$loops <- NULL
+            loop_data$all_loops <- NULL
+            loop_data$graph <- g
+            loop_data$edges <- edges
+            output$filter_info <- renderUI({ NULL })
             loop_data$detection_complete <- TRUE
 
             # Say which links close a loop: users who linked Responses only to

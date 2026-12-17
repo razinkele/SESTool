@@ -85,3 +85,23 @@ test_that("the no-loops hint is translated in all 9 languages", {
     expect_true(nzchar(hint[[lang]] %||% ""), info = lang)
   }
 })
+
+test_that("a search that finds no loops clears the loops of the previous search", {
+  # CodeRabbit on PR #219: the status said "no loops" while the table and the
+  # exports still showed the loops of the search before.
+  testthat::local_mocked_bindings(showNotification = function(...) invisible(NULL),
+                                  .package = "shiny")
+  pd <- shiny::reactiveVal(loop_project())
+  testServer(analysis_loops_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n()), {
+    session$setInputs(max_loop_length = 8, max_cycles = 500, include_self_loops = FALSE,
+                      filter_trivial = TRUE, show_all_cycles = FALSE)
+    session$setInputs(detect_loops = 1)
+    expect_gt(nrow(loop_data$loops), 0)
+    pd(loop_project(close_loop = FALSE))
+    session$setInputs(detect_loops = 2)
+    expect_null(loop_data$loops)
+    expect_null(loop_data$all_loops)
+    expect_true(loop_data$detection_complete)
+  })
+})
