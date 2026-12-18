@@ -377,6 +377,23 @@ loops_plot_png <- function(which, loops, i18n, file, width = 1000, height = 700,
   invisible(file)
 }
 
+#' Loop detection limits from the two numeric inputs
+#'
+#' numericInput sends NA when its box is emptied, and accepts typed values
+#' outside min/max. Use the UI defaults (8, 500) for a missing value and clamp
+#' to the UI ranges (3-10, 50-500).
+#' @return list(max_length, max_cycles)
+loop_detection_limits <- function(max_length, max_cycles) {
+  as_num <- function(x) {
+    x <- suppressWarnings(as.numeric(x))
+    if (length(x) != 1 || is.na(x)) NA_real_ else x
+  }
+  ml <- as_num(max_length)
+  mc <- as_num(max_cycles)
+  list(max_length = if (is.na(ml)) 8 else min(max(round(ml), 3), 10),
+       max_cycles = if (is.na(mc)) 500 else min(max(round(mc), 50), 500))
+}
+
 analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = NULL,
                                   user_level_reactive = NULL) {
   moduleServer(id, function(input, output, session) {
@@ -507,15 +524,10 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
         Sys.sleep(0.1)
 
         tryCatch({
-          # Get max_cycles from user input, with sensible default
-          max_cycles_limit <- if(!is.null(input$max_cycles) && input$max_cycles > 0) {
-            input$max_cycles
-          } else {
-            500
-          }
-
-          # Limit max_loop_length to prevent hanging
-          safe_max_length <- min(input$max_loop_length, 10)
+          # An emptied or out-of-range box falls back to the default / is clamped
+          limits <- loop_detection_limits(input$max_loop_length, input$max_cycles)
+          max_cycles_limit <- limits$max_cycles
+          safe_max_length <- limits$max_length
 
           incProgress(0.1, detail = i18n$t("modules.analysis.loops.progress_components"))
           Sys.sleep(0.1)
@@ -605,10 +617,24 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
             project_data$last_modified <- Sys.time()
             project_data_reactive(project_data)
 
+            # Drop the previous search's loops, or the table and exports keep showing them
+            loop_data$loops <- NULL
+            loop_data$all_loops <- NULL
+            loop_data$graph <- g
+            loop_data$edges <- edges
+            output$filter_info <- renderUI({ NULL })
+            # The dropdown observer stops on req(NULL), so empty it here
+            updateSelectInput(session, "selected_loop",
+                              choices = c(i18n$t("modules.analysis.loops.no_loops_detected")))
             loop_data$detection_complete <- TRUE
 
-            output$detection_status <- renderText(i18n$t("modules.analysis.loops.analysis_no_loops_detected"))
-            showNotification(i18n$t("modules.analysis.loops.analysis_no_loops_found"), type = "warning")
+            # Say which links close a loop: users who linked Responses only to
+            # Activities/Pressures read the bare message as an error (feedback 2026-12-16)
+            no_loops_hint <- i18n$t("modules.analysis.loops.no_loops_hint")
+            output$detection_status <- renderText(paste(
+              i18n$t("modules.analysis.loops.analysis_no_loops_detected"), ". ", no_loops_hint, sep = ""))
+            showNotification(paste0(i18n$t("modules.analysis.loops.analysis_no_loops_found"), ". ", no_loops_hint),
+                             type = "warning", duration = 15)
             return()
           }
 

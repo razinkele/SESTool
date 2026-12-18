@@ -1287,6 +1287,17 @@
       "no": "Ingen tilbakekoblingssløyfer funnet i nettverket",
       "el": "Δεν βρέθηκαν βρόχοι ανάδρασης στο δίκτυο"
     },
+    "modules.analysis.loops.no_loops_hint": {
+      "en": "A loop needs links that lead back to where they started, for example Goods & Benefits → Drivers (ISA Data Entry, Exercise 6) or Goods & Benefits → Responses. Links from Responses to Activities or Pressures alone do not close a loop.",
+      "es": "Un bucle necesita vínculos que vuelvan a su punto de partida, por ejemplo Bienes y Beneficios → Impulsores (Entrada de datos ISA, Ejercicio 6) o Bienes y Beneficios → Respuestas. Los vínculos de Respuestas a Actividades o Presiones por sí solos no cierran un bucle.",
+      "fr": "Une boucle nécessite des liens qui reviennent à leur point de départ, par exemple Biens et Avantages → Facteurs (Saisie ISA, Exercice 6) ou Biens et Avantages → Réponses. Des liens des Réponses vers les Activités ou les Pressions ne suffisent pas à fermer une boucle.",
+      "de": "Eine Schleife braucht Verbindungen, die zu ihrem Ausgangspunkt zurückführen, zum Beispiel Güter und Vorteile → Treiber (ISA-Dateneingabe, Übung 6) oder Güter und Vorteile → Reaktionen. Verbindungen von Reaktionen zu Aktivitäten oder Belastungen allein schließen keine Schleife.",
+      "lt": "Kilpai reikia ryšių, kurie grįžta į pradžios tašką, pavyzdžiui, Gėrybės ir nauda → Veiksniai (ISA duomenų įvedimas, 6 pratimas) arba Gėrybės ir nauda → Atsakai. Vien ryšiai iš Atsakų į Veiklas ar Spaudimus kilpos neuždaro.",
+      "pt": "Um ciclo precisa de ligações que regressem ao ponto de partida, por exemplo Bens e Benefícios → Fatores (Introdução de dados ISA, Exercício 6) ou Bens e Benefícios → Respostas. Ligações de Respostas a Atividades ou Pressões, por si só, não fecham um ciclo.",
+      "it": "Un ciclo richiede collegamenti che tornino al punto di partenza, ad esempio Beni e Benefici → Fattori (Inserimento dati ISA, Esercizio 6) o Beni e Benefici → Risposte. I soli collegamenti dalle Risposte alle Attività o alle Pressioni non chiudono un ciclo.",
+      "no": "En sløyfe trenger koblinger som fører tilbake til der de startet, for eksempel Goder og fordeler → Drivkrefter (ISA-dataregistrering, Øvelse 6) eller Goder og fordeler → Responser. Koblinger fra Responser til Aktiviteter eller Belastninger alene lukker ikke en sløyfe.",
+      "el": "Ένας βρόχος χρειάζεται συνδέσεις που επιστρέφουν στο σημείο εκκίνησης, για παράδειγμα Αγαθά & Οφέλη → Κινητήριες δυνάμεις (Εισαγωγή δεδομένων ISA, Άσκηση 6) ή Αγαθά & Οφέλη → Αποκρίσεις. Οι συνδέσεις από Αποκρίσεις σε Δραστηριότητες ή Πιέσεις από μόνες τους δεν κλείνουν βρόχο."
+    },
     "modules.analysis.loops.error_during_loop_detection": {
       "en": "Error during loop detection:",
       "es": "Error durante la detección de bucles:",
