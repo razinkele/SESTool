@@ -370,6 +370,11 @@ safe_renderUI <- function(expr, env = parent.frame(), quoted = FALSE) {
     tryCatch({
       .(expr)
     }, error = function(e) {
+      # req()/validate() stop with a "shiny.silent.error", which is also an "error":
+      # hand it back so Shiny blanks the output or shows the validate() message.
+      # (A separate shiny.silent.error handler would not work: tryCatch nests its
+      # handlers, so a condition re-raised there lands in this one.)
+      if (inherits(e, "shiny.silent.error")) stop(e)
       if (exists("debug_log", mode = "function")) {
         debug_log(sprintf("renderUI error: %s", e$message), "ERROR")
       }
@@ -402,6 +407,11 @@ safe_renderDT <- function(expr, ..., env = parent.frame(), quoted = FALSE) {
     tryCatch({
       .(expr)
     }, error = function(e) {
+      # req()/validate() stop with a "shiny.silent.error", which is also an "error":
+      # hand it back so Shiny blanks the output or shows the validate() message.
+      # (A separate shiny.silent.error handler would not work: tryCatch nests its
+      # handlers, so a condition re-raised there lands in this one.)
+      if (inherits(e, "shiny.silent.error")) stop(e)
       if (exists("debug_log", mode = "function")) debug_log(sprintf("renderDT error: %s", e$message), "ERROR")
       data.frame(Error = e$message)
     })
@@ -429,6 +439,11 @@ safe_renderPlot <- function(expr, ..., env = parent.frame(), quoted = FALSE) {
     tryCatch({
       .(expr)
     }, error = function(e) {
+      # req()/validate() stop with a "shiny.silent.error", which is also an "error":
+      # hand it back so Shiny blanks the output or shows the validate() message.
+      # (A separate shiny.silent.error handler would not work: tryCatch nests its
+      # handlers, so a condition re-raised there lands in this one.)
+      if (inherits(e, "shiny.silent.error")) stop(e)
       if (exists("debug_log", mode = "function")) debug_log(sprintf("renderPlot error: %s", e$message), "ERROR")
       plot.new()
       text(0.5, 0.5, paste("Error:", e$message), col = "red", cex = 1.2)
@@ -457,6 +472,11 @@ safe_renderTable <- function(expr, ..., env = parent.frame(), quoted = FALSE) {
     tryCatch({
       .(expr)
     }, error = function(e) {
+      # req()/validate() stop with a "shiny.silent.error", which is also an "error":
+      # hand it back so Shiny blanks the output or shows the validate() message.
+      # (A separate shiny.silent.error handler would not work: tryCatch nests its
+      # handlers, so a condition re-raised there lands in this one.)
+      if (inherits(e, "shiny.silent.error")) stop(e)
       if (exists("debug_log", mode = "function")) debug_log(sprintf("renderTable error: %s", e$message), "ERROR")
       data.frame(Error = e$message)
     })
@@ -483,6 +503,11 @@ safe_renderVisNetwork <- function(expr, env = parent.frame(), quoted = FALSE) {
     tryCatch({
       .(expr)
     }, error = function(e) {
+      # req()/validate() stop with a "shiny.silent.error", which is also an "error":
+      # hand it back so Shiny blanks the output or shows the validate() message.
+      # (A separate shiny.silent.error handler would not work: tryCatch nests its
+      # handlers, so a condition re-raised there lands in this one.)
+      if (inherits(e, "shiny.silent.error")) stop(e)
       if (exists("debug_log", mode = "function")) debug_log(sprintf("renderVisNetwork error: %s", e$message), "ERROR")
       visNetwork::visNetwork(
         nodes = data.frame(id = 1, label = paste("Error:", e$message)),

@@ -108,6 +108,9 @@ test_that("a search that finds no loops clears the loops of the previous search"
     expect_null(loop_data$loops)
     expect_null(loop_data$all_loops)
     expect_true(loop_data$detection_complete)
+    # The table and chart are blank, not "Error:" placeholders
+    expect_error(output$loops_table, class = "shiny.silent.error")
+    expect_error(output$loop_type_plot, class = "shiny.silent.error")
   })
   # The loop dropdown no longer offers the old loop IDs
   expect_gt(length(choices_sent), 1)
