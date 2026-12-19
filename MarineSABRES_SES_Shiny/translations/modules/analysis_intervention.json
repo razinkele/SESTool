@@ -516,6 +516,17 @@
       "it": "Intensità dell'effetto su {element}",
       "no": "Styrken på virkningen på {element}",
       "el": "Ένταση της επίδρασης σε {element}"
+    },
+    "modules.analysis_intervention.skipped_missing_elements": {
+      "en": "\"{name}\" was not run: these elements are not in the current model: {elements}. Remove it, or add it again for this model.",
+      "es": "\"{name}\" no se ejecutó: estos elementos no están en el modelo actual: {elements}. Elimínela o vuelva a añadirla para este modelo.",
+      "fr": "« {name} » n'a pas été calculée : ces éléments ne sont pas dans le modèle actuel : {elements}. Supprimez-la ou ajoutez-la à nouveau pour ce modèle.",
+      "de": "„{name}“ wurde nicht berechnet: Diese Elemente sind nicht im aktuellen Modell: {elements}. Entfernen Sie sie oder fügen Sie sie für dieses Modell neu hinzu.",
+      "lt": "„{name}“ neapskaičiuota: šių elementų nėra dabartiniame modelyje: {elements}. Pašalinkite ją arba pridėkite iš naujo šiam modeliui.",
+      "pt": "\"{name}\" não foi calculada: estes elementos não estão no modelo atual: {elements}. Remova-a ou adicione-a novamente para este modelo.",
+      "it": "\"{name}\" non è stato calcolato: questi elementi non sono nel modello attuale: {elements}. Rimuovilo o aggiungilo di nuovo per questo modello.",
+      "no": "«{name}» ble ikke beregnet: disse elementene finnes ikke i den gjeldende modellen: {elements}. Fjern tiltaket, eller legg det til på nytt for denne modellen.",
+      "el": "Το «{name}» δεν υπολογίστηκε: αυτά τα στοιχεία δεν υπάρχουν στο τρέχον μοντέλο: {elements}. Αφαιρέστε το ή προσθέστε το ξανά για αυτό το μοντέλο."
     }
   }
 }

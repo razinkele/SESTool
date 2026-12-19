@@ -225,3 +225,75 @@ test_that("each effect selector has an accessible label naming the element", {
     expect_match(html, "Strength of the effect on Fishing effort", fixed = TRUE)
   })
 })
+
+# ---- interventions and a changed project/model -------------------------------
+
+with_project_id <- function(proj, id) { d <- isolate(proj()); d$project_id <- id; proj(d); proj }
+
+test_that("opening another project clears saved interventions and resets the effect choices", {
+  proj <- with_project_id(cld_project(), "PROJ_A")
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    session$flushReact()
+    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1",
+                      eff_dir_A_1 = "decrease", eff_str_A_1 = "strong")
+    session$setInputs(add_intervention = 1)
+    session$setInputs(run_analysis = 1)
+    expect_length(rv$interventions, 1)
+    expect_length(rv$comparison_results, 1)
+    # a different project is opened
+    d <- isolate(proj()); d$project_id <- "PROJ_B"; proj(d)
+    session$flushReact()
+    expect_length(rv$interventions, 0)
+    expect_length(rv$comparison_results, 0)
+    expect_false(isTRUE(rv$analysis_complete))
+    # the same element ID in the new project starts from the defaults
+    session$setInputs(affected_nodes = "A_1")
+    html <- paste(as.character(output$effects_ui$html), collapse = "")
+    expect_false(grepl('value="decrease" selected', html, fixed = TRUE))
+    expect_match(html, 'value="increase" selected', fixed = TRUE)
+  })
+})
+
+test_that("an edit within the same project keeps saved interventions", {
+  proj <- with_project_id(cld_project(), "PROJ_A")
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    session$flushReact()
+    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1")
+    session$setInputs(add_intervention = 1)
+    d <- isolate(proj()); d$data$cld$edges$strength[1] <- "strong"; proj(d)
+    session$flushReact()
+    expect_length(rv$interventions, 1)
+  })
+})
+
+test_that("Run skips an intervention whose elements are no longer in the model, with a translated notice", {
+  proj <- with_project_id(cld_project(), "PROJ_A")
+  testServer(real_intervention_server, args = list(project_data_reactive = proj, i18n = i18n_en), {
+    session$flushReact()
+    session$setInputs(intervention_name = "Quota", affected_nodes = "A_1")
+    session$setInputs(add_intervention = 1)
+    session$setInputs(intervention_name = "Market", affected_nodes = "GB_1")
+    session$setInputs(add_intervention = 2)
+    # same project, another model loaded: "Fishing effort" is gone
+    d <- isolate(proj())
+    d$data$cld$nodes$label[1] <- "Trawling"
+    proj(d)
+    session$flushReact()
+    session$setInputs(run_analysis = 1)
+    expect_null(rv$comparison_results[["Quota"]])
+    expect_false(is.null(rv$comparison_results[["Market"]]))
+    expect_length(rv$error_message, 0)
+    msg <- paste(rv$skip_messages, collapse = " ")
+    expect_match(msg, "Quota", fixed = TRUE)
+    expect_match(msg, "Fishing effort", fixed = TRUE)
+    expect_false(grepl("not in the model:", msg, fixed = TRUE))   # not the raw R error
+  })
+})
+
+test_that("the skip notice text exists in all 9 languages and keeps its placeholders", {
+  k <- "modules.analysis_intervention.skipped_missing_elements"
+  for (l in langs) {
+    v <- tr[[k]][[l]] %||% ""
+    expect_true(grepl("{name}", v, fixed = TRUE) && grepl("{elements}", v, fixed = TRUE), info = l)
+  }
+})
