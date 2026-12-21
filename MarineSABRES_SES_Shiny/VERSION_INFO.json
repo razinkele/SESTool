@@ -1,5 +1,5 @@
 {
-  "version": "1.37.19",
+  "version": "1.37.20",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
   "release_date": "2026-12-21",
   "release_type": "patch",
@@ -85,6 +85,7 @@
       "Auto-save backups wrote empty fields without null, so recovery could drop a whole element category; the loader now binds rows by key union, so older backups recover too (WS-4)."
     ],
     "low": [
+      "Excel/CSV data export and PNG/SVG/PDF network export work again (1.37.20).",
       "Release notes corrected (1.37.17 highlight: click in loop and simplification networks); deploys wait until nobody is using the app (1.37.19).",
       "Loop Detection: empty limit boxes no longer error; no-loops message says which links close a loop; an empty search clears old results; analysis outputs with nothing to show stay blank instead of Error boxes (1.37.18).",
       "Network hover highlight consistent; Drivers keep octagons; legend no longer zooms; CLD labels spaced; Exercise 6 loop diagram; loaded elements editable in ISA Data Entry; Exercise 0 shows loaded case info; context-dependent links (1.37.17).",
@@ -129,7 +130,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.18",
+  "previous_version": "1.37.19",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }

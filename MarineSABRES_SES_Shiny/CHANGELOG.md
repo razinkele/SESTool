@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.20] - 2026-12-21
+
+### Fixed
+- **Export page: Excel and CSV data export works again when the CLD is included.** It stopped with "default method not implemented for type 'list'". Columns that hold several values per connection, such as the dash pattern of delayed links, are now written as text, for example `10, 5` (user feedback 2026-12-21).
+- **Export page: the network can be downloaded as PNG, SVG or PDF again.** It stopped with "Bad vertex shapes: triangle, dot, diamond, hexagon, image, triangleDown". In these image files the elements are drawn as circles, or squares for Ecosystem Services, and the element types are told apart by colour; the app and the HTML export keep the usual shapes (user feedback 2026-12-21).
+
 ## [1.37.19] - 2026-12-21
 
 ### Changed
