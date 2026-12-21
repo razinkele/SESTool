@@ -202,7 +202,9 @@ rebuild_matrix_from_linked <- function(element_df, linked_col,
         prev <- out[src_id, tgt_id]
         prev_pol <- if (!is.na(prev) && nzchar(prev)) substr(prev, 1, 1) else ""
         if (prev_pol %in% c("+", "-")) {
-          out[src_id, tgt_id] <- paste0(prev_pol, suffix)
+          # the confidence follows the element; the strength stays the cell's
+          # own (chosen in the sign dialog, or from a template or an import)
+          out[src_id, tgt_id] <- paste0(prev_pol, suffix_with_cell_strength(suffix, prev))
         } else {
           pick <- chosen_sign_for(chosen_signs, src_id, tgt_id)
           if (!is.na(pick)) {
@@ -315,6 +317,43 @@ tag_unsigned_links <- function(links, matrix_key, transposed = FALSE) {
   links
 }
 
+#' Strengths the sign dialog offers (feedback 2026-12-21: every link approved
+#' there was saved as "medium")
+SIGN_STRENGTH_CHOICES <- c("weak", "medium", "strong")
+
+#' Strength token of a cell suffix: "strong:4" -> "strong"; NA when it has none
+suffix_strength <- function(suffix) {
+  s <- tolower(trimws(sub(":.*$", "", as.character(suffix))))
+  if (length(s) != 1 || is.na(s) || !nzchar(s)) NA_character_ else s
+}
+
+#' A cell suffix with another strength: ("medium:3", "strong") -> "strong:3"
+set_suffix_strength <- function(suffix, strength) {
+  suffix <- as.character(suffix)
+  if (length(suffix) != 1 || is.na(suffix) || !nzchar(suffix)) return(strength)
+  if (grepl(":", suffix, fixed = TRUE)) sub("^[^:]*", strength, suffix) else strength
+}
+
+#' The row's default suffix, with the strength a signed cell already has
+#' @param cell the existing cell, e.g. "+strong:4"
+suffix_with_cell_strength <- function(suffix, cell) {
+  cell <- as.character(cell)
+  st <- suffix_strength(substr(cell, 2, nchar(cell)))
+  if (!is.na(st) && grepl("^(very )?(weak|medium|strong)$", st)) set_suffix_strength(suffix, st) else suffix
+}
+
+#' Strength chosen in the sign dialog for one pair, or NA when it was left at
+#' its preset. The dialog hands the changed strengths over as the "strength"
+#' attribute of its answer: a named chr vector "<src_id>|<tgt_id>" -> strength.
+chosen_strength_for <- function(chosen_signs, src_id, tgt_id) {
+  st <- attr(chosen_signs, "strength", exact = TRUE)
+  if (length(st) == 0 || is.null(names(st))) return(NA_character_)
+  key <- paste0(src_id, "|", tgt_id)
+  if (!(key %in% names(st))) return(NA_character_)
+  v <- as.character(st[[key]])
+  if (length(v) == 1 && !is.na(v) && v %in% SIGN_STRENGTH_CHOICES) v else NA_character_
+}
+
 # Chosen sign for one pair, or NA when none / not "+"/"-".
 chosen_sign_for <- function(chosen_signs, src_id, tgt_id) {
   if (length(chosen_signs) == 0 || is.null(names(chosen_signs))) return(NA_character_)
@@ -328,7 +367,9 @@ chosen_sign_for <- function(chosen_signs, src_id, tgt_id) {
 #'
 #' @param adjacency_matrices named list of character matrices
 #' @param links unsigned-link record with matrix_key filled in
-#' @param signs named chr vector "<src_id>|<tgt_id>" -> "+"/"-"
+#' @param signs named chr vector "<src_id>|<tgt_id>" -> "+"/"-"; its optional
+#'   "strength" attribute (see chosen_strength_for()) replaces the strength of
+#'   the suffix for the links named there
 #' @return adjacency_matrices with paste0(sign, suffix) written at
 #'   [src_id, tgt_id] (or [tgt_id, src_id] when transposed). Links without a
 #'   sign, or whose matrix/row/column is missing, are skipped.
@@ -343,7 +384,10 @@ apply_chosen_signs <- function(adjacency_matrices, links, signs) {
     r <- links$src_id[k]; cc <- links$tgt_id[k]
     if (isTRUE(links$transposed[k])) { r <- links$tgt_id[k]; cc <- links$src_id[k] }
     if (!(r %in% rownames(m)) || !(cc %in% colnames(m))) next
-    m[r, cc] <- paste0(s, links$suffix[k])
+    suffix <- links$suffix[k]
+    st <- chosen_strength_for(signs, links$src_id[k], links$tgt_id[k])
+    if (!is.na(st)) suffix <- set_suffix_strength(suffix, st)
+    m[r, cc] <- paste0(s, suffix)
     adjacency_matrices[[mk]] <- m
   }
   adjacency_matrices
@@ -531,10 +575,14 @@ normalize_confidence_level <- function(x, default = "3") {
 #' @param links unsigned-link record the dialog was opened with
 #' @param signs its answer: "<src>|<tgt>" -> "+", "-" or "remove" (P42)
 #' @return list(removed = links ticked "remove", signed = the other links,
-#'   signs = signs without the removed ones)
+#'   signs = signs without the removed ones, their chosen strengths kept)
 split_removed_links <- function(links, signs) {
   keys <- paste0(links$src_id, "|", links$tgt_id)
   rm <- keys %in% names(signs)[signs %in% "remove"]
+  kept <- signs[!(signs %in% "remove")]
+  # subsetting drops the "strength" attribute (see chosen_strength_for())
+  strength <- attr(signs, "strength", exact = TRUE)
+  if (length(strength) > 0) attr(kept, "strength") <- strength
   list(removed = links[rm, , drop = FALSE], signed = links[!rm, , drop = FALSE],
-       signs = signs[!(signs %in% "remove")])
+       signs = kept)
 }

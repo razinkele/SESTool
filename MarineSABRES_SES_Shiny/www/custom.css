@@ -1375,3 +1375,6 @@ td.ia-ref { outline: 2px dashed #6c757d; outline-offset: -3px; }
 
 /* Evidenced polarity: the "Choose a sign" prompt goes away once a sign is active */
 .polarity-picker:has(.active) .polarity-picker-prompt { display: none; }
+/* Sign dialog: the strength select sits on the row, without the form margin */
+.sign-choice-strength .form-group { margin-bottom: 0; }
+.sign-choice-strength label { white-space: nowrap; }
