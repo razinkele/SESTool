@@ -54,7 +54,7 @@ test_that("leaving a link out keeps the strengths chosen for the others", {
   signs <- structure(c("D1|A1" = "+", "D1|A2" = "remove"), strength = c("D1|A1" = "strong"))
   parts <- split_removed_links(st_links(), signs)
   expect_equal(parts$removed$tgt_id, "A2")
-  expect_equal(unname(parts$signs), "+")
+  expect_equal(as.vector(parts$signs), "+")               # as.vector: without names and the strength attribute
   expect_equal(apply_chosen_signs(st_matrix(), parts$signed, parts$signs)$d_a["D1", "A1"], "+strong:3")
   # an answer without chosen strengths stays a plain named vector
   expect_null(attributes(split_removed_links(st_links(), c("D1|A1" = "+", "D1|A2" = "-"))$signs)$strength)
@@ -76,7 +76,7 @@ test_that("the sign dialog presets each strength from the link and reports only 
     ids <- res$pending()$input_ids
     do.call(session$setInputs, setNames(list("+", "-", "strong", "strong"), c(ids, paste0(ids, "_str"))))
     session$setInputs(confirm = 2)
-    expect_equal(unname(got), c("+", "-"))
+    expect_equal(as.vector(got), c("+", "-"))
     expect_equal(attr(got, "strength"), c("D1|A1" = "strong"))  # A2 stayed at its preset
   })
 })
