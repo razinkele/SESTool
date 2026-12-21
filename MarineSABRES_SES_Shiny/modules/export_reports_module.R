@@ -439,19 +439,16 @@ export_reports_server <- function(id, project_data_reactive, i18n, event_bus = N
             file.copy(tmp, file, overwrite = TRUE)
           } else {
             # Static export via igraph (png/svg/pdf devices are extension-agnostic).
-            g <- graph_from_data_frame(d = edges, vertices = nodes, directed = TRUE)
-            ecol <- if ("link_type" %in% names(edges)) {
-              ifelse(edges$link_type == "positive", "#06D6A0", "#E63946")
-            } else if ("polarity" %in% names(edges)) {
-              ifelse(edges$polarity == "+", "#06D6A0", "#E63946")
-            } else "#999999"
+            # build_cld_static_graph() keeps only what igraph can draw: the CLD
+            # nodes carry vis.js shapes igraph rejects (feedback #68).
+            g <- build_cld_static_graph(nodes, edges)
             if (format == "PNG (.png)")      png(file, width = width, height = height, res = 150)
             else if (format == "SVG (.svg)") svg(file, width = width / 100, height = height / 100)
             else                             pdf(file, width = width / 100, height = height / 100)
             on.exit(tryCatch(grDevices::dev.off(), error = function(e2) NULL), add = TRUE)
             op <- par(mar = if (exists("PLOT_MARGINS")) PLOT_MARGINS else c(1, 1, 2, 1))
             plot(g, vertex.label.cex = 0.8, vertex.label.color = "black",
-                 vertex.frame.color = "gray", edge.color = ecol, edge.arrow.size = 0.5,
+                 vertex.frame.color = "gray", edge.arrow.size = 0.5,
                  edge.curved = 0.2, main = i18n$t("modules.export.cld_diagram_title"))
             par(op)
           }
