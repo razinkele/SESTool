@@ -1,5 +1,5 @@
 {
-  "version": "1.37.20",
+  "version": "1.37.21",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
   "release_date": "2026-12-21",
   "release_type": "patch",
@@ -12,6 +12,9 @@
   "breaking_changes": false,
   "security_updates": false,
   "features": [
+    "Sign dialog: choose Weak / Medium / Strong for each link when approving its sign, in ISA Data Entry and Import Data (1.37.21).",
+    "Reports: the case information of ISA Data Entry, Exercise 0, and a picture of the causal loop diagram in HTML, PDF and Word; a Case Study slide in PowerPoint (1.37.21).",
+    "ISA Data Entry: the element tables say where links are edited; the Adjacency Matrix Review table has a cell for every pair of elements (1.37.21).",
     "Sign dialog: 'Remove this link' for each link (feedback P42) (1.37.5).",
     "SES Models library: the Martinique DA model (27 elements, 31 connections) (1.37.2).",
     "AI assistant: the connection review has a Back button; coming back with the same elements keeps the suggestions, amendments and approvals (1.37.2).",
@@ -130,7 +133,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.19",
+  "previous_version": "1.37.20",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }

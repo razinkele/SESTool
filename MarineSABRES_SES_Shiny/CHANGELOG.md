@@ -7,8 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.21] - 2026-12-21
+
+### Added
+- **ISA Data Entry and Import Data: choose the strength of a link when you approve its sign.** The "choose the sign" dialog has a Weak / Medium / Strong choice on every row (user suggestion 2026-12-21).
+- **Reports now include the case information from ISA Data Entry, Exercise 0**: case study name, description, geographic and temporal scope, welfare impacts and key stakeholders, as far as they were filled in. HTML, PDF and Word reports show it in the Project Overview; the PowerPoint report gets a Case Study slide (user suggestion 2026-12-21).
+
+### Changed
+- **ISA Data Entry: the element tables say where links are edited**, and the Adjacency Matrix Review table explains how to edit a cell. That table now has a cell for every pair of elements, so a first link between two categories can be entered there, and a link added or removed in it also shows in the element's link column (user report 2026-12-21).
+
 ### Fixed
+- **Loop Detection, Leverage Points and Decision Lens now always analyse the model as it is now.** After a connection was added or changed in the SES Visualization editor, they could still work on the model from before the edit. A new Goods & Benefits → Drivers link, for example, was not seen, and Loop Detection said "No feedback loops detected" (user feedback 2026-12-21).
+- **Loop Detection no longer reports "No feedback loops" when it could not search the whole model.** A large, densely linked group of elements is left out of the search to keep it from hanging; the page now says the search is incomplete instead.
 - **SES Visualization: an element renamed in ISA Data Entry is now renamed in the diagram every time.** The diagram could keep the old name, most often from the second rename on. A renamed or newly added Response now also reaches the diagram (user feedback 2026-12-21).
+- **Saving an exercise no longer resets link strengths to Medium.** A link keeps the strength it has, whether chosen in the dialog or loaded from a template or a file.
+- **Reports: the Causal Loop Diagram section now shows a picture of the diagram** (HTML, PDF and Word). Before, it listed only the numbers of elements and links. The picture is the layered diagram that the PowerPoint report already had (user feedback 2026-12-21).
+- **Reports: a project without a causal loop diagram no longer stops the HTML, PDF and Word report** with "object 'nodes' not found".
+- **Reports: special characters in element names and other user text are shown as typed** in HTML, PDF and Word reports (for example `*`, `_` and `#` were read as formatting).
+- **PowerPoint report: the summary slide shows the project's name** instead of "Unnamed Project".
 
 ## [1.37.20] - 2026-12-21
 
