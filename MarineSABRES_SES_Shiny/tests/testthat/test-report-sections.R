@@ -218,3 +218,20 @@ test_that("the rendered Word report carries the CLD picture", {
   expect_length(media(without), 0L)
   expect_length(media(with_cld), 1L)
 })
+
+test_that("the report's LaTeX (the PDF route) includes the CLD picture", {
+  # The PDF itself needs a LaTeX engine, which CI does not have. This checks
+  # the step before it: pandoc's LaTeX for the report includes the PNG.
+  skip_if_not(rmarkdown::pandoc_available(), "pandoc not available")
+  md <- real_generate_report_content(report_project(), "full",
+                                     options = list(sections = "cld", include_regional_context = FALSE))
+  png <- cld_picture_file(md)
+  src <- tempfile(fileext = ".md"); tex <- tempfile(fileext = ".tex")
+  on.exit(unlink(c(src, tex)), add = TRUE)
+  writeLines(enc2utf8(md), src, useBytes = TRUE)
+  rmarkdown::pandoc_convert(src, to = "latex", from = "markdown-raw_html-raw_tex-raw_attribute",
+                            output = tex)
+  latex <- paste(readLines(tex, warn = FALSE), collapse = "\n")
+  expect_true(grepl("\\includegraphics", latex))
+  expect_true(grepl(tools::file_path_sans_ext(basename(png)), latex, fixed = TRUE))
+})
