@@ -404,6 +404,7 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
       loops = NULL,
       graph = NULL,
       edges = NULL,   # create_edges_df() rows the loops were found in
+      nodes = NULL,   # create_nodes_df() rows of that same search
       adjacency = NULL,
       detection_complete = FALSE
     )
@@ -436,18 +437,18 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
     # CACHED REACTIVE: Graph Construction (shared via event bus)
     # ============================================================================
     build_graph_from_isa <- reactive({
-      # Prefer the shared cached igraph from the reactive pipeline.
-      # Falls back to local construction if event_bus is unavailable.
-      if (!is.null(event_bus)) {
-        cached <- event_bus$get_isa_igraph()
-        if (!is.null(cached)) return(cached)
-      }
-
       req(project_data_reactive())
 
       isa_data <- project_data_reactive()$data$isa_data
 
       if(is.null(isa_data)) return(NULL)
+
+      # Prefer the shared cached igraph from the reactive pipeline, but only
+      # when it was built from this ISA data: the cache used to be returned as
+      # it was, and after an edit it did not cover (a link added in the CLD
+      # editor) the search ran on the old model (user feedback 2026-12-21).
+      cached <- get_fresh_isa_igraph(event_bus, isa_data)
+      if (!is.null(cached)) return(cached)
 
       nodes <- create_nodes_df(isa_data)
       edges <- create_edges_df(isa_data, isa_data$adjacency_matrices)
@@ -622,6 +623,7 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
             loop_data$all_loops <- NULL
             loop_data$graph <- g
             loop_data$edges <- edges
+            loop_data$nodes <- nodes
             output$filter_info <- renderUI({ NULL })
             # The dropdown observer stops on req(NULL), so empty it here
             updateSelectInput(session, "selected_loop",
@@ -663,6 +665,7 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
           loop_data$loops <- loop_info
           loop_data$graph <- g
           loop_data$edges <- edges
+          loop_data$nodes <- nodes
           loop_data$all_loops <- all_loops
           loop_data$detection_complete <- TRUE
 
@@ -756,14 +759,14 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
 
       if (length(all_loops) == 0) return()
 
-      # Reuse cached graph data — MUST use isolate() to prevent the observer
-      # from re-firing when project_data changes (build_graph_from_isa reads
-      # project_data_reactive, which would create an unwanted dependency).
-      graph_data <- isolate(build_graph_from_isa())
-      req(!is.null(graph_data))
-      g <- graph_data$graph
-      nodes <- graph_data$nodes
-      edges <- graph_data$edges
+      # The saved cycles are vertex indices of the graph they were found in:
+      # resolve them against that search's own graph, nodes and edges. A graph
+      # rebuilt from the project after an edit can number its vertices
+      # differently, and the loops would then name other elements.
+      g <- isolate(loop_data$graph)
+      nodes <- isolate(loop_data$nodes)
+      edges <- isolate(loop_data$edges)
+      req(!is.null(nodes), !is.null(edges))
 
       loop_info <- process_cycles_to_loops(all_loops, nodes, edges, g,
                                             validate_dapsirwrm = !isTRUE(input$show_all_cycles))

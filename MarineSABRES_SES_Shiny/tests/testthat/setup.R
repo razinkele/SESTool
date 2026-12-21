@@ -106,6 +106,16 @@ tryCatch({
   message("Warning: Could not load network_analysis.R")
 })
 
+# get_fresh_isa_igraph() / create_isa_signature(): called by the loops,
+# leverage and decision-lens servers, which many test files drive
+tryCatch({
+  if (file.exists(file.path(project_root, "functions/reactive_pipeline.R"))) {
+    source(file.path(project_root, "functions/reactive_pipeline.R"), local = FALSE)
+  }
+}, error = function(e) {
+  message("Warning: Could not load reactive_pipeline.R")
+})
+
 tryCatch({
   if (file.exists(file.path(project_root, "functions/ui_helpers.R"))) {
     source(file.path(project_root, "functions/ui_helpers.R"), local = FALSE)

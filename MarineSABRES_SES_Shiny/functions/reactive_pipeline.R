@@ -158,11 +158,19 @@ setup_reactive_pipeline <- function(project_data, event_bus) {
   # Observer 1b: Build and cache shared igraph from ISA data
   # ============================================================================
   # After CLD regeneration, build an igraph object and store it on the event bus.
-  # Analysis modules (loops, leverage) can consume event_bus$get_isa_igraph()
-  # instead of independently reconstructing the graph from ISA data.
+  # Analysis modules (loops, leverage) can consume it through
+  # get_fresh_isa_igraph() instead of independently reconstructing the graph.
+  #
+  # It is rebuilt on every (debounced) ISA change as well as on CLD updates:
+  # an edit made in the CLD editor sets the skip flag, so Observer 1 emits no
+  # cld_update for it, and the cache kept the graph from before the edit
+  # (user feedback 2026-12-21: a new Goods & Benefits -> Drivers link never
+  # reached Loop Detection). The signature of the ISA data it was built from
+  # is stored with it, so a consumer can tell a graph that is out of date.
   # ============================================================================
   observe({
     event_bus$on_cld_update()
+    isa_changed_debounced()
 
     data <- isolate(project_data())
     isa_data <- safe_get_nested(data, "data", "isa_data", default = NULL)
@@ -187,7 +195,8 @@ setup_reactive_pipeline <- function(project_data, event_bus) {
       )
       igraph::E(g)$polarity <- edges$polarity
 
-      event_bus$set_isa_igraph(list(graph = g, nodes = nodes, edges = edges))
+      event_bus$set_isa_igraph(list(graph = g, nodes = nodes, edges = edges,
+                                    signature = create_isa_signature(isa_data)))
       debug_log(sprintf("Cached igraph: %d vertices, %d edges",
                         igraph::vcount(g), igraph::ecount(g)), "PIPELINE")
     }, error = function(e) {
@@ -292,6 +301,29 @@ create_isa_signature <- function(isa_data) {
     debug_log(sprintf("Failed to create ISA signature: %s", e$message), "PIPELINE WARNING")
     NULL
   })
+}
+
+#' The pipeline's cached graph, only when it was built from this ISA data
+#'
+#' The cache on the event bus (Observer 1b) is refreshed after the debounce,
+#' and only for changes announced on the bus. A consumer that took it as it is
+#' could analyse the model as it was before the latest edit. This returns the
+#' cached graph only when its stored signature equals the signature of
+#' `isa_data`; otherwise NULL, and the caller builds the graph itself.
+#'
+#' @param event_bus the app event bus (or NULL)
+#' @param isa_data the ISA data the caller is about to analyse
+#' @return list(graph, nodes, edges, signature) or NULL
+get_fresh_isa_igraph <- function(event_bus, isa_data) {
+  if (is.null(event_bus) || !is.function(event_bus$get_isa_igraph)) return(NULL)
+  cached <- event_bus$get_isa_igraph()
+  if (is.null(cached) || is.null(cached$signature)) return(NULL)
+  current <- create_isa_signature(isa_data)
+  if (is.null(current) || !identical(cached$signature, current)) {
+    debug_log("Cached ISA graph is out of date; the caller rebuilds it", "PIPELINE")
+    return(NULL)
+  }
+  cached
 }
 
 #' Helper: Detect if ISA data has changed
