@@ -116,11 +116,21 @@ test_that("a stored matrix is shown as it is, and gains elements added since", {
   expect_equal(dimnames(m), list(c("A001", "A002"), c("P001", "P002")))
   expect_equal(m["A001", "P001"], "-strong:4")
   expect_equal(sum(m != ""), 1L)
-  # rows of elements that are no longer listed are kept, never dropped
+  # rows of elements that are no longer listed are kept, after the listed ones
   orphan <- matrix("+weak:2", 1, 1, dimnames = list("A009", "P001"))
   kept <- matrix_for_review(ml_isa(), list(a_p = orphan), "a_p")
   expect_equal(kept["A009", "P001"], "+weak:2")
-  expect_equal(rownames(kept), c("A009", "A001", "A002"))
+  expect_equal(rownames(kept), c("A001", "A002", "A009"))
+  # the diagram reads a matrix by position: rows and columns follow the
+  # elements' order, each cell staying with its names
+  swapped <- matrix(c("", "+weak:2"), 2, 1, dimnames = list(c("A002", "A001"), "P002"))
+  ordered <- matrix_for_review(ml_isa(), list(a_p = swapped), "a_p")
+  expect_equal(dimnames(ordered), list(c("A001", "A002"), c("P001", "P002")))
+  expect_equal(ordered["A001", "P002"], "+weak:2")
+  expect_equal(sum(ordered != ""), 1L)
+  # a name twice cannot be matched: shown unchanged
+  twice <- matrix("+weak:2", 2, 1, dimnames = list(c("A001", "A001"), "P001"))
+  expect_identical(matrix_for_review(ml_isa(), list(a_p = twice), "a_p"), twice)
   # a matrix without names is shown unchanged
   bare <- matrix("+medium:3", 1, 1)
   expect_identical(matrix_for_review(ml_isa(), list(a_p = bare), "a_p"), bare)

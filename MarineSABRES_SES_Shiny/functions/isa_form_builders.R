@@ -894,7 +894,10 @@ matrix_cell_error_message <- function(res, i18n) {
 #' or a new project), and a stored one may lack elements added since. The
 #' review table is where links of elements without a form are entered
 #' (feedback 2026-12-21), so it offers a cell for every pair of existing
-#' elements. Stored rows, columns and cells are all kept.
+#' elements. Stored rows, columns and cells are all kept. Rows and columns
+#' follow the order of the elements, as the diagram reads a matrix by position
+#' (process_adjacency_matrix()); stored rows and columns of elements that are
+#' no longer listed come last.
 #'
 #' @param isa list (or reactiveValues) with the element data frames
 #' @param am adjacency matrices
@@ -918,11 +921,14 @@ matrix_for_review <- function(isa, am, key) {
     if (length(src) == 0 || length(tgt) == 0) return(if (is.matrix(old)) old else NULL)
     return(matrix("", length(src), length(tgt), dimnames = list(src, tgt)))
   }
-  # a matrix without names cannot be matched to elements: shown as it is
-  if (is.null(rownames(old)) || is.null(colnames(old))) return(old)
-  rows <- c(rownames(old), setdiff(src, rownames(old)))
-  cols <- c(colnames(old), setdiff(tgt, colnames(old)))
-  if (length(rows) == nrow(old) && length(cols) == ncol(old)) return(old)
+  # a matrix without names, or with a name twice, cannot be matched to
+  # elements: shown as it is
+  if (is.null(rownames(old)) || is.null(colnames(old)) ||
+      anyDuplicated(rownames(old)) > 0 || anyDuplicated(colnames(old)) > 0 ||
+      anyDuplicated(src) > 0 || anyDuplicated(tgt) > 0) return(old)
+  rows <- c(src, setdiff(rownames(old), src))
+  cols <- c(tgt, setdiff(colnames(old), tgt))
+  if (identical(rows, rownames(old)) && identical(cols, colnames(old))) return(old)
   out <- matrix("", length(rows), length(cols), dimnames = list(rows, cols))
   out[rownames(old), colnames(old)] <- old
   out
