@@ -7,7 +7,8 @@
 library(testthat)
 library(shiny)
 
-source_for_test(c("functions/report_generation.R", "modules/prepare_report_module.R"))
+source_for_test(c("functions/report_generation.R", "functions/report_render.R",
+                  "modules/prepare_report_module.R"))
 # helper-stubs.R defines a stub generate_report_content() that shadows the
 # real one sourced into .GlobalEnv (see feedback_testserver_stub_shadowing)
 real_generate_report_content <- get("generate_report_content", envir = .GlobalEnv)
@@ -153,4 +154,45 @@ test_that("the isa section still says so when there are no elements", {
   out <- report_isa_elements_section(list(data = list(isa_data = list(
     drivers = data.frame(ID = character(0), Name = character(0))))))
   expect_match(out, "No elements have been entered yet", fixed = TRUE)
+})
+
+# User feedback 2026-12-21 "No CLD visualization in report": the report with
+# the CLD section ticked had the counts of the diagram but no picture of it.
+cld_picture_file <- function(md) {
+  m <- regmatches(md, regexpr("!\\[\\]\\(<?[^)>]+>?\\)", md))
+  if (length(m) == 0) return(NA_character_)
+  gsub("^!\\[\\]\\(<?|>?\\)$", "", m)
+}
+
+test_that("the cld section of the report has a picture of the diagram", {
+  out <- generate_full_content(report_project(), sections = "cld")
+  file <- cld_picture_file(out)
+  expect_false(is.na(file))
+  expect_true(file.exists(file))
+  expect_gt(file.size(file), 1000)
+  # a PNG file: its first bytes are the PNG signature
+  expect_identical(readBin(file, "raw", 4), as.raw(c(0x89, 0x50, 0x4e, 0x47)))
+  # the picture comes before the counts
+  expect_lt(as.integer(regexpr("![](", out, fixed = TRUE)),
+            as.integer(regexpr("The diagram has", out, fixed = TRUE)))
+})
+
+test_that("a report without the cld section, or without a diagram, has no picture", {
+  expect_true(is.na(cld_picture_file(generate_full_content(report_project(), sections = "isa"))))
+  empty <- report_project()
+  empty$data$cld <- NULL
+  out <- generate_full_content(empty, sections = "cld")
+  expect_true(grepl("No causal loop diagram has been built yet", out, fixed = TRUE))
+  expect_true(is.na(cld_picture_file(out)))
+})
+
+test_that("the rendered HTML report carries the CLD picture", {
+  skip_if_not(rmarkdown::pandoc_available(), "pandoc not available")
+  md <- real_generate_report_content(report_project(), "full",
+                                     options = list(sections = "cld", include_regional_context = FALSE))
+  out <- tempfile(fileext = ".html")
+  on.exit(unlink(out), add = TRUE)
+  render_report_safely(md, out, "html")
+  html <- paste(readLines(out, warn = FALSE), collapse = "\n")
+  expect_true(grepl("data:image/png;base64,", html, fixed = TRUE))
 })

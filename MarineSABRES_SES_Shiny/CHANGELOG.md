@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Reports: the Causal Loop Diagram section now shows a picture of the diagram** (HTML, PDF and Word). Before, it listed only the numbers of elements and links. The picture is the layered diagram that the PowerPoint report already had (user feedback 2026-12-21).
+
 ## [1.37.20] - 2026-12-21
 
 ### Fixed
