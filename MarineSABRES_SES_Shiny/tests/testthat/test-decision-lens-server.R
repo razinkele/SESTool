@@ -2,7 +2,7 @@
 # Review 2026-10-07 N73: the Decision Lens server body was never executed by
 # any test (only a signature test existed), and its tryCatch -> showNotification
 # meant a broken call would only ever surface as a toast. Drive the real server.
-source_for_test("modules/analysis_decision_lens.R")
+source_for_test(c("functions/reactive_pipeline.R", "modules/analysis_decision_lens.R"))
 
 dl_nodes <- function() data.frame(
   id    = c("D_1", "A_1", "P_1", "MPF_1"),
@@ -32,8 +32,12 @@ loop_edges <- function() data.frame(
   polarity = c("+", "+", "-", "+", "+", "+"),
   stringsAsFactors = FALSE
 )
-fake_bus <- function(nodes, edges) list(
-  get_isa_igraph = function() list(nodes = nodes, edges = edges, graph = NULL),
+# The cached graph is used only when it carries the signature of the project's
+# ISA data (get_fresh_isa_igraph); dl_project() is the project it belongs to.
+dl_isa <- function() list(drivers = data.frame(ID = "D001", Name = "Driver", stringsAsFactors = FALSE))
+dl_project <- function() shiny::reactiveVal(list(data = list(isa_data = dl_isa())))
+fake_bus <- function(nodes, edges, signature = create_isa_signature(dl_isa())) list(
+  get_isa_igraph = function() list(nodes = nodes, edges = edges, graph = NULL, signature = signature),
   on_isa_change  = function() NULL
 )
 i18n_echo <- list(t = function(k, ...) k, translator = NULL)
@@ -45,7 +49,7 @@ test_that("N73: Analyze classifies every node; invalid loops are not reported", 
     notes <<- c(notes, paste(as.character(ui), collapse = "")); invisible(NULL)
   }, .package = "shiny")
   testServer(real_dl_server,
-             args = list(project_data_reactive = shiny::reactiveVal(list()), i18n = i18n_echo,
+             args = list(project_data_reactive = dl_project(), i18n = i18n_echo,
                          event_bus = fake_bus(dl_nodes(), dl_edges())), {
     session$setInputs(analyze = 1)
     expect_equal(nrow(rv$factors), 4L)
@@ -60,7 +64,7 @@ test_that("N73: Analyze classifies every node; invalid loops are not reported", 
 test_that("N73/N35: a valid loop is found and 2-node cycles are not reported", {
   e <- rbind(loop_edges(), data.frame(from = "A_1", to = "D_1", polarity = "-"))
   testServer(real_dl_server,
-             args = list(project_data_reactive = shiny::reactiveVal(list()), i18n = i18n_echo,
+             args = list(project_data_reactive = dl_project(), i18n = i18n_echo,
                          event_bus = fake_bus(loop_nodes(), e)), {
     session$setInputs(analyze = 1)
     expect_equal(nrow(rv$factors), 6L)
@@ -75,11 +79,27 @@ test_that("N73/N36: an empty network warns and leaves no stale results", {
     notes <<- c(notes, paste(as.character(ui), collapse = "")); invisible(NULL)
   }, .package = "shiny")
   testServer(real_dl_server,
-             args = list(project_data_reactive = shiny::reactiveVal(list()), i18n = i18n_echo,
+             args = list(project_data_reactive = dl_project(), i18n = i18n_echo,
                          event_bus = fake_bus(dl_nodes(), dl_edges()[0, ])), {
     session$setInputs(analyze = 1)
     expect_null(rv$factors)
     expect_null(rv$loop_info)
+  })
+  expect_true(any(grepl("no_network_data", notes, fixed = TRUE)))
+})
+
+test_that("a cached graph built from other ISA data is not used (feedback 2026-12-21)", {
+  # The cache holds a 4-node graph; the project has changed since, so the
+  # graph is rebuilt from the project: one driver, no links -> nothing to analyse
+  notes <- character(0)
+  local_mocked_bindings(showNotification = function(ui, ...) {
+    notes <<- c(notes, paste(as.character(ui), collapse = "")); invisible(NULL)
+  }, .package = "shiny")
+  testServer(real_dl_server,
+             args = list(project_data_reactive = dl_project(), i18n = i18n_echo,
+                         event_bus = fake_bus(dl_nodes(), dl_edges(), signature = "built-from-older-data")), {
+    session$setInputs(analyze = 1)
+    expect_null(rv$factors)
   })
   expect_true(any(grepl("no_network_data", notes, fixed = TRUE)))
 })

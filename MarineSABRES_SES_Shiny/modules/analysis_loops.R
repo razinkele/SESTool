@@ -436,18 +436,18 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
     # CACHED REACTIVE: Graph Construction (shared via event bus)
     # ============================================================================
     build_graph_from_isa <- reactive({
-      # Prefer the shared cached igraph from the reactive pipeline.
-      # Falls back to local construction if event_bus is unavailable.
-      if (!is.null(event_bus)) {
-        cached <- event_bus$get_isa_igraph()
-        if (!is.null(cached)) return(cached)
-      }
-
       req(project_data_reactive())
 
       isa_data <- project_data_reactive()$data$isa_data
 
       if(is.null(isa_data)) return(NULL)
+
+      # Prefer the shared cached igraph from the reactive pipeline, but only
+      # when it was built from this ISA data: the cache used to be returned as
+      # it was, and after an edit it did not cover (a link added in the CLD
+      # editor) the search ran on the old model (user feedback 2026-12-21).
+      cached <- get_fresh_isa_igraph(event_bus, isa_data)
+      if (!is.null(cached)) return(cached)
 
       nodes <- create_nodes_df(isa_data)
       edges <- create_edges_df(isa_data, isa_data$adjacency_matrices)

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Loop Detection, Leverage Points and Decision Lens now always analyse the model as it is now.** After a connection was added or changed in the SES Visualization editor, they could still work on the model from before the edit. A new Goods & Benefits → Drivers link, for example, was not seen, and Loop Detection said "No feedback loops detected" (user feedback 2026-12-21).
+
 ## [1.37.20] - 2026-12-21
 
 ### Fixed

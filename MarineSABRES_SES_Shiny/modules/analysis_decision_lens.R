@@ -74,15 +74,16 @@ analysis_decision_lens_server <- function(id, project_data_reactive, i18n, event
       help_id = "help_decision_lens", i18n = i18n
     )
 
-    # Resolve nodes/edges/graph, reusing the cached igraph when available
+    # Resolve nodes/edges/graph, reusing the cached igraph when it was built
+    # from the current ISA data (it can lag behind an edit)
     resolve_graph <- function() {
-      cached <- if (!is.null(event_bus)) event_bus$get_isa_igraph() else NULL
-      if (!is.null(cached)) {
-        return(list(nodes = cached$nodes, edges = cached$edges, graph = cached$graph))
-      }
       pd <- project_data_reactive()
       isa <- pd$data$isa_data
       if (is.null(isa)) return(NULL)
+      cached <- get_fresh_isa_igraph(event_bus, isa)
+      if (!is.null(cached)) {
+        return(list(nodes = cached$nodes, edges = cached$edges, graph = cached$graph))
+      }
       nodes <- create_nodes_df(isa)
       edges <- create_edges_df(isa, isa$adjacency_matrices)
       list(nodes = nodes, edges = edges, graph = NULL)

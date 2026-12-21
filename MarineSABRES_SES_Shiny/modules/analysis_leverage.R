@@ -201,8 +201,9 @@ analysis_leverage_server <- function(id, project_data_reactive, i18n, event_bus 
         tryCatch({
           incProgress(0.2, detail = i18n$t("modules.analysis.leverage.progress_building"))
 
-          # Prefer cached igraph from the reactive pipeline
-          cached_graph <- if (!is.null(event_bus)) event_bus$get_isa_igraph() else NULL
+          # Prefer the cached igraph from the reactive pipeline, when it was
+          # built from the current ISA data (it can lag behind an edit)
+          cached_graph <- get_fresh_isa_igraph(event_bus, project_data$data$isa_data)
 
           if (!is.null(cached_graph)) {
             nodes <- cached_graph$nodes
