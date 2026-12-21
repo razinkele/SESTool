@@ -129,3 +129,23 @@ test_that("unselected sections add no graphs and missing data does not fail", {
   expect_no_error(generate_ppt_report(empty, "T", "", c("cld", "loops", "leverage"), out2))
   expect_equal(nrow(pptx_images(out2)), 0)
 })
+
+test_that("the PowerPoint report has a Case Study slide when Exercise 0 was saved", {
+  # User feedback 2026-12-21 "No Exercise 0 information in report"
+  source_for_test("functions/report_generation.R")
+  d <- report_data()
+  d$data$isa_data$case_info <- list(name = "Curonian Lagoon fisheries",
+                                    description = "Declining catches", geographic_scope = "",
+                                    temporal_scope = "2000-2025")
+  out <- tempfile(fileext = ".pptx"); on.exit(unlink(out), add = TRUE)
+  generate_ppt_report(d, "T", "A", "summary", out)
+  txt <- pptx_text(out)
+  expect_match(txt, "Case Study", fixed = TRUE)
+  expect_match(txt, "Case study: Curonian Lagoon fisheries", fixed = TRUE)
+  expect_match(txt, "Temporal scope: 2000-2025", fixed = TRUE)
+  expect_false(grepl("Geographic scope", txt, fixed = TRUE))
+
+  plain <- tempfile(fileext = ".pptx"); on.exit(unlink(plain), add = TRUE)
+  generate_ppt_report(report_data(), "T", "A", "summary", plain)
+  expect_false(grepl("Case Study", pptx_text(plain), fixed = TRUE))
+})

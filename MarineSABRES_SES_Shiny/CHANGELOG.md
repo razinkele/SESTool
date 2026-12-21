@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Reports now include the case information from ISA Data Entry, Exercise 0**: case study name, description, geographic and temporal scope, welfare impacts and key stakeholders, as far as they were filled in. HTML, PDF and Word reports show it in the Project Overview; the PowerPoint report gets a Case Study slide (user suggestion 2026-12-21).
+
 ## [1.37.20] - 2026-12-21
 
 ### Fixed
