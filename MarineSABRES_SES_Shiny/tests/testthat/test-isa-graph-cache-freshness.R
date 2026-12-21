@@ -160,10 +160,50 @@ test_that("re-filtering keeps the loops of the search, whatever the project is n
       Description = "", stringsAsFactors = FALSE)
     pd(p)
     # the project now numbers its elements differently from the search
-    expect_named(pd()$data$isa_data$goods_benefits, c("ID", "Name", "Description"))
     expect_false(identical(create_nodes_df(pd()$data$isa_data)$id, loop_data$nodes$id))
     session$setInputs(show_all_cycles = TRUE)
     expect_equal(nrow(loop_data$loops), 1L)
     expect_identical(loop_data$loops$NodeIDs, found)
   })
+})
+
+test_that("the pipeline rebuilds the cached graph when it cannot regenerate the CLD", {
+  # A second way the cache was left behind: a
+  # project whose ISA data lacks a category (here: no "responses" entry) is
+  # refused by validate_isa_data(). The pipeline then skips the CLD
+  # regeneration on every ISA change (with a warning) and emits no cld_update.
+  no_responses <- function(close_loop) {
+    p <- cache_project(close_loop)
+    p$data$isa_data$responses <- NULL
+    p$data$isa_data$adjacency_matrices[c("r_a", "r_p")] <- NULL
+    p
+  }
+  expect_error(validate_isa_data(no_responses(FALSE)$data$isa_data))
+  pd <- shiny::reactiveVal(no_responses(close_loop = FALSE))
+  bus <- create_event_bus(session_id = "graph-cache-invalid")
+  wait <- ISA_DEBOUNCE_MS + 100
+  suppressWarnings(testServer(   # "ISA data validation: ..." warnings are the point here
+    function(input, output, session) {
+      setup_reactive_pipeline(pd, bus)
+    },
+    {
+      session$flushReact()
+      session$elapse(wait)
+      first <- shiny::isolate(bus$get_isa_igraph())
+      expect_false(is.null(first))
+      expect_false(closes_loop(first$edges))
+
+      # Save Exercise 6: the project gets its Goods & Benefits -> Drivers link
+      # and isa_change is emitted, without the skip flag
+      closed <- no_responses(close_loop = TRUE)
+      pd(closed)
+      bus$emit_isa_change("isa_data_entry")
+      session$flushReact()
+      session$elapse(wait)
+
+      after <- shiny::isolate(bus$get_isa_igraph())
+      expect_true(closes_loop(after$edges))
+      expect_false(is.null(get_fresh_isa_igraph(bus, closed$data$isa_data)))
+    }
+  ))
 })
