@@ -817,6 +817,18 @@ generate_ppt_report <- function(data, title, author, sections, output_file) {
     ppt <- officer::ph_with(ppt, value = as.character(paste("Author:", author)), location = officer::ph_location_type(type = "subTitle"))
   }
 
+  # Case study (ISA Data Entry, Exercise 0), when the user saved it (user
+  # feedback 2026-12-21). Long texts are cut to keep the slide readable.
+  case_info <- if (exists("report_case_info", mode = "function")) report_case_info(data) else NULL
+  if (is.data.frame(case_info) && nrow(case_info) > 0) {
+    cut <- function(x, n = 300) ifelse(nchar(x) > n, paste0(substr(x, 1, n - 1), "\u2026"), x)
+    ppt <- officer::add_slide(ppt, layout = "Title and Content", master = "Office Theme")
+    ppt <- officer::ph_with(ppt, value = "Case Study", location = officer::ph_location_type(type = "title"))
+    ppt <- officer::ph_with(ppt, value = paste(paste0(case_info$label, ": ", cut(gsub("[\r\n]+", " ", case_info$value))),
+                                               collapse = "\n"),
+                            location = officer::ph_location_type(type = "body"))
+  }
+
   # Executive Summary
   if ("summary" %in% sections) {
     ppt <- officer::add_slide(ppt, layout = "Title and Content", master = "Office Theme")
@@ -827,7 +839,11 @@ generate_ppt_report <- function(data, title, author, sections, output_file) {
       safe_nrow(data$data$isa_data$ecosystem_services) + safe_nrow(data$data$isa_data$goods_benefits) +
       safe_nrow(data$data$isa_data$responses)
 
-    project_name <- if (!is.null(data$data$metadata$project_name)) as.character(data$data$metadata$project_name)[1] else "Unnamed Project"
+    # a project keeps its name at the top level (create_empty_project());
+    # metadata$project_name is set by some imports only
+    project_name <- data$data$metadata$project_name
+    if (is.null(project_name) || !nzchar(as.character(project_name)[1])) project_name <- data$project_name
+    project_name <- if (!is.null(project_name) && nzchar(as.character(project_name)[1])) as.character(project_name)[1] else "Unnamed Project"
     n_nodes <- safe_nrow(data$data$cld$nodes)
     n_edges <- safe_nrow(data$data$cld$edges)
     n_loops <- .report_loop_count(data$data$analysis$loops)

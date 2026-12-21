@@ -127,7 +127,8 @@ generate_report_content <- function(data, report_type, include_viz = TRUE, inclu
     "**Demonstration Area:** ", da_site, "\n\n",
     "**Focal Issue:** ", focal_issue, "\n\n",
     "**Created:** ", created_date, "\n\n",
-    "**Last Modified:** ", modified_date, "\n\n"
+    "**Last Modified:** ", modified_date, "\n\n",
+    report_case_info_section(data)
   )
   # ========== REGIONAL CONTEXT (from KB) ==========
   # V1: Same full regional section for all report types.
@@ -1069,10 +1070,44 @@ generate_full_content <- function(data, sections = NULL) {
   return(content)
 }
 
+#' The case information of ISA Data Entry, Exercise 0, as label/value pairs
+#'
+#' Only what the user saved there (isa_data$case_info); fields left empty are
+#' dropped. The reports are written in English, like their other headings.
+#' @return data.frame(label, value), zero rows when nothing was saved
+report_case_info <- function(data) {
+  ci <- safe_get_nested(data, "data", "isa_data", "case_info", default = NULL)
+  labels <- c(name = "Case study", description = "Description",
+              geographic_scope = "Geographic scope", temporal_scope = "Temporal scope",
+              welfare_impacts = "Welfare impacts", key_stakeholders = "Key stakeholders")
+  none <- data.frame(label = character(0), value = character(0), stringsAsFactors = FALSE)
+  if (!is.list(ci) || length(ci) == 0) return(none)
+  value <- vapply(names(labels), function(k) {
+    v <- ci[[k]]
+    if (is.null(v) || length(v) == 0 || is.list(v)) return("")
+    v <- trimws(paste(as.character(v), collapse = ", "))
+    if (is.na(v)) "" else v
+  }, "")
+  keep <- nzchar(value)
+  if (!any(keep)) return(none)
+  data.frame(label = unname(labels[keep]), value = unname(value[keep]), stringsAsFactors = FALSE)
+}
+
+#' "Case Study" block of the report's Project Overview (user feedback
+#' 2026-12-21: the reports had nothing of Exercise 0). "" when nothing was saved.
+report_case_info_section <- function(data) {
+  info <- report_case_info(data)
+  if (nrow(info) == 0) return("")
+  paste0("## Case Study\n\n",
+         paste0("**", info$label, ":** ", .report_md_text(info$value), "\n\n", collapse = ""))
+}
+
 # Markdown-safe single line (element names are user text)
 .report_md_text <- function(x) {
   x <- gsub("[\r\n]+", " ", as.character(x))
-  gsub("([\\\\`*_\\[\\]<>|#])", "\\\\\\1", x)
+  # perl = TRUE: in R's default regex a backslash inside [...] is literal, so
+  # the class ended at the first "]" and "*", "_", "|" ... were left as they were
+  gsub("([\\\\`*_\\[\\]<>|#])", "\\\\\\1", x, perl = TRUE)
 }
 
 #' DAPSI(W)R(M) elements per category ("isa" section of the full report)
