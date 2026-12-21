@@ -610,6 +610,9 @@ cld_viz_server <- function(id, project_data_reactive, i18n, event_bus = NULL,
           marine_processes = isa_data$marine_processes,
           ecosystem_services = isa_data$ecosystem_services,
           goods_benefits = isa_data$goods_benefits,
+          # (Responses were missing: a renamed or added Response did not
+          # reload the diagram)
+          responses = isa_data$responses,
           # Connection data (adjacency matrices)
           adjacency_matrices = isa_data$adjacency_matrices,
           # CLD analysis state (leverage scores, etc.)
@@ -668,7 +671,10 @@ cld_viz_server <- function(id, project_data_reactive, i18n, event_bus = NULL,
           if (!is.null(cld_nodes) && nrow(cld_nodes) > 0) {
             # Use existing CLD nodes (preserves leverage scores and other analysis results)
             debug_log("Using existing CLD nodes with analysis results", "CLD VIZ")
-            rv$nodes <- cld_nodes
+            # ... with the elements' current names: a node is matched to its
+            # element by id, so one renamed in ISA Data Entry kept its old
+            # name here (user feedback 2026-12-21)
+            rv$nodes <- refresh_cld_node_names(cld_nodes, isa_data)
             # Store original colors for JavaScript-based highlighting
             if (!"originalColor" %in% names(rv$nodes)) {
               rv$nodes$originalColor <- rv$nodes$color
