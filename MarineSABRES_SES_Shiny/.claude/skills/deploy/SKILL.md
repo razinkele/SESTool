@@ -19,6 +19,11 @@ It refuses (exit 1) unless: on `main`, in sync with `origin/main`, `VERSION` has
 those marked `export-ignore` in `.gitattributes` — tests/, .claude/, deployment/ (except
 required_packages.R), DTU/, Documents/ — or outside the app directory, e.g. .github/),
 CI `R Tests` and `i18n validation` passed on HEAD, laguna reachable.
+It also checks that **nobody is using the app** (`deployment/active_sessions.py`, run on laguna: a
+running MarineSABRES worker, open sessions in the session log, recent session requests in nginx).
+`--check` only warns; the deploy refuses while sessions are open. A deploy cuts open sessions off:
+their tables and downloads fail with 404 (feedback 62/63, 2026-12-17). If sessions are open, tell
+the user and wait; use `--allow-active-sessions` only when the user says to deploy anyway.
 **docs/ ships** (the About box serves the manuals from it), so a docs-only change still
 needs a patch release before it can be deployed; so does a CHANGELOG-only change.
 Uncommitted edits only warn (the deploy ships the committed tree via `git archive`).
