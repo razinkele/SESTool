@@ -155,9 +155,9 @@ test_that("re-filtering keeps the loops of the search, whatever the project is n
     # A second Goods & Benefits element: create_nodes_df() lists Goods &
     # Benefits first, so every later vertex index moves by one
     p <- pd()
-    p$data$isa_data$goods_benefits <- rbind(
-      p$data$isa_data$goods_benefits,
-      data.frame(ID = "GB002", Name = "Element GB002", Description = "", stringsAsFactors = FALSE))
+    p$data$isa_data$goods_benefits <- data.frame(
+      ID = c("GB001", "GB002"), Name = paste("Element", c("GB001", "GB002")),
+      Description = "", stringsAsFactors = FALSE)
     pd(p)
     session$setInputs(show_all_cycles = TRUE)
     expect_equal(nrow(loop_data$loops), 1L)
