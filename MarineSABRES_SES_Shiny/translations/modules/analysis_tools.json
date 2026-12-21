@@ -1792,6 +1792,17 @@
       "it": "Questi punteggi non hanno una soglia fissa di \"alto\" o \"basso\": confrontare un elemento con gli altri della stessa rete. Le barre della tabella delle metriche lo mostrano.",
       "no": "Disse verdiene har ingen fast grense for «høy» eller «lav»: sammenlign et element med de andre i samme nettverk. Stolpene i metrikktabellen viser dette.",
       "el": "Αυτές οι τιμές δεν έχουν σταθερό όριο για «υψηλό» ή «χαμηλό»: συγκρίνετε ένα στοιχείο με τα άλλα του ίδιου δικτύου. Οι μπάρες στον πίνακα μετρικών το δείχνουν."
+    },
+    "modules.analysis.loops.search_incomplete_dense": {
+      "en": "The loop search is incomplete: a large group of densely linked elements was left out to keep the search from hanging. Loops inside that group are not listed. Simplifying the model (fewer links between the same elements) makes a full search possible.",
+      "es": "La búsqueda de bucles está incompleta: se omitió un grupo grande de elementos densamente conectados para evitar que la búsqueda se bloquee. Los bucles dentro de ese grupo no se muestran. Simplificar el modelo (menos vínculos entre los mismos elementos) permite una búsqueda completa.",
+      "fr": "La recherche de boucles est incomplète : un grand groupe d'éléments densément liés a été laissé de côté pour éviter que la recherche ne se bloque. Les boucles à l'intérieur de ce groupe ne sont pas listées. Simplifier le modèle (moins de liens entre les mêmes éléments) permet une recherche complète.",
+      "de": "Die Schleifensuche ist unvollständig: Eine große Gruppe dicht verknüpfter Elemente wurde ausgelassen, damit die Suche nicht hängen bleibt. Schleifen innerhalb dieser Gruppe werden nicht aufgeführt. Ein vereinfachtes Modell (weniger Verknüpfungen zwischen denselben Elementen) ermöglicht eine vollständige Suche.",
+      "lt": "Kilpų paieška nebaigta: didelė tankiai susietų elementų grupė buvo praleista, kad paieška neužstrigtų. Šios grupės viduje esančios kilpos nerodomos. Supaprastinus modelį (mažiau ryšių tarp tų pačių elementų), galima atlikti visą paiešką.",
+      "pt": "A pesquisa de ciclos está incompleta: um grupo grande de elementos densamente ligados foi deixado de fora para evitar que a pesquisa bloqueie. Os ciclos dentro desse grupo não são listados. Simplificar o modelo (menos ligações entre os mesmos elementos) permite uma pesquisa completa.",
+      "it": "La ricerca dei cicli è incompleta: un grande gruppo di elementi densamente collegati è stato escluso per evitare che la ricerca si blocchi. I cicli all'interno di quel gruppo non sono elencati. Semplificare il modello (meno collegamenti tra gli stessi elementi) consente una ricerca completa.",
+      "no": "Søket etter sløyfer er ufullstendig: en stor gruppe tett koblede elementer ble utelatt for å hindre at søket henger. Sløyfer innenfor den gruppen vises ikke. En forenklet modell (færre koblinger mellom de samme elementene) gjør et fullstendig søk mulig.",
+      "el": "Η αναζήτηση βρόχων είναι ελλιπής: μια μεγάλη ομάδα πυκνά συνδεδεμένων στοιχείων παραλείφθηκε για να μην κολλήσει η αναζήτηση. Οι βρόχοι μέσα σε αυτή την ομάδα δεν εμφανίζονται. Η απλοποίηση του μοντέλου (λιγότερες συνδέσεις μεταξύ των ίδιων στοιχείων) επιτρέπει πλήρη αναζήτηση."
     }
   }
 }

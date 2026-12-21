@@ -592,7 +592,10 @@ validate_loop_dapsirwrm <- function(loop_node_ids, nodes) {
 #'   `LOOP_ANALYSIS_TIMEOUT_SECONDS` in constants.R). Exceeding this
 #'   throws an error; the in-progress result is discarded.
 #' @return List of cycles (vectors of node IDs), possibly truncated by
-#'   `max_cycles`. Empty list if `edges` is NULL or empty.
+#'   `max_cycles`. Empty list if `edges` is NULL or empty. When the density
+#'   guard left a strongly connected component out, the list carries the
+#'   attribute "skipped_components" (their number): the search is incomplete
+#'   and an empty list does not mean "no loops".
 #' @throws Error with message containing "timeout" if time limit exceeded
 find_all_cycles <- function(nodes, edges, max_length = 10, max_cycles = 1000,
                             timeout_seconds = LOOP_ANALYSIS_TIMEOUT_SECONDS) {
@@ -613,6 +616,9 @@ find_all_cycles <- function(nodes, edges, max_length = 10, max_cycles = 1000,
   scc <- components(g, mode = "strong")
 
   cycles <- list()
+  # Components left out by the density guard below. The caller must be able
+  # to tell "searched, no loops" from "not searched".
+  skipped_components <- 0L
 
   # Warn about large components
   comp_sizes <- table(scc$membership)
@@ -662,6 +668,7 @@ find_all_cycles <- function(nodes, edges, max_length = 10, max_cycles = 1000,
             "Skipping large dense component (%d nodes, %d edges, %.1f%% density) to prevent hanging. Reduce network complexity or use simplification tools.",
             comp_size, edge_count, edge_density * 100
           ), "NETWORK_ANALYSIS")
+          skipped_components <- skipped_components + 1L
           next
         }
       }
@@ -692,6 +699,10 @@ find_all_cycles <- function(nodes, edges, max_length = 10, max_cycles = 1000,
   total_time <- as.numeric(difftime(Sys.time(), start_time, units = "secs"))
   debug_log(sprintf("find_all_cycles completed: %d cycles in %.2f seconds",
                     length(cycles), total_time), "NETWORK_ANALYSIS")
+
+  # Only set when something was left out, so a complete search returns the
+  # plain list it always did
+  if (skipped_components > 0L) attr(cycles, "skipped_components") <- skipped_components
 
   return(cycles)
 }
