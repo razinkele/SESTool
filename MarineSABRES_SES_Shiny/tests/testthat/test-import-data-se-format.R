@@ -129,3 +129,43 @@ test_that("Import Data: a link marked 'Remove this link' is left out; the others
       expect_true(grepl("GB001", a$ecosystem_services[[lc]]))
   })
 })
+
+test_that("Import Data: a strength chosen in the sign dialog is imported with the link", {
+  # User feedback 2026-12-21 "How to choose the strength of the link?": the
+  # dialog is shared with ISA Data Entry, so the choice applies here too.
+  isa <- list(
+    goods_benefits = data.frame(ID = c("GB001", "GB002"), Name = c("Food", "Income"), Type = "",
+                                Description = "", Stakeholder = "", Importance = "", Trend = "",
+                                stringsAsFactors = FALSE),
+    ecosystem_services = data.frame(ID = "ES001", Name = "Fish", Type = "", Description = "",
+                                    LinkedGB = "GB001: Food|GB002: Income", Mechanism = "",
+                                    Confidence = "High", stringsAsFactors = FALSE),
+    marine_processes = data.frame(ID = character(), Name = character()),
+    pressures = data.frame(ID = character(), Name = character()),
+    activities = data.frame(ID = character(), Name = character()),
+    drivers = data.frame(ID = character(), Name = character())
+  )
+  wb <- openxlsx::createWorkbook(); write_isa_element_sheets(wb, isa, include_adjacency = TRUE)
+  tmp <- tempfile(fileext = ".xlsx"); openxlsx::saveWorkbook(wb, tmp, overwrite = TRUE)
+
+  pdr <- reactiveVal(init_session_data())
+  testServer(import_data_server,
+    args = list(project_data_reactive = pdr, i18n = .idse_i18n,
+                parent_session = NULL, event_bus = NULL), {
+      session$setInputs(excel_file = data.frame(
+        name = "ISA_Export.xlsx", size = 1, type = "", datapath = tmp, stringsAsFactors = FALSE))
+      session$flushReact()
+      p <- sign_choice$pending()
+      expect_false(is.null(p))
+      expect_length(p$keys, 2)
+      strong_row <- p$input_ids[grepl("GB001", p$keys)]
+      expect_length(strong_row, 1)
+      do.call(session$setInputs, setNames(list("strong"), paste0("sign_choice-", strong_row, "_str")))
+      answer_sign_dialog(session, p, setNames(rep("+", length(p$keys)), p$keys))
+      session$flushReact()
+
+      m <- pdr()$data$isa_data$adjacency_matrices$es_gb
+      expect_match(m["ES001", "GB001"], "^[+]strong:[1-5]$")   # the chosen strength
+      expect_match(m["ES001", "GB002"], "^[+]medium:[1-5]$")   # left at its preset
+  })
+})

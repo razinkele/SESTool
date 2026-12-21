@@ -20,12 +20,16 @@
 #'   maps element ids to names for display. `on_done(signs)` receives a named
 #'   chr vector ("<src_id>|<tgt_id>" -> "+"/"-", or "remove" for a link the
 #'   user ticked to leave out, feedback P42) on Confirm, or NULL on Cancel.
+#'   Each row also offers the link's strength, preset from the link's suffix
+#'   (feedback 2026-12-21). Strengths the user changed come as the "strength"
+#'   attribute of `signs` (named chr vector, same keys); when none was changed
+#'   there is no such attribute. apply_chosen_signs() reads it.
 #'   `pending()` returns NULL when no dialog is open, else
 #'   list(input_ids, keys) for the open dialog (used by tests).
 sign_choice_server <- function(id, i18n) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns
-    state <- reactiveValues(gen = 0L, input_ids = NULL, keys = NULL)
+    state <- reactiveValues(gen = 0L, input_ids = NULL, keys = NULL, presets = NULL)
     on_done_cb <- NULL
 
     row_label <- function(links, k, labels) {
@@ -46,14 +50,32 @@ sign_choice_server <- function(id, i18n) {
       # picks of an earlier one (inputs persist server-side once set)
       input_ids <- paste0("sign_", gen, "_", seq_len(nrow(links)))
       keys <- paste0(links$src_id, "|", links$tgt_id)
+      # strength each row starts with: the link's own, else medium
+      presets <- vapply(seq_len(nrow(links)), function(k) {
+        st <- suffix_strength(links$suffix[k])
+        if (is.na(st)) "medium" else st
+      }, character(1))
       state$gen <- gen
       state$input_ids <- input_ids
       state$keys <- keys
+      state$presets <- presets
       on_done_cb <<- on_done
+      strength_choices <- setNames(SIGN_STRENGTH_CHOICES,
+                                   c(i18n$t("common.labels.weak"), i18n$t("common.labels.medium"),
+                                     i18n$t("common.labels.strong")))
       rows <- lapply(seq_len(nrow(links)), function(k) {
+        str_id <- ns(paste0(input_ids[k], "_str"))
+        # a strength the three choices do not cover (e.g. "very strong") stays selectable
+        choices <- if (presets[k] %in% SIGN_STRENGTH_CHOICES) strength_choices
+                   else c(setNames(presets[k], presets[k]), strength_choices)
         div(class = "sign-choice-row d-flex align-items-center gap-3 mb-2",
             div(class = "sign-choice-label flex-grow-1", row_label(links, k, labels)),
             polarity_picker_input(ns(input_ids[k]), i18n),
+            div(class = "sign-choice-strength d-flex align-items-center gap-1",
+                tags$label(class = "small text-muted mb-0", `for` = str_id,
+                           i18n$t("modules.isa.data_entry.common.strength")),
+                selectInput(str_id, label = NULL, choices = choices, selected = presets[k],
+                            width = "120px", selectize = FALSE)),
             # P42: a link made by mistake can be left out here instead of
             # signed; the caller unticks it from the Linked-to list.
             checkboxInput(ns(paste0(input_ids[k], "_rm")),
@@ -66,7 +88,7 @@ sign_choice_server <- function(id, i18n) {
           actionButton(ns("cancel"), i18n$t("common.buttons.cancel")),
           uiOutput(ns("confirm_ui"), inline = TRUE)
         ),
-        easyClose = FALSE, size = "m"
+        easyClose = FALSE, size = "l"
       ))
       invisible(TRUE)
     }
@@ -77,7 +99,17 @@ sign_choice_server <- function(id, i18n) {
       s <- vapply(ids, function(i) {
         if (isTRUE(input[[paste0(i, "_rm")]])) "remove" else read_polarity_pick(input[[i]])
       }, character(1))
-      setNames(s, state$keys)
+      s <- setNames(s, state$keys)
+      # strengths moved away from their preset; none moved = plain answer
+      presets <- state$presets
+      st <- vapply(seq_along(ids), function(k) {
+        v <- input[[paste0(ids[k], "_str")]]
+        if (is.null(v) || length(v) != 1 || !(v %in% SIGN_STRENGTH_CHOICES)) return(NA_character_)
+        if (identical(as.character(v), presets[k])) NA_character_ else as.character(v)
+      }, character(1))
+      changed <- !is.na(st) & !(s %in% "remove")
+      if (any(changed)) attr(s, "strength") <- setNames(st[changed], state$keys[changed])
+      s
     }
 
     output$confirm_ui <- renderUI({
@@ -93,6 +125,7 @@ sign_choice_server <- function(id, i18n) {
       on_done_cb <<- NULL
       state$input_ids <- NULL
       state$keys <- NULL
+      state$presets <- NULL
       removeModal()
       if (is.function(cb)) cb(signs)
     }
@@ -121,6 +154,7 @@ sign_choice_server <- function(id, i18n) {
       on_done_cb <<- NULL
       state$input_ids <- NULL
       state$keys <- NULL
+      state$presets <- NULL
       removeModal()
       invisible(TRUE)
     }
