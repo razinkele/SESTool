@@ -583,6 +583,10 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
             return()
           }
 
+          # A densely linked group the search left out (the filters below
+          # drop the attribute): "no loops" would be wrong for it
+          search_incomplete <- isTRUE(attr(all_loops, "skipped_components", exact = TRUE) > 0)
+
           # Apply user's checkbox filters to detected loops
           include_self <- input$include_self_loops
           filter_triv <- input$filter_trivial
@@ -603,6 +607,24 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
 
           incProgress(0.1, detail = i18n$t("modules.analysis.loops.progress_processing"))
           Sys.sleep(0.1)
+
+          if (length(all_loops) == 0 && search_incomplete) {
+            # Not "searched, none found": nothing is saved as a finished
+            # search, and the message says what happened
+            loop_data$loops <- NULL
+            loop_data$all_loops <- NULL
+            loop_data$graph <- g
+            loop_data$edges <- edges
+            loop_data$nodes <- nodes
+            output$filter_info <- renderUI({ NULL })
+            updateSelectInput(session, "selected_loop",
+                              choices = c(i18n$t("modules.analysis.loops.no_loops_detected")))
+            loop_data$detection_complete <- FALSE
+            incomplete_msg <- i18n$t("modules.analysis.loops.search_incomplete_dense")
+            output$detection_status <- renderText(incomplete_msg)
+            showNotification(incomplete_msg, type = "warning", duration = 15)
+            return()
+          }
 
           if(length(all_loops) == 0) {
             # Save empty result so prerequisite check recognises the analysis was run
@@ -638,6 +660,12 @@ analysis_loops_server <- function(id, project_data_reactive, i18n, event_bus = N
             showNotification(paste0(i18n$t("modules.analysis.loops.analysis_no_loops_found"), ". ", no_loops_hint),
                              type = "warning", duration = 15)
             return()
+          }
+
+          # Loops were found elsewhere, but one group was left out
+          if (search_incomplete) {
+            showNotification(i18n$t("modules.analysis.loops.search_incomplete_dense"),
+                             type = "warning", duration = 15)
           }
 
           # Limit loops for display

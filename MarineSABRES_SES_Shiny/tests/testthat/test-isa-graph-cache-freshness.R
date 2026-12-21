@@ -161,6 +161,10 @@ test_that("re-filtering keeps the loops of the search, whatever the project is n
     pd(p)
     # the project now numbers its elements differently from the search
     expect_false(identical(create_nodes_df(pd()$data$isa_data)$id, loop_data$nodes$id))
+    # emptied first, so the toggle has to bring the loop back (CodeRabbit on
+    # PR #224: with the loops left in place a no-op observer passed too)
+    loop_data$loops <- loop_data$loops[0, ]
+    expect_equal(nrow(loop_data$loops), 0L)
     session$setInputs(show_all_cycles = TRUE)
     expect_equal(nrow(loop_data$loops), 1L)
     expect_identical(loop_data$loops$NodeIDs, found)
