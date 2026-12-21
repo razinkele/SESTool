@@ -26,6 +26,7 @@ import glob
 import gzip
 import json
 import os
+import pwd
 import re
 import sys
 from datetime import datetime, timedelta, timezone
@@ -38,8 +39,8 @@ OPEN_HOURS = 12
 RECENT_MINUTES = 15
 
 
-def listening_ports():
-    """TCP ports in LISTEN state, from /proc/net/tcp{,6} (no ss/netstat needed)."""
+def listening_ports(uid):
+    """Ports that user `uid` listens on, from /proc/net/tcp{,6} (no ss/netstat needed)."""
     ports = set()
     for path in ("/proc/net/tcp", "/proc/net/tcp6"):
         try:
@@ -47,7 +48,8 @@ def listening_ports():
                 next(fh, None)
                 for line in fh:
                     parts = line.split()
-                    if len(parts) > 3 and parts[3] == "0A":  # 0A = LISTEN
+                    # fields: sl local rem st tx:rx tr:when retrnsmt uid ...; 0A = LISTEN
+                    if len(parts) > 7 and parts[3] == "0A" and int(parts[7]) == uid:
                         ports.add(int(parts[1].rsplit(":", 1)[1], 16))
         except OSError:
             continue
@@ -57,8 +59,12 @@ def listening_ports():
 def running_workers():
     # Log name: <app>-shiny-<yyyymmdd>-<hhmmss>-<port>.log. The file stays while the
     # worker runs; a crashed worker leaves its file behind, so also require that
-    # something still listens on that port.
-    ports = listening_ports()
+    # the shiny user still listens on that port (not some later, unrelated process).
+    try:
+        uid = pwd.getpwnam("shiny").pw_uid
+    except KeyError:
+        return []
+    ports = listening_ports(uid)
     found = []
     for path in glob.glob(f"{SHINY_LOG_DIR}/{APP}-shiny-*.log"):
         m = re.search(r"-(\d+)\.log$", path)
@@ -68,11 +74,13 @@ def running_workers():
 
 
 def open_sessions(now):
-    starts, ended = {}, set()
+    """Open sessions, and how many session-log files could be read."""
+    starts, ended, n_read = {}, set(), 0
     for day in (now - timedelta(days=1), now):
         path = f"{SESSION_LOG_DIR}/sessions-{day:%Y-%m-%d}.jsonl"
         try:
             with open(path, encoding="utf-8") as fh:
+                n_read += 1
                 for line in fh:
                     try:
                         e = json.loads(line)
@@ -98,7 +106,7 @@ def open_sessions(now):
             continue
         if t >= cutoff:
             result.append(t)
-    return sorted(result)
+    return sorted(result), n_read
 
 
 NGINX_LINE = re.compile(r'\[(\d{2}/\w{3}/\d{4}:\d{2}:\d{2}:\d{2} [+-]\d{4})\] "\w+ (/\S*)')
@@ -143,8 +151,8 @@ def main():
         print(f"worker running: {w}")
     active = max(active, len(workers))
 
-    sessions = open_sessions(now)
-    readable += 1 if os.path.isdir(SESSION_LOG_DIR) else 0
+    sessions, n_read = open_sessions(now)
+    readable += 1 if n_read else 0
     for t in sessions:
         mins = int((now - t).total_seconds() // 60)
         print(f"session open since {t:%H:%M}Z ({mins} min)")

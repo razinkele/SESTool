@@ -131,10 +131,14 @@ preflight() {
 # ---------------------------------------------------------------------------
 # Nobody may be using the app: a deploy cuts open sessions off (see the header).
 check_active_sessions() {
-  local out verdict n
+  local out verdict n rc
   out="$("${SSH_STDIN[@]}" "python3 -" < "$APP_DIR/deployment/active_sessions.py" 2>&1)"
+  rc=$?
   verdict="$(printf '%s\n' "$out" | tail -n 1)"
   printf '%s\n' "$out" | sed '$d' | sed 's/^/         /'
+  # active_sessions.py exits 0 with IDLE or ACTIVE n; anything else (ssh down,
+  # no python3, logs unreadable -> UNKNOWN, exit 2) means we could not check.
+  [[ $rc -eq 0 ]] || verdict="UNKNOWN: ${verdict:-no output}"
   case "$verdict" in
     IDLE)
       ok "nobody is using the app" ;;
@@ -148,7 +152,14 @@ check_active_sessions() {
         die "$n session(s) in use — wait until they finish, or rerun with --allow-active-sessions"
       fi ;;
     *)
-      warn "could not check for open sessions (${verdict:-no output}) — check by hand before deploying" ;;
+      # Fail closed: an unchecked deploy could cut someone off.
+      if [[ "$MODE" == "check" ]]; then
+        warn "could not check for open sessions (${verdict:-no output}, exit $rc) — a deploy now would refuse"
+      elif (( ALLOW_ACTIVE )); then
+        warn "could not check for open sessions (${verdict:-no output}, exit $rc) — deploying anyway (--allow-active-sessions)"
+      else
+        die "could not check for open sessions (${verdict:-no output}, exit $rc) — check by hand, then rerun with --allow-active-sessions"
+      fi ;;
   esac
 }
 
