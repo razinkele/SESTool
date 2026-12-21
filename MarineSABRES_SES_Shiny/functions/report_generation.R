@@ -1046,7 +1046,10 @@ generate_full_content <- function(data, sections = NULL) {
     "## Management Recommendations\n\n",
     "### Strategic Priorities\n\n",
     "Based on the system analysis, the following management priorities are recommended:\n\n",
-    generate_management_recommendations(data, nodes, loops_data, n_stakeholders)
+    # data$data$cld$nodes, not the local `nodes`: that one exists only when a
+    # CLD is there, and a project without one stopped here with
+    # "object 'nodes' not found"
+    generate_management_recommendations(data, data$data$cld$nodes, loops_data, n_stakeholders)
   )
 
   # ========== COMBINE ALL SECTIONS ==========
