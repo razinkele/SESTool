@@ -945,3 +945,84 @@ test_that("feedback-53: the edit-edge dialog sets, shows and clears the context-
     expect_false(edges_between(rv$edges, "A_1", "P_1")$context_dependent)
   })
 })
+
+# User feedback 2026-12-21 "Edits are not consistent": an Activity renamed in
+# the ISA Data Entry table kept its old name in SES Visualization. The stored
+# node is matched to its element by id, so it was reused with the old name.
+rename_isa_element <- function(pd, key, old, new) {
+  p <- shiny::isolate(pd())
+  df <- p$data$isa_data[[key]]
+  col <- match("name", tolower(names(df)))
+  stopifnot(!is.na(col), old %in% df[[col]])
+  df[[col]][df[[col]] == old] <- new
+  p$data$isa_data[[key]] <- df
+  pd(p)
+}
+node_names <- function(nodes) gsub("[[:space:]]+", " ", as.character(nodes$label))
+
+test_that("refresh_cld_node_names gives reused nodes the elements' current names", {
+  p <- make_cld_project_b5()
+  nodes <- p$data$cld$nodes
+  nodes$x <- c(1, 2, 3, 4)
+  # the synced fixture's nodes carry their ISA element ids (the reuse path)
+  expect_true("element_id" %in% names(nodes))
+  expect_false(anyNA(nodes$element_id))
+  isa <- p$data$isa_data
+  col <- match("name", tolower(names(isa$activities)))
+  isa$activities[[col]][1] <- "Bottom trawling"
+  out <- refresh_cld_node_names(nodes, isa)
+  expect_equal(out$id, nodes$id)
+  expect_equal(out$x, nodes$x)                       # positions kept
+  expect_equal(node_names(out)[out$id == "A_1"], "Bottom trawling")
+  expect_equal(out$name_raw[out$id == "A_1"], "Bottom trawling")
+  expect_equal(node_names(out)[out$id != "A_1"], node_names(nodes)[nodes$id != "A_1"])
+  # nodes that were never synced (no element ids) are left as they are
+  legacy <- nodes[, setdiff(names(nodes), "element_id")]
+  expect_identical(refresh_cld_node_names(legacy, isa), legacy)
+  expect_null(refresh_cld_node_names(NULL, isa))
+})
+
+test_that("an element renamed in ISA Data Entry is renamed in the diagram, each time", {
+  stub_proxy_edges()
+  p0 <- make_cld_project_b5()
+  p0$data$cld$nodes$x <- c(1, 2, 3, 4)   # a diagram with stored positions
+  pd <- shiny::reactiveVal(p0)
+  testServer(cld_viz_server, args = list(project_data_reactive = pd, i18n = cld_tr), {
+    session$flushReact()
+    expect_true("Trawling" %in% node_names(rv$nodes))
+    key_before <- rv$render_key
+
+    rename_isa_element(pd, "activities", "Trawling", "Bottom trawling")
+    session$flushReact()
+    expect_true("Bottom trawling" %in% node_names(rv$nodes))
+    expect_false("Trawling" %in% node_names(rv$nodes))
+    expect_false(identical(rv$render_key, key_before))   # the network is drawn again
+    expect_equal(sort(rv$nodes$id), c("A_1", "D_1", "D_2", "P_1"))
+
+    # the tester's case: a second rename of the same element
+    rename_isa_element(pd, "activities", "Bottom trawling", "Beam trawling")
+    session$flushReact()
+    expect_true("Beam trawling" %in% node_names(rv$nodes))
+    expect_false("Bottom trawling" %in% node_names(rv$nodes))
+  })
+})
+
+test_that("a renamed Response reloads the diagram", {
+  stub_proxy_edges()
+  p0 <- make_cld_project_b5()
+  nodes <- rbind(p0$data$cld$nodes[, c("id", "label", "group")],
+                 data.frame(id = "R_1", label = "Catch quota", group = "Responses",
+                            stringsAsFactors = FALSE))
+  p0 <- sync_cld_to_isa_data(list(project_id = "t", project_name = "T",
+                                  data = list(cld = list(nodes = nodes, edges = p0$data$cld$edges),
+                                              isa_data = list())))
+  pd <- shiny::reactiveVal(p0)
+  testServer(cld_viz_server, args = list(project_data_reactive = pd, i18n = cld_tr), {
+    session$flushReact()
+    expect_true("Catch quota" %in% node_names(rv$nodes))
+    rename_isa_element(pd, "responses", "Catch quota", "Effort limit")
+    session$flushReact()
+    expect_true("Effort limit" %in% node_names(rv$nodes))
+    expect_false("Catch quota" %in% node_names(rv$nodes))
+  })
+})

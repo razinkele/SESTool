@@ -242,6 +242,42 @@ cld_nodes_reusable <- function(nodes, cld, isa_data) {
     all(as.character(nodes$id) %in% as.character(orig$id))
 }
 
+#' Bring the names of reused CLD nodes up to date with the ISA elements
+#'
+#' Stored CLD nodes are reused when they describe the loaded elements, matched
+#' by group and ISA element id (\code{cld_nodes_match_isa}); that keeps their
+#' positions and scores. An element renamed in ISA Data Entry is still the same
+#' element, so the diagram reused its node with the old name, and the rename
+#' did not show in SES Visualization (user feedback 2026-12-21). This copies
+#' label, name_raw and tooltip from the elements onto the nodes with the same
+#' group and element id. Nodes without an element id are left as they are, and
+#' so is everything when element ids repeat within a group.
+#'
+#' @param nodes Stored CLD nodes (a data frame) about to be reused.
+#' @param isa_data ISA data.
+#' @return \code{nodes}, with the current element names.
+refresh_cld_node_names <- function(nodes, isa_data) {
+  if (!is.data.frame(nodes) || nrow(nodes) == 0 ||
+      !all(c("element_id", "group") %in% names(nodes))) return(nodes)
+  fresh <- tryCatch(create_nodes_df(isa_data), error = function(e) NULL)
+  if (!is.data.frame(fresh) || nrow(fresh) == 0 || !"element_id" %in% names(fresh)) return(nodes)
+  key <- function(g, el) paste(g, el, sep = "\r")
+  el_f <- as.character(fresh$element_id)
+  fresh <- fresh[!is.na(el_f) & nzchar(el_f), , drop = FALSE]
+  fresh_key <- key(fresh$group, fresh$element_id)
+  if (nrow(fresh) == 0 || anyDuplicated(fresh_key)) return(nodes)
+  el_n <- as.character(nodes$element_id)
+  idx <- match(key(nodes$group, el_n), fresh_key)
+  hit <- !is.na(idx) & !is.na(el_n) & nzchar(el_n)
+  if (!any(hit)) return(nodes)
+  for (col in intersect(c("label", "name_raw", "title"), names(fresh))) {
+    if (!col %in% names(nodes)) nodes[[col]] <- NA_character_
+    nodes[[col]] <- as.character(nodes[[col]])
+    nodes[[col]][hit] <- as.character(fresh[[col]][idx[hit]])
+  }
+  nodes
+}
+
 #' The fields "Save simplification to project" writes into the CLD; they are
 #' cleared whenever the CLD is rebuilt from the ISA data.
 CLD_SIMPLIFICATION_FIELDS <- c("original_nodes", "original_edges", "removed_nodes",

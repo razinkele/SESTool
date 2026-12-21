@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **SES Visualization: an element renamed in ISA Data Entry is now renamed in the diagram every time.** The diagram could keep the old name, most often from the second rename on. A renamed or newly added Response now also reaches the diagram (user feedback 2026-12-21).
+
 ## [1.37.20] - 2026-12-21
 
 ### Fixed
