@@ -186,13 +186,35 @@ test_that("a report without the cld section, or without a diagram, has no pictur
   expect_true(is.na(cld_picture_file(out)))
 })
 
+render_test_report <- function(sections, format) {
+  md <- real_generate_report_content(report_project(), "full",
+                                     options = list(sections = sections, include_regional_context = FALSE))
+  out <- tempfile(fileext = paste0(".", format))
+  render_report_safely(md, out, format)
+  out
+}
+# an <img> whose source is an embedded PNG (the page's own CSS can carry
+# embedded PNG icons, so "data:image/png" alone proves nothing)
+html_png_images <- function(file) {
+  html <- paste(readLines(file, warn = FALSE), collapse = "\n")
+  lengths(regmatches(html, gregexpr("<img[^>]+src=\"data:image/png;base64,", html)))
+}
+
 test_that("the rendered HTML report carries the CLD picture", {
   skip_if_not(rmarkdown::pandoc_available(), "pandoc not available")
-  md <- real_generate_report_content(report_project(), "full",
-                                     options = list(sections = "cld", include_regional_context = FALSE))
-  out <- tempfile(fileext = ".html")
-  on.exit(unlink(out), add = TRUE)
-  render_report_safely(md, out, "html")
-  html <- paste(readLines(out, warn = FALSE), collapse = "\n")
-  expect_true(grepl("data:image/png;base64,", html, fixed = TRUE))
+  with_cld <- render_test_report("cld", "html")
+  without <- render_test_report("isa", "html")
+  on.exit(unlink(c(with_cld, without)), add = TRUE)
+  expect_equal(html_png_images(without), 0L)   # negative control
+  expect_equal(html_png_images(with_cld), 1L)
+})
+
+test_that("the rendered Word report carries the CLD picture", {
+  skip_if_not(rmarkdown::pandoc_available(), "pandoc not available")
+  media <- function(file) grep("^word/media/.*\\.png$", utils::unzip(file, list = TRUE)$Name, value = TRUE)
+  with_cld <- render_test_report("cld", "docx")
+  without <- render_test_report("isa", "docx")
+  on.exit(unlink(c(with_cld, without)), add = TRUE)
+  expect_length(media(without), 0L)
+  expect_length(media(with_cld), 1L)
 })
