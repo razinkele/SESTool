@@ -888,6 +888,69 @@ matrix_cell_error_message <- function(res, i18n) {
   msg
 }
 
+#' The matrix the review table shows for a matrix key
+#'
+#' Two categories that never had a link may have no stored matrix (a loaded
+#' or a new project), and a stored one may lack elements added since. The
+#' review table is where links of elements without a form are entered
+#' (feedback 2026-12-21), so it offers a cell for every pair of existing
+#' elements. Stored rows, columns and cells are all kept.
+#'
+#' @param isa list (or reactiveValues) with the element data frames
+#' @param am adjacency matrices
+#' @param key matrix key, e.g. "a_p"
+#' @return character matrix, or NULL when there is no stored matrix and one
+#'   of the two categories has no elements
+matrix_for_review <- function(isa, am, key) {
+  key <- as.character(key)[1]
+  old <- if (is.null(am)) NULL else am[[key]]
+  cats <- matrix_key_categories()[[key]]
+  if (is.null(cats)) return(old)
+  ids <- function(category) {
+    df <- isa[[category]]
+    if (!is.data.frame(df) || nrow(df) == 0) return(character(0))
+    id_col <- match("id", tolower(names(df)))
+    if (is.na(id_col)) character(0) else as.character(df[[id_col]])
+  }
+  src <- ids(cats[1]); tgt <- ids(cats[2])
+  has_cells <- is.matrix(old) && nrow(old) > 0 && ncol(old) > 0
+  if (!has_cells) {
+    if (length(src) == 0 || length(tgt) == 0) return(if (is.matrix(old)) old else NULL)
+    return(matrix("", length(src), length(tgt), dimnames = list(src, tgt)))
+  }
+  # a matrix without names cannot be matched to elements: shown as it is
+  if (is.null(rownames(old)) || is.null(colnames(old))) return(old)
+  rows <- c(rownames(old), setdiff(src, rownames(old)))
+  cols <- c(colnames(old), setdiff(tgt, colnames(old)))
+  if (length(rows) == nrow(old) && length(cols) == ncol(old)) return(old)
+  out <- matrix("", length(rows), length(cols), dimnames = list(rows, cols))
+  out[rownames(old), colnames(old)] <- old
+  out
+}
+
+#' Matrices ready for an edit in the review table
+#'
+#' Stores what matrix_for_review() shows, with the user-edited flags carried
+#' over to the same shape, so apply_matrix_cell_edit() edits the cell the user
+#' sees and earlier edits stay protected.
+#' @return list(am, ue)
+matrices_for_review_edit <- function(isa, am, ue, key) {
+  if (is.null(am)) am <- list()
+  if (is.null(ue)) ue <- list()
+  key <- as.character(key)[1]
+  shown <- matrix_for_review(isa, am, key)
+  if (!is.matrix(shown) || identical(dimnames(shown), dimnames(am[[key]]))) return(list(am = am, ue = ue))
+  flags <- matrix(FALSE, nrow(shown), ncol(shown), dimnames = dimnames(shown))
+  old <- ue[[key]]
+  if (is.matrix(old) && !is.null(rownames(old)) && !is.null(colnames(old))) {
+    r <- intersect(rownames(old), rownames(shown)); cc <- intersect(colnames(old), colnames(shown))
+    if (length(r) > 0 && length(cc) > 0) flags[r, cc] <- old[r, cc]
+  }
+  am[[key]] <- shown
+  ue[[key]] <- flags
+  list(am = am, ue = ue)
+}
+
 #' The element table follows an edit made in the matrix review table
 #'
 #' Re-derives, from the edited matrix, the LinkedX cell of the element that

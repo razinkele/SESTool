@@ -2261,7 +2261,8 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     # Adjacency matrix viewer (cells are editable; edits persist below) ----
     output$adj_matrix_view <- renderDT({
       key <- input$adj_matrix_select
-      mat <- isa_data$adjacency_matrices[[key]]
+      # also an empty grid for two categories that have no link yet
+      mat <- matrix_for_review(isa_data, isa_data$adjacency_matrices, key)
       if (is.null(mat)) {
         DT::datatable(data.frame(Message = i18n$t("modules.isa.data_entry.matrix.no_matrix_data")),
                       options = list(dom = "t"), rownames = FALSE)
@@ -2276,8 +2277,11 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
     # user_edited (so a later rebuild preserves the edit), then persist.
     observeEvent(input$adj_matrix_view_cell_edit, {
       info <- input$adj_matrix_view_cell_edit
+      # edit the grid the table shows (see matrix_for_review())
+      shown <- matrices_for_review_edit(isa_data, isa_data$adjacency_matrices,
+                                        isa_data$user_edited_matrices, input$adj_matrix_select)
       res <- apply_matrix_cell_edit(
-        isa_data$adjacency_matrices, isa_data$user_edited_matrices,
+        shown$am, shown$ue,
         input$adj_matrix_select, info$row, info$col, info$value)
       if (!is.null(res$error)) {
         showNotification(matrix_cell_error_message(res, i18n), type = "warning")   # translated (N47)
