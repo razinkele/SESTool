@@ -136,3 +136,31 @@ test_that("the pipeline rebuilds the cached graph after a CLD edit (skip flag se
     }
   )
 })
+
+test_that("re-filtering keeps the loops of the search, whatever the project is now", {
+  # CodeRabbit on PR #224: the saved cycles are vertex indices. Resolved
+  # against a graph rebuilt after an element was added, they named other
+  # elements.
+  testthat::local_mocked_bindings(showNotification = function(...) invisible(NULL),
+                                  .package = "shiny")
+  pd <- shiny::reactiveVal(cache_project(close_loop = TRUE))
+  testServer(analysis_loops_server,
+             args = list(project_data_reactive = pd, i18n = make_test_i18n()), {
+    session$setInputs(max_loop_length = 8, max_cycles = 500, include_self_loops = FALSE,
+                      filter_trivial = TRUE, show_all_cycles = FALSE)
+    session$setInputs(detect_loops = 1)
+    expect_equal(nrow(loop_data$loops), 1L)
+    found <- loop_data$loops$NodeIDs
+
+    # A second Goods & Benefits element: create_nodes_df() lists Goods &
+    # Benefits first, so every later vertex index moves by one
+    p <- pd()
+    p$data$isa_data$goods_benefits <- rbind(
+      p$data$isa_data$goods_benefits,
+      data.frame(ID = "GB002", Name = "Element GB002", Description = "", stringsAsFactors = FALSE))
+    pd(p)
+    session$setInputs(show_all_cycles = TRUE)
+    expect_equal(nrow(loop_data$loops), 1L)
+    expect_identical(loop_data$loops$NodeIDs, found)
+  })
+})
