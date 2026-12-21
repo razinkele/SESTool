@@ -964,8 +964,9 @@ test_that("refresh_cld_node_names gives reused nodes the elements' current names
   p <- make_cld_project_b5()
   nodes <- p$data$cld$nodes
   nodes$x <- c(1, 2, 3, 4)
-  skip_if_not("element_id" %in% names(nodes) && !anyNA(nodes$element_id),
-              "fixture nodes carry no element ids")
+  # the synced fixture's nodes carry their ISA element ids (the reuse path)
+  expect_true("element_id" %in% names(nodes))
+  expect_false(anyNA(nodes$element_id))
   isa <- p$data$isa_data
   col <- match("name", tolower(names(isa$activities)))
   isa$activities[[col]][1] <- "Bottom trawling"
