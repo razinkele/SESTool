@@ -232,6 +232,6 @@ test_that("the report's LaTeX (the PDF route) includes the CLD picture", {
   rmarkdown::pandoc_convert(src, to = "latex", from = "markdown-raw_html-raw_tex-raw_attribute",
                             output = tex)
   latex <- paste(readLines(tex, warn = FALSE), collapse = "\n")
-  expect_true(grepl("\\includegraphics", latex))
+  expect_true(grepl("\\includegraphics", latex, fixed = TRUE))
   expect_true(grepl(tools::file_path_sans_ext(basename(png)), latex, fixed = TRUE))
 })
