@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.19] - 2026-12-21
+
+### Changed
+- **Release notes: the 1.37.17 entry on the network highlight is corrected.** The CLD, the graphical SES view, the leverage network and the HTML exports highlight on hover; the loop and simplification networks highlight on click.
+- **Deploys now wait until nobody is using the app.** A deploy restarts the app, and a page that was open then could no longer save or download (user feedback 2026-12-17). The deploy script now checks for open sessions first.
+
 ## [1.37.18] - 2026-12-18
 
 ### Fixed
