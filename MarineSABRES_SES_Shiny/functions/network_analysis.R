@@ -1794,3 +1794,66 @@ filter_by_confidence <- function(edges, min_confidence = 1) {
 
   return(filtered)
 }
+
+#' Build a plain igraph object for a static (PNG/SVG/PDF) CLD export
+#'
+#' CLD nodes and edges are made for visNetwork: nodes carry vis.js shape names
+#' (triangle, dot, diamond, hexagon, image, triangleDown) that igraph's plot()
+#' rejects ("Bad vertex shapes", feedback #68), plus tooltip HTML, image paths
+#' and list columns. This keeps only what a static plot needs: id, label,
+#' colour and an igraph shape (square for vis square/box, circle otherwise; the
+#' colour still tells the element types apart).
+#'
+#' @param nodes CLD nodes data frame (needs `id`; uses `label`, `color`, `shape`)
+#' @param edges CLD edges data frame (needs `from`, `to`; uses `color`, `polarity`)
+#' @return an igraph object with vertex attributes label/color/shape and edge
+#'   attribute color; edges whose ends are not among the nodes are dropped
+build_cld_static_graph <- function(nodes, edges) {
+  ids <- as.character(nodes$id)
+  keep <- !is.na(ids) & !duplicated(ids)
+  nodes <- nodes[keep, , drop = FALSE]
+  ids <- ids[keep]
+
+  col_text <- function(x) {
+    # vis colours may be strings or list(background = ..., border = ...)
+    if (!is.list(x)) return(as.character(x))
+    vapply(x, function(cell) {
+      if (is.list(cell) && !is.null(cell$background)) as.character(cell$background)[1]
+      else if (length(cell) > 0) as.character(unlist(cell))[1]
+      else NA_character_
+    }, character(1), USE.NAMES = FALSE)
+  }
+
+  label <- if ("label" %in% names(nodes)) as.character(nodes$label) else ids
+  label[is.na(label)] <- ids[is.na(label)]
+  vcol <- if ("color" %in% names(nodes)) col_text(nodes$color) else rep(NA_character_, length(ids))
+  vcol[is.na(vcol) | !nzchar(vcol)] <- "#CCCCCC"
+  vis_shape <- if ("shape" %in% names(nodes)) as.character(nodes$shape) else rep("dot", length(ids))
+  shape <- ifelse(vis_shape %in% c("square", "box"), "square", "circle")
+
+  vertices <- data.frame(name = ids, label = label, color = vcol, shape = shape,
+                         stringsAsFactors = FALSE)
+
+  if (is.null(edges) || !is.data.frame(edges) || nrow(edges) == 0 ||
+      !all(c("from", "to") %in% names(edges))) {
+    edge_df <- data.frame(from = character(0), to = character(0), color = character(0),
+                          stringsAsFactors = FALSE)
+  } else {
+    from <- as.character(edges$from)
+    to <- as.character(edges$to)
+    ok <- from %in% ids & to %in% ids
+    pos_col <- if (exists("EDGE_COLORS")) EDGE_COLORS$reinforcing else "#80b8d7"
+    neg_col <- if (exists("EDGE_COLORS")) EDGE_COLORS$opposing else "#dc131e"
+    ecol <- if ("color" %in% names(edges)) col_text(edges$color) else rep(NA_character_, length(from))
+    if ("polarity" %in% names(edges)) {
+      pol <- as.character(edges$polarity)
+      by_sign <- ifelse(pol %in% "+", pos_col, ifelse(pol %in% "-", neg_col, NA_character_))
+      ecol[is.na(ecol) | !nzchar(ecol)] <- by_sign[is.na(ecol) | !nzchar(ecol)]
+    }
+    ecol[is.na(ecol) | !nzchar(ecol)] <- "#999999"
+    edge_df <- data.frame(from = from[ok], to = to[ok], color = ecol[ok],
+                          stringsAsFactors = FALSE)
+  }
+
+  igraph::graph_from_data_frame(edge_df, vertices = vertices, directed = TRUE)
+}
