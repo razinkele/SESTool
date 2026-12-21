@@ -11,6 +11,12 @@
 #   bash deployment/deploy-and-verify.sh            # checks, deploy, verify
 #   bash deployment/deploy-and-verify.sh --check    # checks only, no deploy
 #   bash deployment/deploy-and-verify.sh --verify   # verify the live site only
+#   bash deployment/deploy-and-verify.sh --allow-active-sessions
+#                       # deploy even if someone has the app open (cuts them off)
+#
+# A deploy refuses while someone uses the app (deployment/active_sessions.py):
+# the restart leaves an open page connected to the old worker, and its table
+# data and downloads then fail (user feedback 2026-12-17). --check only warns.
 #
 # Exit codes: 0 = deployed and verified (or checks passed with --check)
 #             1 = a check before deploying failed (nothing was deployed)
@@ -29,16 +35,20 @@ GH_REPO="razinkele/SESTool"
 REQUIRED_WORKFLOWS=("R Tests" "i18n validation")
 
 MODE="deploy"
-case "${1:-}" in
-  --check)  MODE="check" ;;
-  --verify) MODE="verify" ;;
-  "")       ;;
-  *) echo "Unknown option: $1 (use --check or --verify)"; exit 1 ;;
-esac
+ALLOW_ACTIVE=0
+for arg in "$@"; do
+  case "$arg" in
+    --check)  MODE="check" ;;
+    --verify) MODE="verify" ;;
+    --allow-active-sessions) ALLOW_ACTIVE=1 ;;
+    *) echo "Unknown option: $arg (use --check, --verify or --allow-active-sessions)"; exit 1 ;;
+  esac
+done
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO="$(git -C "$APP_DIR" rev-parse --show-toplevel)"
 SSH=(ssh -n -o BatchMode=yes -o ConnectTimeout=15 "$REMOTE")
+SSH_STDIN=(ssh -o BatchMode=yes -o ConnectTimeout=15 "$REMOTE")   # for piping a script in
 
 ok()   { echo "[OK]   $*"; }
 warn() { echo "[WARN] $*"; }
@@ -113,7 +123,44 @@ preflight() {
   PREV_VERSION="$("${SSH[@]}" "cat $TARGET/VERSION" 2>/dev/null | tr -d '[:space:]')"
   ok "laguna reachable; currently running ${PREV_VERSION:-unknown}"
   [[ "$PREV_VERSION" == "$VERSION" ]] && warn "laguna already reports $VERSION — this redeploys the same version"
+
+  check_active_sessions
   return 0
+}
+
+# ---------------------------------------------------------------------------
+# Nobody may be using the app: a deploy cuts open sessions off (see the header).
+check_active_sessions() {
+  local out verdict n rc
+  out="$("${SSH_STDIN[@]}" "python3 -" < "$APP_DIR/deployment/active_sessions.py" 2>&1)"
+  rc=$?
+  verdict="$(printf '%s\n' "$out" | tail -n 1)"
+  printf '%s\n' "$out" | sed '$d' | sed 's/^/         /'
+  # active_sessions.py exits 0 with IDLE or ACTIVE n; anything else (ssh down,
+  # no python3, logs unreadable -> UNKNOWN, exit 2) means we could not check.
+  [[ $rc -eq 0 ]] || verdict="UNKNOWN: ${verdict:-no output}"
+  case "$verdict" in
+    IDLE)
+      ok "nobody is using the app" ;;
+    ACTIVE*)
+      n="${verdict#ACTIVE }"
+      if [[ "$MODE" == "check" ]]; then
+        warn "$n session(s) in use — a deploy now would refuse (or cut them off with --allow-active-sessions)"
+      elif (( ALLOW_ACTIVE )); then
+        warn "$n session(s) in use — deploying anyway (--allow-active-sessions); they will lose unsaved work"
+      else
+        die "$n session(s) in use — wait until they finish, or rerun with --allow-active-sessions"
+      fi ;;
+    *)
+      # Fail closed: an unchecked deploy could cut someone off.
+      if [[ "$MODE" == "check" ]]; then
+        warn "could not check for open sessions (${verdict:-no output}, exit $rc) — a deploy now would refuse"
+      elif (( ALLOW_ACTIVE )); then
+        warn "could not check for open sessions (${verdict:-no output}, exit $rc) — deploying anyway (--allow-active-sessions)"
+      else
+        die "could not check for open sessions (${verdict:-no output}, exit $rc) — check by hand, then rerun with --allow-active-sessions"
+      fi ;;
+  esac
 }
 
 # ---------------------------------------------------------------------------
