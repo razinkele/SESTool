@@ -1046,7 +1046,10 @@ generate_full_content <- function(data, sections = NULL) {
     "## Management Recommendations\n\n",
     "### Strategic Priorities\n\n",
     "Based on the system analysis, the following management priorities are recommended:\n\n",
-    generate_management_recommendations(data, nodes, loops_data, n_stakeholders)
+    # data$data$cld$nodes, not the local `nodes`: that one exists only when a
+    # CLD is there, and a project without one stopped here with
+    # "object 'nodes' not found"
+    generate_management_recommendations(data, data$data$cld$nodes, loops_data, n_stakeholders)
   )
 
   # ========== COMBINE ALL SECTIONS ==========
@@ -1093,7 +1096,35 @@ report_isa_elements_section <- function(data) {
          if (nzchar(body)) body else "No elements have been entered yet.\n\n")
 }
 
-#' Element and link counts of the causal loop diagram ("cld" section)
+#' Markdown image line with the causal loop diagram, or "" when it cannot be drawn
+#'
+#' The picture is the static layered diagram of the PowerPoint report
+#' (report_network_png() in modules/prepare_report_module.R), written to a PNG
+#' in the R temp folder. The Markdown points at that file; pandoc reads it when
+#' the report is rendered (embedded in HTML, included in PDF and Word). The
+#' file name is derived from the diagram, so the same diagram reuses its file.
+#' @param nodes,edges CLD nodes and edges data frames
+#' @return one Markdown image paragraph, or ""
+report_cld_picture_markdown <- function(nodes, edges) {
+  if (!exists("report_network_png", mode = "function")) return("")
+  key <- tryCatch(digest::digest(list(nodes, edges), algo = "xxhash64"),
+                  error = function(e) format(as.numeric(Sys.time()) * 1000, scientific = FALSE))
+  file <- file.path(tempdir(), paste0("report_cld_", key, ".png"))
+  drawn <- tryCatch(report_network_png(nodes, edges, file), error = function(e) {
+    # stderr, so the Shiny Server log keeps it (debug_log is silent unless DEBUG_MODE is on)
+    message("[REPORT] CLD picture failed: ", conditionMessage(e))
+    FALSE
+  })
+  if (!isTRUE(drawn) || !file.exists(file)) return("")
+  path <- normalizePath(file, winslash = "/", mustWork = FALSE)
+  if (grepl(" ", path, fixed = TRUE)) path <- paste0("<", path, ">")
+  paste0("![](", path, "){width=100%}\n\n")
+}
+
+#' Picture, element and link counts of the causal loop diagram ("cld" section)
+#'
+#' User feedback 2026-12-21 "No CLD visualization in report": the section only
+#' had the counts, the report had no picture of the diagram.
 report_cld_section <- function(data) {
   nodes <- data$data$cld$nodes
   edges <- data$data$cld$edges
@@ -1105,6 +1136,7 @@ report_cld_section <- function(data) {
   pol <- if (is.data.frame(edges) && "polarity" %in% names(edges)) edges$polarity else character(0)
   paste0(
     "## Causal Loop Diagram\n\n",
+    report_cld_picture_markdown(nodes, edges),
     "The diagram has **", nrow(nodes), " elements** and **", n_edges, " links** (",
     sum(pol == "+", na.rm = TRUE), " reinforcing (+), ", sum(pol == "-", na.rm = TRUE), " opposing (-)).\n\n",
     "| Element type | Elements |\n|---|---|\n",

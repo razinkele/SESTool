@@ -7,7 +7,8 @@
 library(testthat)
 library(shiny)
 
-source_for_test(c("functions/report_generation.R", "modules/prepare_report_module.R"))
+source_for_test(c("functions/report_generation.R", "functions/report_render.R",
+                  "modules/prepare_report_module.R"))
 # helper-stubs.R defines a stub generate_report_content() that shadows the
 # real one sourced into .GlobalEnv (see feedback_testserver_stub_shadowing)
 real_generate_report_content <- get("generate_report_content", envir = .GlobalEnv)
@@ -153,4 +154,84 @@ test_that("the isa section still says so when there are no elements", {
   out <- report_isa_elements_section(list(data = list(isa_data = list(
     drivers = data.frame(ID = character(0), Name = character(0))))))
   expect_match(out, "No elements have been entered yet", fixed = TRUE)
+})
+
+# User feedback 2026-12-21 "No CLD visualization in report": the report with
+# the CLD section ticked had the counts of the diagram but no picture of it.
+cld_picture_file <- function(md) {
+  m <- regmatches(md, regexpr("!\\[\\]\\(<?[^)>]+>?\\)", md))
+  if (length(m) == 0) return(NA_character_)
+  gsub("^!\\[\\]\\(<?|>?\\)$", "", m)
+}
+
+test_that("the cld section of the report has a picture of the diagram", {
+  out <- generate_full_content(report_project(), sections = "cld")
+  file <- cld_picture_file(out)
+  expect_false(is.na(file))
+  expect_true(file.exists(file))
+  expect_gt(file.size(file), 1000)
+  # a PNG file: its first bytes are the PNG signature
+  expect_identical(readBin(file, "raw", 4), as.raw(c(0x89, 0x50, 0x4e, 0x47)))
+  # the picture comes before the counts
+  expect_lt(as.integer(regexpr("![](", out, fixed = TRUE)),
+            as.integer(regexpr("The diagram has", out, fixed = TRUE)))
+})
+
+test_that("a report without the cld section, or without a diagram, has no picture", {
+  expect_true(is.na(cld_picture_file(generate_full_content(report_project(), sections = "isa"))))
+  empty <- report_project()
+  empty$data$cld <- NULL
+  out <- generate_full_content(empty, sections = "cld")
+  expect_true(grepl("No causal loop diagram has been built yet", out, fixed = TRUE))
+  expect_true(is.na(cld_picture_file(out)))
+})
+
+render_test_report <- function(sections, format) {
+  md <- real_generate_report_content(report_project(), "full",
+                                     options = list(sections = sections, include_regional_context = FALSE))
+  out <- tempfile(fileext = paste0(".", format))
+  render_report_safely(md, out, format)
+  out
+}
+# an <img> whose source is an embedded PNG (the page's own CSS can carry
+# embedded PNG icons, so "data:image/png" alone proves nothing)
+html_png_images <- function(file) {
+  html <- paste(readLines(file, warn = FALSE), collapse = "\n")
+  lengths(regmatches(html, gregexpr("<img[^>]+src=\"data:image/png;base64,", html)))
+}
+
+test_that("the rendered HTML report carries the CLD picture", {
+  skip_if_not(rmarkdown::pandoc_available(), "pandoc not available")
+  with_cld <- render_test_report("cld", "html")
+  without <- render_test_report("isa", "html")
+  on.exit(unlink(c(with_cld, without)), add = TRUE)
+  expect_equal(html_png_images(without), 0L)   # negative control
+  expect_equal(html_png_images(with_cld), 1L)
+})
+
+test_that("the rendered Word report carries the CLD picture", {
+  skip_if_not(rmarkdown::pandoc_available(), "pandoc not available")
+  media <- function(file) grep("^word/media/.*\\.png$", utils::unzip(file, list = TRUE)$Name, value = TRUE)
+  with_cld <- render_test_report("cld", "docx")
+  without <- render_test_report("isa", "docx")
+  on.exit(unlink(c(with_cld, without)), add = TRUE)
+  expect_length(media(without), 0L)
+  expect_length(media(with_cld), 1L)
+})
+
+test_that("the report's LaTeX (the PDF route) includes the CLD picture", {
+  # The PDF itself needs a LaTeX engine, which CI does not have. This checks
+  # the step before it: pandoc's LaTeX for the report includes the PNG.
+  skip_if_not(rmarkdown::pandoc_available(), "pandoc not available")
+  md <- real_generate_report_content(report_project(), "full",
+                                     options = list(sections = "cld", include_regional_context = FALSE))
+  png <- cld_picture_file(md)
+  src <- tempfile(fileext = ".md"); tex <- tempfile(fileext = ".tex")
+  on.exit(unlink(c(src, tex)), add = TRUE)
+  writeLines(enc2utf8(md), src, useBytes = TRUE)
+  rmarkdown::pandoc_convert(src, to = "latex", from = "markdown-raw_html-raw_tex-raw_attribute",
+                            output = tex)
+  latex <- paste(readLines(tex, warn = FALSE), collapse = "\n")
+  expect_true(grepl("\\includegraphics", latex, fixed = TRUE))
+  expect_true(grepl(tools::file_path_sans_ext(basename(png)), latex, fixed = TRUE))
 })
