@@ -5081,6 +5081,28 @@
       "it": "Un nome non può essere uguale all'ID di un elemento.",
       "no": "Et navn kan ikke være det samme som en element-ID.",
       "el": "Ένα όνομα δεν μπορεί να είναι ίδιο με το ID ενός στοιχείου."
+    },
+    "modules.isa.data_entry.common.links_edit_hint": {
+      "en": "To change an element's links, use its form above, or the table under \"Adjacency Matrix Review\" on the tab \"Exercises 7-9: CLD\".",
+      "es": "Para cambiar los vínculos de un elemento, use su formulario más arriba o la tabla de «Revisión de Matriz de Adyacencia» en la pestaña «Ejercicios 7-9: DCL».",
+      "fr": "Pour modifier les liens d'un élément, utilisez son formulaire ci-dessus ou le tableau « Révision de la Matrice d'Adjacence » dans l'onglet « Exercices 7-9 : DCB ».",
+      "de": "Um die Verknüpfungen eines Elements zu ändern, verwenden Sie sein Formular oben oder die Tabelle unter „Überprüfung der Adjazenzmatrix“ auf der Registerkarte „Übungen 7-9: KSD“.",
+      "lt": "Norėdami pakeisti elemento ryšius, naudokite jo formą aukščiau arba lentelę „Gretimumo matricos peržiūra“ skirtuke „Pratimai 7-9: PCS“.",
+      "pt": "Para alterar as ligações de um elemento, use o formulário acima ou a tabela em «Revisão da Matriz de Adjacência» no separador «Exercícios 7-9: DCL».",
+      "it": "Per modificare i collegamenti di un elemento, usa il suo modulo qui sopra oppure la tabella «Revisione della Matrice di Adiacenza» nella scheda «Esercizi 7-9: DCC».",
+      "no": "For å endre koblingene til et element, bruk skjemaet ovenfor eller tabellen under «Gjennomgang av naboskapsmatrise» på fanen «Øvelse 7-9: CLD».",
+      "el": "Για να αλλάξετε τις συνδέσεις ενός στοιχείου, χρησιμοποιήστε τη φόρμα του παραπάνω ή τον πίνακα «Επισκόπηση πίνακα γειτνίασης» στην καρτέλα «Ασκήσεις 7-9: CLD»."
+    },
+    "modules.isa.data_entry.matrix.cell_edit_hint": {
+      "en": "Double-click a cell to change a link: type e.g. +strong:4 or -medium:3 (sign, strength, confidence 1-5), or empty the cell to remove the link. Rows are the source elements, columns the targets.",
+      "es": "Haga doble clic en una celda para cambiar un vínculo: escriba p. ej. +strong:4 o -medium:3 (signo, fuerza, confianza 1-5), o vacíe la celda para eliminar el vínculo. Las filas son los elementos de origen y las columnas los de destino.",
+      "fr": "Double-cliquez sur une cellule pour modifier un lien : saisissez p. ex. +strong:4 ou -medium:3 (signe, force, confiance 1-5), ou videz la cellule pour supprimer le lien. Les lignes sont les éléments source, les colonnes les éléments cible.",
+      "de": "Doppelklicken Sie auf eine Zelle, um eine Verknüpfung zu ändern: Geben Sie z. B. +strong:4 oder -medium:3 ein (Vorzeichen, Stärke, Konfidenz 1-5), oder leeren Sie die Zelle, um die Verknüpfung zu entfernen. Zeilen sind die Ausgangselemente, Spalten die Zielelemente.",
+      "lt": "Dukart spustelėkite langelį, kad pakeistumėte ryšį: įrašykite, pvz., +strong:4 arba -medium:3 (ženklas, stiprumas, patikimumas 1-5), arba ištuštinkite langelį, kad pašalintumėte ryšį. Eilutės yra pradiniai elementai, stulpeliai – tiksliniai.",
+      "pt": "Clique duas vezes numa célula para alterar uma ligação: escreva, p. ex., +strong:4 ou -medium:3 (sinal, força, confiança 1-5), ou esvazie a célula para remover a ligação. As linhas são os elementos de origem e as colunas os de destino.",
+      "it": "Fai doppio clic su una cella per modificare un collegamento: scrivi ad es. +strong:4 o -medium:3 (segno, forza, confidenza 1-5), oppure svuota la cella per rimuovere il collegamento. Le righe sono gli elementi di origine, le colonne quelli di destinazione.",
+      "no": "Dobbeltklikk på en celle for å endre en kobling: skriv f.eks. +strong:4 eller -medium:3 (fortegn, styrke, sikkerhet 1-5), eller tøm cellen for å fjerne koblingen. Radene er kildeelementene, kolonnene er målelementene.",
+      "el": "Κάντε διπλό κλικ σε ένα κελί για να αλλάξετε μια σύνδεση: πληκτρολογήστε π.χ. +strong:4 ή -medium:3 (πρόσημο, ισχύς, βεβαιότητα 1-5), ή αδειάστε το κελί για να αφαιρέσετε τη σύνδεση. Οι γραμμές είναι τα στοιχεία προέλευσης και οι στήλες τα στοιχεία προορισμού."
     }
   }
 }

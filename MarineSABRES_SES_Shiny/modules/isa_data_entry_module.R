@@ -1397,6 +1397,7 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
           column(6,
             h5(i18n$t("modules.isa.data_entry.common.adjacency_matrix_review")),
             p(i18n$t("modules.isa.data_entry.ex101112.review_the_connections_between_dapsiwrm_elements")),
+            p(tags$small(class = "text-muted", i18n$t("modules.isa.data_entry.matrix.cell_edit_hint"))),
             # Values are the stored SOURCE x TARGET matrix keys (review N38);
             # labels come from i18n (see ISA_MATRIX_REVIEW_CHOICES).
             # i18n-ref: modules.isa.data_entry.matrix.es_gb
@@ -2284,6 +2285,14 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
       }
       isa_data$adjacency_matrices   <- res$am
       isa_data$user_edited_matrices <- res$ue
+      # the element table's link column follows the edit
+      spec <- SIGN_LINK_SPECS[[input$adj_matrix_select]]
+      if (!is.null(spec)) {
+        live <- live_panel_ids(input, spec$prefix, isa_data[[paste0(spec$prefix, "_panel_ids")]])
+        updated <- linked_column_after_matrix_edit(isa_data[[spec$src]], res$am[[input$adj_matrix_select]],
+                                                   input$adj_matrix_select, info$row, info$col, live)
+        if (!is.null(updated)) isa_data[[spec$src]] <- updated
+      }
       sync_to_project_data()
     })
 

@@ -888,6 +888,40 @@ matrix_cell_error_message <- function(res, i18n) {
   msg
 }
 
+#' The element table follows an edit made in the matrix review table
+#'
+#' Re-derives, from the edited matrix, the LinkedX cell of the element that
+#' declares the edited link, so the "Current ..." table shows a link that was
+#' added there and drops one that was removed (feedback 2026-12-21 "Can not
+#' edit connections": the matrix table is where links of loaded elements are
+#' edited). An element still open in a form is left alone: its links come
+#' from the form.
+#'
+#' @param df element data.frame that declares the links (SIGN_LINK_SPECS src)
+#' @param mat the matrix after the edit
+#' @param key matrix key, e.g. "a_p"
+#' @param i,j row and column of the edited cell
+#' @param live_ids ids of elements open in a form
+#' @return df with that element's LinkedX cell updated, or NULL when there is
+#'   nothing to update (gb_d has no LinkedX column; unknown or live element)
+linked_column_after_matrix_edit <- function(df, mat, key, i, j, live_ids = character(0)) {
+  spec <- SIGN_LINK_SPECS[[as.character(key)[1]]]
+  if (is.null(spec) || !is.data.frame(df) || nrow(df) == 0 || !is.matrix(mat)) return(NULL)
+  i <- suppressWarnings(as.integer(i)); j <- suppressWarnings(as.integer(j))
+  if (is.na(i) || is.na(j) || i < 1L || j < 1L || i > nrow(mat) || j > ncol(mat)) return(NULL)
+  # gb_r is stored GB x R but declared on the responses (its columns)
+  by_col <- isTRUE(spec$transposed)
+  element_id <- if (by_col) colnames(mat)[j] else rownames(mat)[i]
+  id_col <- match("id", tolower(names(df)))
+  if (is.null(element_id) || is.na(id_col) || element_id %in% live_ids) return(NULL)
+  rows <- which(as.character(df[[id_col]]) == element_id)
+  if (length(rows) == 0) return(NULL)
+  col <- names(df)[match(tolower(spec$col), tolower(names(df)))]
+  if (is.na(col)) { col <- spec$col; df[[col]] <- "" }
+  df[[col]][rows] <- rederive_linked_from_matrix(mat, element_id, if (by_col) "col" else "row")
+  df
+}
+
 # ============================================================================
 # MATRIX MAINTENANCE HELPERS (review 2026-10-07 N5 / N38 / N49)
 # ============================================================================
@@ -1286,6 +1320,9 @@ element_table_tools_ui <- function(ns, prefix, i18n) {
     actionButton(ns(paste0(prefix, "_delete_selected")),
                  i18n$t("modules.isa.data_entry.common.delete_selected"),
                  icon = icon("trash"), class = "btn-outline-danger btn-sm",
-                 style = "margin-left: .5rem;")
+                 style = "margin-left: .5rem;"),
+    # where the fixed link columns are edited (feedback 2026-12-21)
+    tags$div(class = "isa-table-links-hint",
+             tags$small(class = "text-muted", i18n$t("modules.isa.data_entry.common.links_edit_hint")))
   )
 }
