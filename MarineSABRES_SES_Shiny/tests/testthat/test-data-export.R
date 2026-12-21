@@ -48,3 +48,32 @@ test_that("write_data_export CSV produces a readable table", {
   df <- read.csv(fc, stringsAsFactors = FALSE)
   expect_true(nrow(df) >= 1)
 })
+
+# Feedback #67 "Can't export data: Excel": CLD edges carry a list column
+# (`dashes`, one vis.js dash pattern per edge: FALSE or a numeric vector), and
+# openxlsx::writeData stopped with "default method not implemented for type
+# 'list'". List columns must be written as text instead.
+make_cld_list <- function() list(
+  cld_edges = data.frame(
+    from = c("D_1", "A_1"), to = c("A_1", "P_1"), polarity = c("+", "-"),
+    dashes = I(list(FALSE, c(10, 5))), stringsAsFactors = FALSE
+  )
+)
+
+test_that("write_data_export writes CLD edges with a list column to XLSX (#67)", {
+  skip_if_not_installed("openxlsx")
+  f <- tempfile(fileext = ".xlsx"); on.exit(unlink(f), add = TRUE)
+  expect_error(write_data_export(make_cld_list(), "Excel (.xlsx)", f), NA)
+  df <- openxlsx::read.xlsx(f, sheet = "cld_edges")
+  expect_equal(nrow(df), 2L)
+  expect_equal(df$polarity, c("+", "-"))
+  expect_equal(as.character(df$dashes), c("FALSE", "10, 5"))
+})
+
+test_that("write_data_export writes CLD edges with a list column to CSV (#67)", {
+  f <- tempfile(); on.exit(unlink(f), add = TRUE)
+  expect_error(write_data_export(make_cld_list(), "CSV (.csv)", f), NA)
+  df <- read.csv(f, stringsAsFactors = FALSE)
+  expect_equal(nrow(df), 2L)
+  expect_equal(df$dashes, c("FALSE", "10, 5"))
+})

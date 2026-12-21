@@ -56,6 +56,29 @@ response_export_components <- function(data) {
   Filter(function(x) is.data.frame(x) && nrow(x) > 0, out)
 }
 
+#' Turn list columns of a data frame into text columns
+#'
+#' Spreadsheet and CSV writers take only atomic columns. CLD edges carry a list
+#' column (`dashes`: FALSE or a numeric dash pattern per edge), which made the
+#' Excel export stop with "default method not implemented for type 'list'"
+#' (feedback #67). Each cell becomes its values joined with ", "; an empty or
+#' NULL cell becomes NA.
+#'
+#' @param df a data frame
+#' @return `df` with every list column replaced by a character column
+flatten_list_columns <- function(df) {
+  if (!is.data.frame(df)) return(df)
+  for (col in names(df)) {
+    if (is.list(df[[col]])) {
+      df[[col]] <- vapply(df[[col]], function(cell) {
+        vals <- unlist(cell, use.names = FALSE)
+        if (length(vals) == 0) NA_character_ else paste(as.character(vals), collapse = ", ")
+      }, character(1), USE.NAMES = FALSE)
+    }
+  }
+  df
+}
+
 #' Write a project-data export list to a file in the chosen format
 #'
 #' Replaces the old Export-page placeholder that wrote a text file with a binary
@@ -76,7 +99,7 @@ write_data_export <- function(export_list, format, file) {
       sheet <- substr(name, 1, 31)
       if (is.data.frame(item) && nrow(item) > 0) {
         openxlsx::addWorksheet(wb, sheet)
-        openxlsx::writeData(wb, sheet, item)
+        openxlsx::writeData(wb, sheet, flatten_list_columns(item))
       } else if (is.list(item) && !is.data.frame(item) && length(item) > 0) {
         df <- tryCatch(as.data.frame(t(unlist(item)), stringsAsFactors = FALSE),
                        error = function(e) NULL)
@@ -92,7 +115,7 @@ write_data_export <- function(export_list, format, file) {
   } else if (identical(format, "CSV (.csv)")) {
     # CSV is flat: write the first data-frame component (else a message row).
     dfs <- Filter(function(x) is.data.frame(x) && nrow(x) > 0, export_list)
-    if (length(dfs) > 0) utils::write.csv(dfs[[1]], file, row.names = FALSE)
+    if (length(dfs) > 0) utils::write.csv(flatten_list_columns(dfs[[1]]), file, row.names = FALSE)
     else utils::write.csv(data.frame(message = "No tabular data to export"), file, row.names = FALSE)
 
   } else if (identical(format, "JSON (.json)")) {
