@@ -839,7 +839,11 @@ generate_ppt_report <- function(data, title, author, sections, output_file) {
       safe_nrow(data$data$isa_data$ecosystem_services) + safe_nrow(data$data$isa_data$goods_benefits) +
       safe_nrow(data$data$isa_data$responses)
 
-    project_name <- if (!is.null(data$data$metadata$project_name)) as.character(data$data$metadata$project_name)[1] else "Unnamed Project"
+    # a project keeps its name at the top level (create_empty_project());
+    # metadata$project_name is set by some imports only
+    project_name <- data$data$metadata$project_name
+    if (is.null(project_name) || !nzchar(as.character(project_name)[1])) project_name <- data$project_name
+    project_name <- if (!is.null(project_name) && nzchar(as.character(project_name)[1])) as.character(project_name)[1] else "Unnamed Project"
     n_nodes <- safe_nrow(data$data$cld$nodes)
     n_edges <- safe_nrow(data$data$cld$edges)
     n_loops <- .report_loop_count(data$data$analysis$loops)

@@ -149,3 +149,18 @@ test_that("the PowerPoint report has a Case Study slide when Exercise 0 was save
   generate_ppt_report(report_data(), "T", "A", "summary", plain)
   expect_false(grepl("Case Study", pptx_text(plain), fixed = TRUE))
 })
+
+test_that("the PowerPoint summary shows the project's name", {
+  # The name of a project is kept at its top level; the summary slide looked
+  # only in metadata and said "Unnamed Project".
+  d <- report_data()
+  d$data$metadata$project_name <- NULL
+  d$project_name <- "Curonian Lagoon SES"
+  out <- tempfile(fileext = ".pptx"); on.exit(unlink(out), add = TRUE)
+  generate_ppt_report(d, "T", "A", "summary", out)
+  expect_match(pptx_text(out), "Project: Curonian Lagoon SES", fixed = TRUE)
+
+  out2 <- tempfile(fileext = ".pptx"); on.exit(unlink(out2), add = TRUE)
+  generate_ppt_report(report_data(), "T", "A", "summary", out2)     # metadata name still wins
+  expect_match(pptx_text(out2), "Project: Test", fixed = TRUE)
+})

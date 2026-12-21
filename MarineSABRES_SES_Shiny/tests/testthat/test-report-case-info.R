@@ -64,3 +64,13 @@ test_that("a report of a project without Exercise 0 has no Case Study block", {
                                       options = list(include_regional_context = FALSE))
   expect_false(grepl("## Case Study", out, fixed = TRUE))
 })
+
+test_that("user text is escaped for Markdown", {
+  # The escaper left "*", "_", "|" ... as they were (R's default regex reads a
+  # backslash inside [...] literally), so e.g. a "|" in a name broke a table row.
+  expect_equal(.report_md_text("a*b_c|d#e<f>[g]`h`"),
+               "a\\*b\\_c\\|d\\#e\\<f\\>\\[g\\]\\`h\\`")
+  expect_equal(.report_md_text("back\\slash"), "back\\\\slash")
+  expect_equal(.report_md_text("two\nlines"), "two lines")
+  expect_equal(.report_md_text("Fish stock (cod) & 50% more"), "Fish stock (cod) & 50% more")
+})

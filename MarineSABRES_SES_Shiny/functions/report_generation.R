@@ -1102,7 +1102,9 @@ report_case_info_section <- function(data) {
 # Markdown-safe single line (element names are user text)
 .report_md_text <- function(x) {
   x <- gsub("[\r\n]+", " ", as.character(x))
-  gsub("([\\\\`*_\\[\\]<>|#])", "\\\\\\1", x)
+  # perl = TRUE: in R's default regex a backslash inside [...] is literal, so
+  # the class ended at the first "]" and "*", "_", "|" ... were left as they were
+  gsub("([\\\\`*_\\[\\]<>|#])", "\\\\\\1", x, perl = TRUE)
 }
 
 #' DAPSI(W)R(M) elements per category ("isa" section of the full report)
