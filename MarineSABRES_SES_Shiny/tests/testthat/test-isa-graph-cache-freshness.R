@@ -159,6 +159,9 @@ test_that("re-filtering keeps the loops of the search, whatever the project is n
       ID = c("GB001", "GB002"), Name = paste("Element", c("GB001", "GB002")),
       Description = "", stringsAsFactors = FALSE)
     pd(p)
+    # the project now numbers its elements differently from the search
+    expect_named(pd()$data$isa_data$goods_benefits, c("ID", "Name", "Description"))
+    expect_false(identical(create_nodes_df(pd()$data$isa_data)$id, loop_data$nodes$id))
     session$setInputs(show_all_cycles = TRUE)
     expect_equal(nrow(loop_data$loops), 1L)
     expect_identical(loop_data$loops$NodeIDs, found)
