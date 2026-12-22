@@ -1263,12 +1263,18 @@ migrate_legacy_matrices <- function(isa) {
   changed <- unique(changed)
   if (length(ue) || is.list(isa$user_edited_matrices)) isa$user_edited_matrices <- ue
 
-  # 3
-  for (k in intersect(changed, names(LINKED_COLUMN_OF_MATRIX))) {
-    lc <- LINKED_COLUMN_OF_MATRIX[[k]]
+  # 3: one pass per "Linked to" column; p_mp/p_mpf and mp_es/mpf_es share a
+  # column, so it lists the links of every ID-keyed matrix that feeds it
+  lc_keys <- names(LINKED_COLUMN_OF_MATRIX)
+  lc_id <- vapply(LINKED_COLUMN_OF_MATRIX, function(x) paste(x$src, x$col), character(1))
+  for (grp in unique(lc_id[lc_keys %in% changed])) {
+    keys <- lc_keys[lc_id == grp]
+    lc <- LINKED_COLUMN_OF_MATRIX[[keys[1]]]
     df <- isa[[lc$src]]
-    m <- am[[k]]
-    if (!is.data.frame(df) || nrow(df) == 0 || !is.matrix(m)) next
+    if (!is.data.frame(df) || nrow(df) == 0) next
+    tk <- km(cats[[keys[1]]][2])
+    ms <- Filter(function(m) is.matrix(m) && !is.null(tk) && all(colnames(m) %in% tk$ids), am[keys])
+    if (!length(ms)) next
     ic <- names(df)[match("id", tolower(names(df)))]
     col <- names(df)[match(tolower(lc$col), tolower(names(df)))]
     if (is.na(ic)) next
@@ -1276,10 +1282,13 @@ migrate_legacy_matrices <- function(isa) {
     vals <- as.character(df[[col]]); vals[is.na(vals)] <- ""
     for (i in seq_len(nrow(df))) {
       id <- as.character(df[[ic]][i])
-      if (!(id %in% rownames(m))) next
+      linked <- unlist(lapply(ms, function(m) {
+        if (!(id %in% rownames(m))) return(character(0))
+        colnames(m)[!is.na(m[id, ]) & nzchar(m[id, ])]
+      }), use.names = FALSE)
       # bare IDs: the save compares "Linked to" segments with element IDs as
       # they are, so a label segment ("A001: Name") would not count
-      vals[i] <- paste(colnames(m)[!is.na(m[id, ]) & nzchar(m[id, ])], collapse = "|")
+      vals[i] <- paste(unique(linked), collapse = "|")
     }
     df[[col]] <- vals
     isa[[lc$src]] <- df

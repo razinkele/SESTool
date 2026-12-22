@@ -163,7 +163,7 @@ test_that("Standard Entry's load step converts the raw example and asks for no s
   expect_null(rec$adjacency_matrices$a_d)
   expect_equal(lm_links(rec$adjacency_matrices$d_a), lm_links(raw$adjacency_matrices$a_d))
   # the driver whose "Linked to" named an activity the old matrix lacks no longer lists it
-  d <- rec$drivers
+  d <- rec$elements$drivers   # recover_isa_data() returns element tables under $elements
   col <- names(d)[match("linkeda", tolower(names(d)))]
   expect_false(is.na(col))
   d6 <- as.character(d[[col]][as.character(d[[names(d)[match("id", tolower(names(d)))]]]) == "D006"])
@@ -231,4 +231,16 @@ test_that("a loaded row's label-form Linked-to value is saved as bare IDs", {
   ex <- data.frame(ID = "D001", Name = "Demand", LinkedA = "A001: Fishing|A002", stringsAsFactors = FALSE)
   out <- merge_collected_with_existing(ex, data.frame(), "D001", character(0), c("Name", "LinkedA"))
   expect_identical(out$LinkedA, "A001|A002")
+})
+
+test_that("a Linked-to column shared by p_mp and p_mpf lists the links of both", {
+  isa <- list(
+    pressures = data.frame(ID = "P001", Name = "Noise", LinkedMPF = "MPF002", stringsAsFactors = FALSE),
+    marine_processes = data.frame(ID = c("MPF001", "MPF002"), Name = c("Fish behaviour", "Mixing"),
+                                  stringsAsFactors = FALSE),
+    adjacency_matrices = list(
+      p_mpf = matrix(c("", "+medium:3"), 1, 2, dimnames = list("P001", c("MPF001", "MPF002"))),
+      p_mp  = matrix("-medium", 1, 1, dimnames = list("Noise", "Fish behaviour"))))
+  out <- migrate_legacy_matrices(isa)
+  expect_setequal(strsplit(out$pressures$LinkedMPF, "|", fixed = TRUE)[[1]], c("MPF001", "MPF002"))
 })
