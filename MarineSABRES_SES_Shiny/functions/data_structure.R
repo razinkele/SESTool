@@ -1115,7 +1115,9 @@ LEGACY_REVERSE_MATRICES <- list(a_d = "d_a", p_a = "a_p", mpf_p = "p_mpf", es_mp
 LINKED_COLUMN_OF_MATRIX <- list(
   es_gb  = list(src = "ecosystem_services", col = "LinkedGB"),
   mpf_es = list(src = "marine_processes",   col = "LinkedES"),
+  mp_es  = list(src = "marine_processes",   col = "LinkedES"),
   p_mpf  = list(src = "pressures",          col = "LinkedMPF"),
+  p_mp   = list(src = "pressures",          col = "LinkedMPF"),
   a_p    = list(src = "activities",         col = "LinkedP"),
   d_a    = list(src = "drivers",            col = "LinkedA")
 )
@@ -1170,6 +1172,18 @@ rekey_matrix_to_ids <- function(m, rkm, ckm) {
   out
 }
 
+#' Re-key edited-cell flags with the same label mapping as their matrix
+#' @return logical matrix rows = rkm$ids, cols = ckm$ids (FALSE where nothing maps)
+.rekey_flags <- function(fl, rkm, ckm) {
+  out <- matrix(FALSE, length(rkm$ids), length(ckm$ids), dimnames = list(rkm$ids, ckm$ids))
+  if (!is.matrix(fl) || is.null(rownames(fl)) || is.null(colnames(fl))) return(out)
+  r_ids <- .labels_to_ids(rownames(fl), rkm); c_ids <- .labels_to_ids(colnames(fl), ckm)
+  idx <- which(matrix(fl %in% TRUE, nrow(fl), ncol(fl)), arr.ind = TRUE)
+  idx <- idx[!is.na(r_ids[idx[, 1]]) & !is.na(c_ids[idx[, 2]]), , drop = FALSE]
+  if (nrow(idx) > 0) out[cbind(match(r_ids[idx[, 1]], rkm$ids), match(c_ids[idx[, 2]], ckm$ids))] <- TRUE
+  out
+}
+
 #' Convert older matrix layouts on load
 #'
 #' 1. A forward matrix stored under the old reverse name (a_d holding D x A
@@ -1188,7 +1202,7 @@ rekey_matrix_to_ids <- function(m, rkm, ckm) {
 migrate_legacy_matrices <- function(isa) {
   if (!is.list(isa) || !is.list(isa$adjacency_matrices) || !length(isa$adjacency_matrices)) return(isa)
   am <- isa$adjacency_matrices
-  ue <- isa$user_edited_matrices
+  ue <- if (is.list(isa$user_edited_matrices)) isa$user_edited_matrices else list()
   cats <- matrix_key_categories()
   km <- function(cat) .element_key_map(isa, cat)
   has_links <- function(m) is.matrix(m) && any(!is.na(m) & nzchar(m))
@@ -1204,6 +1218,7 @@ migrate_legacy_matrices <- function(isa) {
     new <- rekey_matrix_to_ids(m, rk, ck)
     if (is.null(new)) next
     am[[k]] <- new
+    if (is.matrix(ue[[k]])) ue[[k]] <- .rekey_flags(ue[[k]], rk, ck)
     changed <- c(changed, k)
   }
 
@@ -1212,44 +1227,40 @@ migrate_legacy_matrices <- function(isa) {
     fwd <- LEGACY_REVERSE_MATRICES[[rev]]
     old <- am[[rev]]
     if (!is.matrix(old)) next
-    new <- rekey_matrix_to_ids(old, km(cats[[fwd]][1]), km(cats[[fwd]][2]))
+    rk <- km(cats[[fwd]][1]); ck <- km(cats[[fwd]][2])
+    new <- rekey_matrix_to_ids(old, rk, ck)
     if (is.null(new)) next
+    # when the matrix also reads as a genuine reverse matrix (an element name
+    # shared by both categories), its direction cannot be told: leave it
+    if (has_links(old) && !is.null(rekey_matrix_to_ids(old, ck, rk))) next
     cur <- am[[fwd]]
-    if (has_links(cur)) {
-      cur <- rekey_matrix_to_ids(cur, km(cats[[fwd]][1]), km(cats[[fwd]][2]))
-      if (is.null(cur)) next
-      fill <- (is.na(cur) | !nzchar(cur)) & nzchar(new)
-      # a cell the user edited (or cleared) in the matrix table stays as it is
-      fl <- if (is.list(ue)) ue[[fwd]] else NULL
-      if (is.matrix(fl) && !is.null(rownames(fl)) && !is.null(colnames(fl))) {
-        r <- intersect(rownames(fl), rownames(cur)); cc <- intersect(colnames(fl), colnames(cur))
-        if (length(r) && length(cc)) fill[r, cc] <- fill[r, cc] & !(fl[r, cc] %in% TRUE)
+    cur_k <- if (is.matrix(cur)) rekey_matrix_to_ids(cur, rk, ck) else NULL
+    if (is.null(cur_k) && has_links(cur)) next      # forward matrix cannot be placed
+    new_fl <- if (is.matrix(ue[[rev]])) .rekey_flags(ue[[rev]], rk, ck) else NULL
+    if (!is.null(cur_k)) {
+      # fill only empty forward cells the user did not edit (or clear) in the
+      # matrix table, also when the whole forward matrix is empty
+      cur_fl <- if (is.matrix(ue[[fwd]])) .rekey_flags(ue[[fwd]], rk, ck) else NULL
+      fill <- (is.na(cur_k) | !nzchar(cur_k)) & nzchar(new)
+      if (!is.null(cur_fl)) fill <- fill & !cur_fl
+      cur_k[fill] <- new[fill]
+      if (!is.null(cur_fl) || !is.null(new_fl)) {
+        fl <- if (is.null(cur_fl)) matrix(FALSE, nrow(cur_k), ncol(cur_k), dimnames = dimnames(cur_k)) else cur_fl
+        if (!is.null(new_fl)) fl[fill] <- new_fl[fill]   # a moved cell keeps its own flag
+        ue[[fwd]] <- fl
       }
-      cur[fill] <- new[fill]
-      new <- cur
+      new <- cur_k
+    } else {
+      ue[[fwd]] <- new_fl
     }
     am[[fwd]] <- new
     am[[rev]] <- NULL
-    if (is.list(ue)) ue[[rev]] <- NULL
+    ue[[rev]] <- NULL
     changed <- c(changed, fwd)
   }
   if (!length(changed)) return(isa)
   changed <- unique(changed)
-
-  # edited-cell flags follow their matrix's new keys
-  if (is.list(ue)) {
-    for (k in intersect(changed, names(ue))) {
-      old_ue <- ue[[k]]
-      m <- am[[k]]
-      flags <- matrix(FALSE, nrow(m), ncol(m), dimnames = dimnames(m))
-      if (is.matrix(old_ue) && !is.null(rownames(old_ue)) && !is.null(colnames(old_ue))) {
-        r <- intersect(rownames(old_ue), rownames(m)); cc <- intersect(colnames(old_ue), colnames(m))
-        if (length(r) && length(cc)) flags[r, cc] <- as.logical(old_ue[r, cc])
-      }
-      ue[[k]] <- flags
-    }
-    isa$user_edited_matrices <- ue
-  }
+  if (length(ue) || is.list(isa$user_edited_matrices)) isa$user_edited_matrices <- ue
 
   # 3
   for (k in intersect(changed, names(LINKED_COLUMN_OF_MATRIX))) {
@@ -1277,6 +1288,9 @@ migrate_legacy_matrices <- function(isa) {
   }
 
   isa$adjacency_matrices <- am
+  # recover_isa_data() asks for the signs of links a "Linked to" column lists
+  # but a converted matrix lacks
+  attr(isa, "migrated_matrices") <- changed
   if (exists("debug_log", mode = "function")) {
     debug_log(sprintf("Older matrix layouts converted: %s", paste(changed, collapse = ", ")), "LOAD")
   }

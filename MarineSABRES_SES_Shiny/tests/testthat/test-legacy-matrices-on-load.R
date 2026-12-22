@@ -119,6 +119,17 @@ test_that("a matrix naming an element that does not exist is left as it is", {
   expect_identical(migrate_legacy_matrices(isa), isa)
 })
 
+lm_declared_missing <- function(keys, before) {
+  # each key is a link a driver's own "Linked to" lists but the old matrix lacks
+  raw_d <- lm_example()$data$isa_data$drivers
+  for (k in keys) {
+    parts <- strsplit(k, "|", fixed = TRUE)[[1]]
+    listed <- trimws(sub(":.*$", "", strsplit(raw_d$LinkedA[raw_d$ID == parts[1]], "|", fixed = TRUE)[[1]]))
+    expect_true(parts[2] %in% listed, info = k)
+    expect_false(nzchar(before[parts[1], parts[2]]), info = k)
+  }
+}
+
 test_that("Standard Entry: saving Exercise 5 after loading the example keeps all its D -> A links", {
   project <- normalize_json_project_data(lm_example())
   before <- project$data$isa_data$adjacency_matrices$d_a
@@ -126,9 +137,18 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
   testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = list(t = function(x, ...) x)), {
     session$setInputs(adj_matrix_select = "d_a")   # first flush: the load observer runs
     # before: no forward d_a, so the load rebuilt it from each driver's single
-    # "Linked to" value and asked for signs, hiding the other links
-    expect_null(sign_choice$pending())
+    # "Linked to" value and asked for all of them, hiding the other links. Now
+    # the old links are kept and only a listed link the old matrix lacks is asked.
     expect_equal(lm_links(isa_data$adjacency_matrices$d_a), lm_links(before))
+    n_load <- 0
+    p0 <- sign_choice$pending()
+    if (!is.null(p0)) {
+      message("asked on load: ", paste(p0$keys, collapse = ", "))
+      d_keys <- grep("^D", p0$keys, value = TRUE)   # other steps' listed links may be asked too
+      lm_declared_missing(d_keys, before)
+      n_load <- length(d_keys)
+      answer_sign_dialog(session, p0, setNames(rep("+", length(p0$keys)), p0$keys))
+    }
     session$setInputs(add_d = 1)
     did <- tail(isa_data$d_panel_ids, 1)
     aid <- colnames(before)[1]
@@ -137,27 +157,15 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
     session$setInputs(save_ex5 = 1)
     p <- sign_choice$pending()
     expect_false(is.null(p))
-    message("asked: ", paste(p$keys, collapse = ", "))
-    new_key <- paste0(did, "|", aid)
-    expect_true(new_key %in% p$keys)
-    # any other link asked is one a driver's own "Linked to" lists but the old
-    # matrix lacks: a declared link without a sign (before, its label was read
-    # as an unknown ID and ignored)
-    raw_d <- lm_example()$data$isa_data$drivers
-    for (k in setdiff(p$keys, new_key)) {
-      parts <- strsplit(k, "|", fixed = TRUE)[[1]]
-      listed <- trimws(sub(":.*$", "", strsplit(raw_d$LinkedA[raw_d$ID == parts[1]], "|", fixed = TRUE)[[1]]))
-      expect_true(parts[2] %in% listed, info = k)
-      expect_false(nzchar(before[parts[1], parts[2]]), info = k)
-    }
-    answer_sign_dialog(session, p, setNames(rep("+", length(p$keys)), p$keys))
+    expect_identical(p$keys, paste0(did, "|", aid))              # only the new link
+    answer_sign_dialog(session, p, setNames("+", p$keys))
     after <- isa_data$adjacency_matrices$d_a
     for (r in rownames(before)) for (cc in colnames(before)) {
       # same sign and strength; a save adds the element's confidence ("+medium" -> "+medium:3")
       if (nzchar(before[r, cc])) expect_identical(sub(":.*$", "", after[r, cc]), sub(":.*$", "", before[r, cc]),
                                                   info = paste(r, cc))
     }
-    expect_equal(lm_links(after), lm_links(before) + length(p$keys))
+    expect_equal(lm_links(after), lm_links(before) + n_load + 1)
     saved <- pd()$data$isa_data
     expect_null(saved$adjacency_matrices$a_d)
     edges <- create_edges_df(saved, saved$adjacency_matrices)
@@ -165,14 +173,73 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
   })
 })
 
-test_that("Standard Entry's load step converts the raw example and asks for no signs", {
+test_that("Standard Entry's load step converts the raw example and asks only for listed links it lacks", {
   # recover_isa_data() is what every load into Standard Entry runs (also for
-  # autosave restores, which skip normalize_json_project_data())
+  # autosave restores and Import Data, which skip normalize_json_project_data())
   raw <- lm_example()$data$isa_data
   rec <- recover_isa_data(raw)
-  expect_equal(nrow(rec$unsigned_links), 0)
   expect_null(rec$adjacency_matrices$a_d)
   expect_equal(lm_links(rec$adjacency_matrices$d_a), lm_links(raw$adjacency_matrices$a_d))
+  ul <- rec$unsigned_links
+  expect_true(all(ul$matrix_key %in% c("d_a", "a_p", "p_mpf", "mpf_es", "es_gb")))
+  d_keys <- paste(ul$src_id, ul$tgt_id, sep = "|")[ul$matrix_key == "d_a"]
+  lm_declared_missing(d_keys, rec$adjacency_matrices$d_a)
+})
+
+test_that("a reverse matrix that reads both ways (a name shared by both categories) is left alone", {
+  isa <- list(
+    drivers = data.frame(ID = "D001", Name = "Fishing effort", stringsAsFactors = FALSE),
+    activities = data.frame(ID = "A001", Name = "Fishing effort", stringsAsFactors = FALSE),
+    adjacency_matrices = list(
+      a_d = matrix("-weak:2", 1, 1, dimnames = list("Fishing effort", "Fishing effort")),
+      d_a = matrix("+strong:4", 1, 1, dimnames = list("D001", "A001"))))
+  out <- migrate_legacy_matrices(isa)
+  expect_identical(out$adjacency_matrices$a_d, isa$adjacency_matrices$a_d)
+  expect_identical(out$adjacency_matrices$d_a, isa$adjacency_matrices$d_a)
+})
+
+test_that("edited-cell flags are re-keyed with their matrix and move with migrated cells", {
+  isa <- list(
+    drivers = data.frame(ID = c("D001", "D002"), Name = c("Demand", "Jobs"), stringsAsFactors = FALSE),
+    activities = data.frame(ID = c("A001", "A002"), Name = c("Fishing", "Tourism"), stringsAsFactors = FALSE),
+    adjacency_matrices = list(
+      a_d = matrix(c("+medium", "", "", "-weak"), 2, 2, dimnames = list(c("Demand", "Jobs"), c("Fishing", "Tourism")))),
+    user_edited_matrices = list(
+      a_d = matrix(c(FALSE, FALSE, FALSE, TRUE), 2, 2, dimnames = list(c("Demand", "Jobs"), c("Fishing", "Tourism")))))
+  out <- migrate_legacy_matrices(isa)
+  expect_identical(out$adjacency_matrices$d_a["D002", "A002"], "-weak")
+  expect_true(out$user_edited_matrices$d_a["D002", "A002"])     # the moved cell keeps its flag
+  expect_false(out$user_edited_matrices$d_a["D001", "A001"])
+  expect_null(out$user_edited_matrices$a_d)
+
+  # a name-keyed forward matrix and its flags
+  isa2 <- isa
+  isa2$adjacency_matrices <- list(d_a = isa$adjacency_matrices$a_d)
+  isa2$user_edited_matrices <- list(d_a = isa$user_edited_matrices$a_d)
+  out2 <- migrate_legacy_matrices(isa2)
+  expect_identical(rownames(out2$user_edited_matrices$d_a), c("D001", "D002"))
+  expect_true(out2$user_edited_matrices$d_a["D002", "A002"])
+})
+
+test_that("a cleared cell stays cleared when the whole forward matrix is empty", {
+  isa <- lm_example()$data$isa_data
+  dids <- as.character(isa$drivers$ID); aids <- as.character(isa$activities$ID)
+  isa$adjacency_matrices$d_a <- matrix("", length(dids), length(aids), dimnames = list(dids, aids))
+  isa$user_edited_matrices <- list(d_a = matrix(FALSE, length(dids), length(aids), dimnames = list(dids, aids)))
+  isa$user_edited_matrices$d_a[dids[1], aids[1]] <- TRUE        # the user cleared D001 -> A001
+  out <- migrate_legacy_matrices(isa)$adjacency_matrices$d_a
+  expect_identical(out[dids[1], aids[1]], "")
+  expect_equal(lm_links(out), lm_links(isa$adjacency_matrices$a_d) - 1)
+})
+
+test_that("the older forward names p_mp and mp_es get their links into Linked-to", {
+  isa <- list(
+    pressures = data.frame(ID = "P001", Name = "Noise", LinkedMPF = "", stringsAsFactors = FALSE),
+    marine_processes = data.frame(ID = "MPF001", Name = "Fish behaviour", stringsAsFactors = FALSE),
+    adjacency_matrices = list(p_mp = matrix("-medium", 1, 1, dimnames = list("Noise", "Fish behaviour"))))
+  out <- migrate_legacy_matrices(isa)
+  expect_identical(out$adjacency_matrices$p_mp["P001", "MPF001"], "-medium")
+  expect_identical(out$pressures$LinkedMPF, "MPF001")
 })
 
 test_that("a loaded row's label-form Linked-to value is saved as bare IDs", {
