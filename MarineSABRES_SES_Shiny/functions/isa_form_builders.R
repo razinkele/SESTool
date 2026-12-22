@@ -926,6 +926,10 @@ matrix_for_review <- function(isa, am, key) {
   if (is.null(rownames(old)) || is.null(colnames(old)) ||
       anyDuplicated(rownames(old)) > 0 || anyDuplicated(colnames(old)) > 0 ||
       anyDuplicated(src) > 0 || anyDuplicated(tgt) > 0) return(old)
+  # nor can a matrix whose rows or columns name no element ID (older projects
+  # and the example project use element names): extending it would put empty
+  # ID rows first, and the diagram, which reads by position, would lose links
+  if (!any(rownames(old) %in% src) || !any(colnames(old) %in% tgt)) return(old)
   rows <- c(src, setdiff(rownames(old), src))
   cols <- c(tgt, setdiff(colnames(old), tgt))
   if (identical(rows, rownames(old)) && identical(cols, colnames(old))) return(old)

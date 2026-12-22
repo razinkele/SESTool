@@ -117,10 +117,13 @@ test_that("a stored matrix is shown as it is, and gains elements added since", {
   expect_equal(m["A001", "P001"], "-strong:4")
   expect_equal(sum(m != ""), 1L)
   # rows of elements that are no longer listed are kept, after the listed ones
-  orphan <- matrix("+weak:2", 1, 1, dimnames = list("A009", "P001"))
+  orphan <- matrix(c("", "+weak:2"), 2, 1, dimnames = list(c("A001", "A009"), "P001"))
   kept <- matrix_for_review(ml_isa(), list(a_p = orphan), "a_p")
   expect_equal(kept["A009", "P001"], "+weak:2")
   expect_equal(rownames(kept), c("A001", "A002", "A009"))
+  # a matrix whose rows are all of unlisted elements matches nothing: unchanged
+  only_orphan <- matrix("+weak:2", 1, 1, dimnames = list("A009", "P001"))
+  expect_identical(matrix_for_review(ml_isa(), list(a_p = only_orphan), "a_p"), only_orphan)
   # the diagram reads a matrix by position: rows and columns follow the
   # elements' order, each cell staying with its names
   swapped <- matrix(c("", "+weak:2"), 2, 1, dimnames = list(c("A002", "A001"), "P002"))
@@ -128,6 +131,12 @@ test_that("a stored matrix is shown as it is, and gains elements added since", {
   expect_equal(dimnames(ordered), list(c("A001", "A002"), c("P001", "P002")))
   expect_equal(ordered["A001", "P002"], "+weak:2")
   expect_equal(sum(ordered != ""), 1L)
+  # rows or columns keyed by element names, not IDs (older projects, the
+  # example project): shown unchanged, never extended with empty ID rows
+  by_name <- matrix("+weak:2", 1, 1, dimnames = list("Fishing", "P001"))
+  expect_identical(matrix_for_review(ml_isa(), list(a_p = by_name), "a_p"), by_name)
+  by_name_col <- matrix("+weak:2", 1, 1, dimnames = list("A001", "Bycatch"))
+  expect_identical(matrix_for_review(ml_isa(), list(a_p = by_name_col), "a_p"), by_name_col)
   # a name twice cannot be matched: shown unchanged
   twice <- matrix("+weak:2", 2, 1, dimnames = list(c("A001", "A001"), "P001"))
   expect_identical(matrix_for_review(ml_isa(), list(a_p = twice), "a_p"), twice)
