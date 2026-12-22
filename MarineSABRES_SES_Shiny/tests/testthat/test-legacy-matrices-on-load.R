@@ -137,15 +137,27 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
     session$setInputs(save_ex5 = 1)
     p <- sign_choice$pending()
     expect_false(is.null(p))
-    expect_identical(p$keys, paste0(did, "|", aid))              # only the new link is asked
-    answer_sign_dialog(session, p, setNames("+", p$keys))
+    message("asked: ", paste(p$keys, collapse = ", "))
+    new_key <- paste0(did, "|", aid)
+    expect_true(new_key %in% p$keys)
+    # any other link asked is one a driver's own "Linked to" lists but the old
+    # matrix lacks: a declared link without a sign (before, its label was read
+    # as an unknown ID and ignored)
+    raw_d <- lm_example()$data$isa_data$drivers
+    for (k in setdiff(p$keys, new_key)) {
+      parts <- strsplit(k, "|", fixed = TRUE)[[1]]
+      listed <- trimws(sub(":.*$", "", strsplit(raw_d$LinkedA[raw_d$ID == parts[1]], "|", fixed = TRUE)[[1]]))
+      expect_true(parts[2] %in% listed, info = k)
+      expect_false(nzchar(before[parts[1], parts[2]]), info = k)
+    }
+    answer_sign_dialog(session, p, setNames(rep("+", length(p$keys)), p$keys))
     after <- isa_data$adjacency_matrices$d_a
     for (r in rownames(before)) for (cc in colnames(before)) {
       # same sign and strength; a save adds the element's confidence ("+medium" -> "+medium:3")
       if (nzchar(before[r, cc])) expect_identical(sub(":.*$", "", after[r, cc]), sub(":.*$", "", before[r, cc]),
                                                   info = paste(r, cc))
     }
-    expect_equal(lm_links(after), lm_links(before) + 1)
+    expect_equal(lm_links(after), lm_links(before) + length(p$keys))
     saved <- pd()$data$isa_data
     expect_null(saved$adjacency_matrices$a_d)
     edges <- create_edges_df(saved, saved$adjacency_matrices)
