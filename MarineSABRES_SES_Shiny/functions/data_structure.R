@@ -1174,8 +1174,8 @@ rekey_matrix_to_ids <- function(m, rkm, ckm) {
 #'
 #' 1. A forward matrix stored under the old reverse name (a_d holding D x A
 #'    links) moves to the forward name (d_a). When the forward matrix exists too
-#'    (a save made after loading the project created it), the old matrix's links
-#'    fill its empty cells: until now those links vanished from the diagram.
+#'    (made after loading the project), the old matrix's links fill its empty
+#'    cells that the user did not edit: until now those links vanished from the diagram.
 #'    A reverse-named matrix whose rows are not the forward source elements
 #'    (a genuine A -> D matrix, or one without names) is left as it is.
 #' 2. Forward matrices keyed by element names are re-keyed to element IDs.
@@ -1219,6 +1219,12 @@ migrate_legacy_matrices <- function(isa) {
       cur <- rekey_matrix_to_ids(cur, km(cats[[fwd]][1]), km(cats[[fwd]][2]))
       if (is.null(cur)) next
       fill <- (is.na(cur) | !nzchar(cur)) & nzchar(new)
+      # a cell the user edited (or cleared) in the matrix table stays as it is
+      fl <- if (is.list(ue)) ue[[fwd]] else NULL
+      if (is.matrix(fl) && !is.null(rownames(fl)) && !is.null(colnames(fl))) {
+        r <- intersect(rownames(fl), rownames(cur)); cc <- intersect(colnames(fl), colnames(cur))
+        if (length(r) && length(cc)) fill[r, cc] <- fill[r, cc] & !(fl[r, cc] %in% TRUE)
+      }
       cur[fill] <- new[fill]
       new <- cur
     }

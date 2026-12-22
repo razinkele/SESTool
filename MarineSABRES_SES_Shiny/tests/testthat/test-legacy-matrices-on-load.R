@@ -81,6 +81,19 @@ test_that("a project already saved with both a_d and d_a gets the old links back
   expect_equal(lm_links(out$d_a), lm_links(isa$adjacency_matrices$a_d) + 1)
 })
 
+test_that("the merge leaves a cell the user cleared in the matrix table empty", {
+  isa <- lm_example()$data$isa_data
+  dids <- as.character(isa$drivers$ID); aids <- as.character(isa$activities$ID)
+  isa$adjacency_matrices$d_a <- matrix("", length(dids), length(aids), dimnames = list(dids, aids))
+  isa$adjacency_matrices$d_a[dids[1], aids[1]] <- "+strong:4"
+  isa$user_edited_matrices <- list(d_a = matrix(FALSE, length(dids), length(aids), dimnames = list(dids, aids)))
+  isa$user_edited_matrices$d_a[dids[2], aids[1]] <- TRUE         # cleared on purpose
+  out <- migrate_legacy_matrices(isa)
+  expect_identical(out$adjacency_matrices$d_a[dids[2], aids[1]], "")
+  expect_identical(out$adjacency_matrices$d_a[dids[2], aids[2]], isa$adjacency_matrices$a_d[2, 2])
+  expect_true(out$user_edited_matrices$d_a[dids[2], aids[1]])
+})
+
 test_that("a genuine reverse matrix and one without names are left as they are", {
   isa <- list(
     drivers = data.frame(ID = c("D001", "D002"), Name = c("Demand", "Jobs"), stringsAsFactors = FALSE),
@@ -111,7 +124,9 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
   pd <- reactiveVal(project)
   testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = list(t = function(x, ...) x)), {
     session$setInputs(adj_matrix_select = "d_a")   # first flush: the load observer runs
-    if (!is.null(sign_choice$pending())) answer_sign_dialog(session, sign_choice$pending(), NULL)
+    # before: no forward d_a, so the load rebuilt it from each driver's single
+    # "Linked to" value and asked for signs, hiding the other links
+    expect_null(sign_choice$pending())
     expect_equal(lm_links(isa_data$adjacency_matrices$d_a), lm_links(before))
     session$setInputs(add_d = 1)
     did <- tail(isa_data$d_panel_ids, 1)
