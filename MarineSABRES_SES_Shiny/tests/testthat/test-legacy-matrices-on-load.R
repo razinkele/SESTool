@@ -46,7 +46,7 @@ test_that("loading the example converts its reverse-named matrices to forward, I
   expect_identical(am$gb_d[lm_ids(isa$goods_benefits)[1], lm_ids(isa$drivers)[1]], "-weak")
 })
 
-test_that("every converted link is listed in its element's Linked-to column", {
+test_that("each element's Linked-to column lists exactly its converted links", {
   isa <- normalize_json_project_data(lm_example())$data$isa_data
   d <- isa$drivers
   col <- names(d)[match("linkeda", tolower(names(d)))]
@@ -54,7 +54,7 @@ test_that("every converted link is listed in its element's Linked-to column", {
     id <- lm_ids(d)[i]
     in_matrix <- colnames(isa$adjacency_matrices$d_a)[nzchar(isa$adjacency_matrices$d_a[id, ])]
     listed <- strsplit(d[[col]][i], "|", fixed = TRUE)[[1]]
-    expect_true(all(in_matrix %in% listed), info = id)
+    expect_setequal(listed[nzchar(listed)], in_matrix)   # the matrix wins: listed-only links dropped
     expect_false(any(grepl(":", listed)), info = id)   # bare IDs, no labels
   }
 })
@@ -119,17 +119,6 @@ test_that("a matrix naming an element that does not exist is left as it is", {
   expect_identical(migrate_legacy_matrices(isa), isa)
 })
 
-lm_declared_missing <- function(keys, before) {
-  # each key is a link a driver's own "Linked to" lists but the old matrix lacks
-  raw_d <- lm_example()$data$isa_data$drivers
-  for (k in keys) {
-    parts <- strsplit(k, "|", fixed = TRUE)[[1]]
-    listed <- trimws(sub(":.*$", "", strsplit(raw_d$LinkedA[raw_d$ID == parts[1]], "|", fixed = TRUE)[[1]]))
-    expect_true(parts[2] %in% listed, info = k)
-    expect_false(nzchar(before[parts[1], parts[2]]), info = k)
-  }
-}
-
 test_that("Standard Entry: saving Exercise 5 after loading the example keeps all its D -> A links", {
   project <- normalize_json_project_data(lm_example())
   before <- project$data$isa_data$adjacency_matrices$d_a
@@ -138,17 +127,9 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
     session$setInputs(adj_matrix_select = "d_a")   # first flush: the load observer runs
     # before: no forward d_a, so the load rebuilt it from each driver's single
     # "Linked to" value and asked for all of them, hiding the other links. Now
-    # the old links are kept and only a listed link the old matrix lacks is asked.
+    # the old links are kept and nothing is asked (the matrix wins).
+    expect_null(sign_choice$pending())
     expect_equal(lm_links(isa_data$adjacency_matrices$d_a), lm_links(before))
-    n_load <- 0
-    p0 <- sign_choice$pending()
-    if (!is.null(p0)) {
-      message("asked on load: ", paste(p0$keys, collapse = ", "))
-      d_keys <- grep("^D", p0$keys, value = TRUE)   # other steps' listed links may be asked too
-      lm_declared_missing(d_keys, before)
-      n_load <- length(d_keys)
-      answer_sign_dialog(session, p0, setNames(rep("+", length(p0$keys)), p0$keys))
-    }
     session$setInputs(add_d = 1)
     did <- tail(isa_data$d_panel_ids, 1)
     aid <- colnames(before)[1]
@@ -165,7 +146,7 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
       if (nzchar(before[r, cc])) expect_identical(sub(":.*$", "", after[r, cc]), sub(":.*$", "", before[r, cc]),
                                                   info = paste(r, cc))
     }
-    expect_equal(lm_links(after), lm_links(before) + n_load + 1)
+    expect_equal(lm_links(after), lm_links(before) + 1)
     saved <- pd()$data$isa_data
     expect_null(saved$adjacency_matrices$a_d)
     edges <- create_edges_df(saved, saved$adjacency_matrices)
@@ -173,17 +154,17 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
   })
 })
 
-test_that("Standard Entry's load step converts the raw example and asks only for listed links it lacks", {
+test_that("Standard Entry's load step converts the raw example and asks for no signs", {
   # recover_isa_data() is what every load into Standard Entry runs (also for
   # autosave restores and Import Data, which skip normalize_json_project_data())
   raw <- lm_example()$data$isa_data
   rec <- recover_isa_data(raw)
+  expect_equal(nrow(rec$unsigned_links), 0)
   expect_null(rec$adjacency_matrices$a_d)
   expect_equal(lm_links(rec$adjacency_matrices$d_a), lm_links(raw$adjacency_matrices$a_d))
-  ul <- rec$unsigned_links
-  expect_true(all(ul$matrix_key %in% c("d_a", "a_p", "p_mpf", "mpf_es", "es_gb")))
-  d_keys <- paste(ul$src_id, ul$tgt_id, sep = "|")[ul$matrix_key == "d_a"]
-  lm_declared_missing(d_keys, rec$adjacency_matrices$d_a)
+  # the driver whose "Linked to" named an activity the old matrix lacks no longer lists it
+  d6 <- rec$drivers[as.character(rec$drivers$ID) == "D006", ]
+  expect_false("A006" %in% strsplit(d6$LinkedA, "|", fixed = TRUE)[[1]])
 })
 
 test_that("a reverse matrix that reads both ways (a name shared by both categories) is left alone", {

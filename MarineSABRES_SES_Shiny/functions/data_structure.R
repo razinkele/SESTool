@@ -1193,9 +1193,10 @@ rekey_matrix_to_ids <- function(m, rkm, ckm) {
 #'    A reverse-named matrix whose rows are not the forward source elements
 #'    (a genuine A -> D matrix, or one without names) is left as it is.
 #' 2. Forward matrices keyed by element names are re-keyed to element IDs.
-#' 3. Each converted matrix's links are added to the source elements' "Linked
-#'    to" column, so the next save, which rebuilds the matrix from that column,
-#'    keeps them.
+#' 3. Each converted matrix's links become the source elements' "Linked to"
+#'    column (bare IDs), so the next save, which rebuilds the matrix from that
+#'    column, keeps them. The matrix wins: a link the column listed but the
+#'    old matrix lacks (no sign) is dropped instead of being asked for.
 #' Idempotent; a matrix that cannot be placed on the elements is left unchanged.
 #' @param isa isa_data list (element columns in any case)
 #' @return isa, converted
@@ -1276,21 +1277,15 @@ migrate_legacy_matrices <- function(isa) {
     for (i in seq_len(nrow(df))) {
       id <- as.character(df[[ic]][i])
       if (!(id %in% rownames(m))) next
-      in_matrix <- colnames(m)[!is.na(m[id, ]) & nzchar(m[id, ])]
       # bare IDs: the save compares "Linked to" segments with element IDs as
       # they are, so a label segment ("A001: Name") would not count
-      segs <- Filter(nzchar, strsplit(vals[i], "|", fixed = TRUE)[[1]])
-      listed <- unique(trimws(sub(":.*$", "", segs)))
-      vals[i] <- paste(unique(c(listed, in_matrix)), collapse = "|")
+      vals[i] <- paste(colnames(m)[!is.na(m[id, ]) & nzchar(m[id, ])], collapse = "|")
     }
     df[[col]] <- vals
     isa[[lc$src]] <- df
   }
 
   isa$adjacency_matrices <- am
-  # recover_isa_data() asks for the signs of links a "Linked to" column lists
-  # but a converted matrix lacks
-  attr(isa, "migrated_matrices") <- changed
   if (exists("debug_log", mode = "function")) {
     debug_log(sprintf("Older matrix layouts converted: %s", paste(changed, collapse = ", ")), "LOAD")
   }

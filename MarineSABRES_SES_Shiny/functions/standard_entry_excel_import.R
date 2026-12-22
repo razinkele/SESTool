@@ -122,7 +122,6 @@ recover_isa_data <- function(saved_isa, id_store = NULL) {
   # before the forward matrices are rebuilt from "Linked to" below, or that
   # rebuild replaces the old links with the single declared one
   if (exists("migrate_legacy_matrices", mode = "function")) saved_isa <- migrate_legacy_matrices(saved_isa)
-  migrated <- attr(saved_isa, "migrated_matrices")
 
   id_load_map <- list(
     goods_benefits     = list(prefix = ELEMENT_ID_PREFIX$welfare,    panel = "gb_panel_ids"),
@@ -238,24 +237,6 @@ recover_isa_data <- function(saved_isa, id_store = NULL) {
         ue[[mk]] <- matrix(FALSE, nrow(mat), ncol(mat), dimnames = dimnames(mat))
       }
       if (nrow(ul) > 0) unsigned[[mk]] <- ul
-    } else if (has_edges && mk %in% migrated && !isTRUE(m$transpose) &&
-               is.data.frame(src_df) && nrow(src_df) > 0 && m$col %in% names(src_df) &&
-               is.data.frame(tgt_df) && nrow(tgt_df) > 0) {
-      # A converted older matrix keeps its signed links; a link the "Linked to"
-      # column lists but the matrix lacks has no sign yet: ask for it, as an
-      # absent matrix's links are asked above
-      ul <- attr(rebuild_forward_matrix_by_name(
-        source_df = src_df, linked_col = m$col, target_df = tgt_df,
-        element_confidence_col = "Confidence",
-        default_strength = m$strength %||% "medium",
-        default_confidence = m$confidence %||% "3"), "unsigned_links")
-      present <- vapply(seq_len(nrow(ul)), function(j) {
-        s <- ul$src_id[j]; t <- ul$tgt_id[j]
-        s %in% rownames(existing) && t %in% colnames(existing) &&
-          !is.na(existing[s, t]) && nzchar(existing[s, t])
-      }, logical(1))
-      ul <- ul[!present, , drop = FALSE]
-      if (nrow(ul) > 0) unsigned[[mk]] <- tag_unsigned_links(ul, mk)
     }
   }
   unsigned_links <- if (length(unsigned) > 0) {
