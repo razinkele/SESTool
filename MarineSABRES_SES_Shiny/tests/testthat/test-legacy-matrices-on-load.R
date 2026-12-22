@@ -163,8 +163,12 @@ test_that("Standard Entry's load step converts the raw example and asks for no s
   expect_null(rec$adjacency_matrices$a_d)
   expect_equal(lm_links(rec$adjacency_matrices$d_a), lm_links(raw$adjacency_matrices$a_d))
   # the driver whose "Linked to" named an activity the old matrix lacks no longer lists it
-  d6 <- rec$drivers[as.character(rec$drivers$ID) == "D006", ]
-  expect_false("A006" %in% strsplit(d6$LinkedA, "|", fixed = TRUE)[[1]])
+  d <- rec$drivers
+  col <- names(d)[match("linkeda", tolower(names(d)))]
+  expect_false(is.na(col))
+  d6 <- as.character(d[[col]][as.character(d[[names(d)[match("id", tolower(names(d)))]]]) == "D006"])
+  expect_length(d6, 1)
+  expect_false("A006" %in% strsplit(d6, "|", fixed = TRUE)[[1]])
 })
 
 test_that("a reverse matrix that reads both ways (a name shared by both categories) is left alone", {
