@@ -1379,4 +1379,4 @@ td.ia-ref { outline: 2px dashed #6c757d; outline-offset: -3px; }
 .sign-choice-strength .form-group { margin-bottom: 0; }
 .sign-choice-strength label { white-space: nowrap; }
 /* the theme's fixed input height cut the chosen strength off (seen live in German, 1.37.21) */
-.sign-choice-strength select.form-control { height: auto; min-width: 7.5rem; padding-top: .25rem; padding-bottom: .25rem; line-height: 1.5; }
+.sign-choice-strength select.form-control { height: auto; padding-top: .25rem; padding-bottom: .25rem; line-height: 1.5; }
