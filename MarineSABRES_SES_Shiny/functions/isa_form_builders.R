@@ -449,7 +449,14 @@ merge_collected_with_existing <- function(existing, collected, panel_ids, live_i
     src <- if (pid %in% live_ids) col else ex
     hit <- which(src$ID == pid)
     if (length(hit) == 0) next           # live-but-blanked, or loaded id with no row
-    rows[[length(rows) + 1]] <- src[hit[1], , drop = FALSE]
+    row <- src[hit[1], , drop = FALSE]
+    # a loaded row may list its links as labels ("A001: Name"); the matrix
+    # rebuild compares bare IDs, so a label would count as an unknown ID and
+    # its link would be cleared on save
+    if (!(pid %in% live_ids)) {
+      for (cn in grep("^Linked", canonical, value = TRUE)) row[[cn]] <- linked_select_to_ids(row[[cn]])
+    }
+    rows[[length(rows) + 1]] <- row
   }
   if (length(rows) == 0) return(ex[0, , drop = FALSE])
   out <- do.call(rbind, rows)

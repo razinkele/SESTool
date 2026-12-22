@@ -53,8 +53,9 @@ test_that("every converted link is listed in its element's Linked-to column", {
   for (i in seq_len(nrow(d))) {
     id <- lm_ids(d)[i]
     in_matrix <- colnames(isa$adjacency_matrices$d_a)[nzchar(isa$adjacency_matrices$d_a[id, ])]
-    listed <- trimws(sub(":.*$", "", strsplit(d[[col]][i], "|", fixed = TRUE)[[1]]))
+    listed <- strsplit(d[[col]][i], "|", fixed = TRUE)[[1]]
     expect_true(all(in_matrix %in% listed), info = id)
+    expect_false(any(grepl(":", listed)), info = id)   # bare IDs, no labels
   }
 })
 
@@ -140,7 +141,9 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
     answer_sign_dialog(session, p, setNames("+", p$keys))
     after <- isa_data$adjacency_matrices$d_a
     for (r in rownames(before)) for (cc in colnames(before)) {
-      if (nzchar(before[r, cc])) expect_identical(after[r, cc], before[r, cc], info = paste(r, cc))
+      # same sign and strength; a save adds the element's confidence ("+medium" -> "+medium:3")
+      if (nzchar(before[r, cc])) expect_identical(sub(":.*$", "", after[r, cc]), sub(":.*$", "", before[r, cc]),
+                                                  info = paste(r, cc))
     }
     expect_equal(lm_links(after), lm_links(before) + 1)
     saved <- pd()$data$isa_data
@@ -148,4 +151,20 @@ test_that("Standard Entry: saving Exercise 5 after loading the example keeps all
     edges <- create_edges_df(saved, saved$adjacency_matrices)
     expect_gt(length(find_all_cycles(create_nodes_df(saved), edges, max_length = 8, max_cycles = 500)), 0)
   })
+})
+
+test_that("Standard Entry's load step converts the raw example and asks for no signs", {
+  # recover_isa_data() is what every load into Standard Entry runs (also for
+  # autosave restores, which skip normalize_json_project_data())
+  raw <- lm_example()$data$isa_data
+  rec <- recover_isa_data(raw)
+  expect_equal(nrow(rec$unsigned_links), 0)
+  expect_null(rec$adjacency_matrices$a_d)
+  expect_equal(lm_links(rec$adjacency_matrices$d_a), lm_links(raw$adjacency_matrices$a_d))
+})
+
+test_that("a loaded row's label-form Linked-to value is saved as bare IDs", {
+  ex <- data.frame(ID = "D001", Name = "Demand", LinkedA = "A001: Fishing|A002", stringsAsFactors = FALSE)
+  out <- merge_collected_with_existing(ex, data.frame(), "D001", character(0), c("Name", "LinkedA"))
+  expect_identical(out$LinkedA, "A001|A002")
 })

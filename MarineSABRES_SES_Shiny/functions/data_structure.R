@@ -1266,9 +1266,11 @@ migrate_legacy_matrices <- function(isa) {
       id <- as.character(df[[ic]][i])
       if (!(id %in% rownames(m))) next
       in_matrix <- colnames(m)[!is.na(m[id, ]) & nzchar(m[id, ])]
-      segs <- Filter(nzchar, strsplit(vals[i], "|", fixed = TRUE)[[1]])  # "A001: Name|A002"
-      add <- setdiff(in_matrix, trimws(sub(":.*$", "", segs)))
-      if (length(add)) vals[i] <- paste(c(segs, add), collapse = "|")
+      # bare IDs: the save compares "Linked to" segments with element IDs as
+      # they are, so a label segment ("A001: Name") would not count
+      segs <- Filter(nzchar, strsplit(vals[i], "|", fixed = TRUE)[[1]])
+      listed <- unique(trimws(sub(":.*$", "", segs)))
+      vals[i] <- paste(unique(c(listed, in_matrix)), collapse = "|")
     }
     df[[col]] <- vals
     isa[[lc$src]] <- df
