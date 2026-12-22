@@ -110,13 +110,15 @@ test_that("the Exercise 6 form puts the good/benefit before the driver, the save
 
 # Save Exercise 6 rebuilt gb_d from the loop table alone, so a Goods & Benefits
 # -> Driver link made in the matrix table (or imported) vanished on the next save.
-test_that("build_gb_d_from_loops keeps cells no loop names and writes every loop row", {
+test_that("build_gb_d_from_loops keeps cells no loop names, keeps signed table edits, writes the rest", {
   existing <- matrix(c("+weak:2", "", "-strong:4", "-weak:1"), 2, 2,
                      dimnames = list(c("GB001", "GB002"), c("D001", "D002")))
-  out <- build_gb_d_from_loops(loops, c("GB001", "GB002", "GB003"), c("D001", "D002"), existing = existing)
+  edited <- matrix(c(FALSE, FALSE, FALSE, TRUE), 2, 2, dimnames = dimnames(existing))
+  out <- build_gb_d_from_loops(loops, c("GB001", "GB002", "GB003"), c("D001", "D002"),
+                               existing = existing, edited = edited)
   expect_equal(dim(out), c(3L, 2L))
-  expect_equal(out["GB001", "D001"], "+medium:3")   # loop row written over the stored cell
-  expect_equal(out["GB002", "D002"], "-strong:5")   # loop row written over an edited cell too
+  expect_equal(out["GB001", "D001"], "+medium:3")   # loop row written over a plain stored cell
+  expect_equal(out["GB002", "D002"], "-weak:1")     # signed cell edited in the table: the edit stays
   expect_equal(out["GB001", "D002"], "-strong:4")   # no loop names it: kept
   expect_equal(out["GB003", "D001"], "")
   # a row without a sign is never written
@@ -160,5 +162,23 @@ test_that("a pair cleared in the matrix table and added again in Exercise 6 is s
     isa_data$user_edited_matrices <- ue
     session$setInputs(save_ex6 = 1)
     expect_equal(isa_data$adjacency_matrices$gb_d["GB001", "D001"], "+medium:3")
+  })
+})
+
+test_that("a strength changed in the matrix table for a listed pair survives Save Exercise 6", {
+  pd <- reactiveVal(list(data = list(isa_data = list())))
+  testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = tag_i18n), {
+    session$setInputs(adj_matrix_select = "gb_d")   # first flush: the project load runs once
+    isa_data$drivers <- drivers
+    isa_data$goods_benefits <- gbs
+    isa_data$loop_connections <- loops[1, ]          # GB001 -> D001, +medium:3
+    am <- isa_data$adjacency_matrices; if (is.null(am)) am <- list()
+    am$gb_d <- matrix(c("+strong:3", "", "", ""), 2, 2, dimnames = list(gbs$ID, drivers$ID))
+    isa_data$adjacency_matrices <- am
+    ue <- isa_data$user_edited_matrices; if (is.null(ue)) ue <- list()
+    ue$gb_d <- matrix(c(TRUE, FALSE, FALSE, FALSE), 2, 2, dimnames = list(gbs$ID, drivers$ID))
+    isa_data$user_edited_matrices <- ue
+    session$setInputs(save_ex6 = 1)
+    expect_equal(isa_data$adjacency_matrices$gb_d["GB001", "D001"], "+strong:3")
   })
 })
