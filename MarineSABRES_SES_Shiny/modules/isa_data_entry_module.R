@@ -2180,38 +2180,26 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
       # Convert loop_connections to gb_d adjacency matrix (NEW: forward causal flow)
       # GB→D represents how welfare perceptions feed back to drive societal drivers
       if (nrow(isa_data$loop_connections) > 0) {
-        n_drivers <- nrow(isa_data$drivers)
-        n_gb <- nrow(isa_data$goods_benefits)
-
-        # Initialize empty matrix (SOURCE×TARGET: rows=GB, cols=Drivers)
-        gb_d_matrix <- matrix("", nrow = n_gb, ncol = n_drivers)
-        rownames(gb_d_matrix) <- isa_data$goods_benefits$ID
-        colnames(gb_d_matrix) <- isa_data$drivers$ID
-
-        # Fill matrix with connections
-        for (i in seq_len(nrow(isa_data$loop_connections))) {
-          conn <- isa_data$loop_connections[i, ]
-          gb_idx <- which(isa_data$goods_benefits$ID == conn$GBID)
-          d_idx <- which(isa_data$drivers$ID == conn$DriverID)
-
-          # Never write a cell without a sign (legacy rows, workbook Loop sheets)
-          if (!isTRUE(as.character(conn$Effect) %in% c("+", "-"))) {
-            debug_log(sprintf("Skipping loop connection without a sign: %s -> %s",
-                              conn$GBID, conn$DriverID), "ISA_ENTRY")
-            next
-          }
-          if (length(gb_idx) > 0 && length(d_idx) > 0) {
-            # Format: "effect+strength:confidence"
-            value <- paste0(conn$Effect, conn$Strength, ":", conn$Confidence)
-            gb_d_matrix[gb_idx, d_idx] <- value
-          }
-        }
+        # Keeps the stored gb_d cells (matrix-table edits, imports) and writes
+        # the signed loop connections over them; edited cells win.
+        gb_d_matrix <- build_gb_d_from_loops(
+          isa_data$loop_connections, isa_data$goods_benefits$ID, isa_data$drivers$ID,
+          existing = isa_data$adjacency_matrices$gb_d,
+          edited = isa_data$user_edited_matrices$gb_d)
 
         # Store in adjacency_matrices
         if (is.null(isa_data$adjacency_matrices)) {
           isa_data$adjacency_matrices <- list()
         }
         isa_data$adjacency_matrices$gb_d <- gb_d_matrix
+        # edited-cell flags follow the (possibly resized) matrix
+        ue_gbd <- isa_data$user_edited_matrices$gb_d
+        if (is.matrix(ue_gbd) && !identical(dimnames(ue_gbd), dimnames(gb_d_matrix))) {
+          flags <- matrix(FALSE, nrow(gb_d_matrix), ncol(gb_d_matrix), dimnames = dimnames(gb_d_matrix))
+          r <- intersect(rownames(ue_gbd), rownames(flags)); cc <- intersect(colnames(ue_gbd), colnames(flags))
+          if (length(r) && length(cc)) flags[r, cc] <- ue_gbd[r, cc]
+          ue <- isa_data$user_edited_matrices; ue$gb_d <- flags; isa_data$user_edited_matrices <- ue
+        }
       }
       sync_to_project_data()
 

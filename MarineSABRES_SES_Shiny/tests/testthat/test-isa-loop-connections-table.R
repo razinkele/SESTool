@@ -107,3 +107,42 @@ test_that("the Exercise 6 form puts the good/benefit before the driver, the save
     expect_lt(gb_at, driver_at)   # read left to right: Goods/Benefit -> Driver
   })
 })
+
+# Save Exercise 6 rebuilt gb_d from the loop table alone, so a Goods & Benefits
+# -> Driver link made in the matrix table (or imported) vanished on the next save.
+test_that("build_gb_d_from_loops keeps stored cells and lets edited cells win", {
+  existing <- matrix(c("+weak:2", "", "", "-weak:1"), 2, 2,
+                     dimnames = list(c("GB001", "GB002"), c("D001", "D002")))
+  edited <- matrix(c(FALSE, FALSE, FALSE, TRUE), 2, 2, dimnames = dimnames(existing))
+  out <- build_gb_d_from_loops(loops, c("GB001", "GB002", "GB003"), c("D001", "D002"),
+                               existing = existing, edited = edited)
+  expect_equal(dim(out), c(3L, 2L))
+  expect_equal(out["GB001", "D001"], "+medium:3")   # loop row written over a plain cell
+  expect_equal(out["GB002", "D002"], "-weak:1")     # edited in the table: the edit stays
+  expect_equal(out["GB003", "D001"], "")
+  expect_equal(build_gb_d_from_loops(loops, c("GB001", "GB002"), c("D001", "D002"))["GB002", "D002"],
+               paste0(loops$Effect[2], loops$Strength[2], ":", loops$Confidence[2]))
+  # a row without a sign is never written
+  nosign <- loops; nosign$Effect <- c("", NA)
+  expect_true(all(build_gb_d_from_loops(nosign, c("GB001", "GB002"), c("D001", "D002")) == ""))
+})
+
+test_that("Save Exercise 6 keeps a gb_d link made in the matrix table", {
+  pd <- reactiveVal(list(data = list(isa_data = list())))
+  testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = tag_i18n), {
+    isa_data$drivers <- drivers
+    isa_data$goods_benefits <- gbs
+    isa_data$loop_connections <- loops[1, ]
+    am <- isa_data$adjacency_matrices; if (is.null(am)) am <- list()
+    am$gb_d <- matrix(c("", "", "-weak:2", ""), 2, 2, dimnames = list(gbs$ID, drivers$ID))  # GB001 -> D002
+    isa_data$adjacency_matrices <- am
+    ue <- isa_data$user_edited_matrices; if (is.null(ue)) ue <- list()
+    ue$gb_d <- matrix(c(FALSE, FALSE, TRUE, FALSE), 2, 2, dimnames = list(gbs$ID, drivers$ID))
+    isa_data$user_edited_matrices <- ue
+    session$setInputs(save_ex6 = 1)
+    m <- isa_data$adjacency_matrices$gb_d
+    expect_equal(m["GB001", "D002"], "-weak:2")
+    expect_equal(m["GB001", "D001"], "+medium:3")
+    expect_equal(pd()$data$isa_data$adjacency_matrices$gb_d["GB001", "D002"], "-weak:2")
+  })
+})
