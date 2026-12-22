@@ -128,6 +128,12 @@ test_that("a stored matrix is shown as it is, and gains elements added since", {
   expect_equal(dimnames(ordered), list(c("A001", "A002"), c("P001", "P002")))
   expect_equal(ordered["A001", "P002"], "+weak:2")
   expect_equal(sum(ordered != ""), 1L)
+  # rows or columns keyed by element names, not IDs (older projects, the
+  # example project): shown unchanged, never extended with empty ID rows
+  by_name <- matrix("+weak:2", 1, 1, dimnames = list("Fishing", "P001"))
+  expect_identical(matrix_for_review(ml_isa(), list(a_p = by_name), "a_p"), by_name)
+  by_name_col <- matrix("+weak:2", 1, 1, dimnames = list("A001", "Bycatch"))
+  expect_identical(matrix_for_review(ml_isa(), list(a_p = by_name_col), "a_p"), by_name_col)
   # a name twice cannot be matched: shown unchanged
   twice <- matrix("+weak:2", 2, 1, dimnames = list(c("A001", "A001"), "P001"))
   expect_identical(matrix_for_review(ml_isa(), list(a_p = twice), "a_p"), twice)
