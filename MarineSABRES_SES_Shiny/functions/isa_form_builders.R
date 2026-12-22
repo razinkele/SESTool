@@ -1404,15 +1404,15 @@ element_table_tools_ui <- function(ns, prefix, i18n) {
 #'
 #' Starts from the stored gb_d (cells moved onto the current element IDs) and
 #' writes each signed loop connection over it, so links made in the matrix
-#' table, or imported, are kept. A cell edited in the matrix table
-#' (`edited` TRUE) keeps the edit even if a loop connection names the pair.
+#' table, or imported, are kept when no loop connection names their pair.
+#' A loop connection always writes its own pair, also over a cell edited or
+#' cleared in the matrix table: the user just listed it in Exercise 6.
 #' Before this, Save Exercise 6 rebuilt gb_d from the loop table alone.
 #' @param loops loop_connections data.frame (DriverID, GBID, Effect, Strength, Confidence)
 #' @param gb_ids,d_ids current Goods & Benefits / Driver IDs (rows / columns)
 #' @param existing stored gb_d matrix or NULL
-#' @param edited stored user-edited flags for gb_d or NULL
 #' @return character matrix rows = gb_ids, cols = d_ids
-build_gb_d_from_loops <- function(loops, gb_ids, d_ids, existing = NULL, edited = NULL) {
+build_gb_d_from_loops <- function(loops, gb_ids, d_ids, existing = NULL) {
   gb_ids <- as.character(gb_ids); d_ids <- as.character(d_ids)
   out <- matrix("", length(gb_ids), length(d_ids), dimnames = list(gb_ids, d_ids))
   if (is.matrix(existing) && !is.null(rownames(existing)) && !is.null(colnames(existing))) {
@@ -1422,14 +1422,11 @@ build_gb_d_from_loops <- function(loops, gb_ids, d_ids, existing = NULL, edited 
       out[r, cc] <- v
     }
   }
-  is_edited <- function(g, d) {
-    is.matrix(edited) && g %in% rownames(edited) && d %in% colnames(edited) && isTRUE(edited[g, d])
-  }
   for (i in seq_len(NROW(loops))) {
     g <- as.character(loops$GBID[i]); d <- as.character(loops$DriverID[i])
     # never write a cell without a sign (legacy rows, workbook Loop sheets)
     if (!isTRUE(as.character(loops$Effect[i]) %in% c("+", "-"))) next
-    if (!(g %in% gb_ids) || !(d %in% d_ids) || is_edited(g, d)) next
+    if (!(g %in% gb_ids) || !(d %in% d_ids)) next
     out[g, d] <- paste0(loops$Effect[i], loops$Strength[i], ":", loops$Confidence[i])
   }
   out

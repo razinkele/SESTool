@@ -2180,12 +2180,11 @@ isa_data_entry_server <- function(id, project_data_reactive, i18n, event_bus = N
       # Convert loop_connections to gb_d adjacency matrix (NEW: forward causal flow)
       # GB→D represents how welfare perceptions feed back to drive societal drivers
       if (nrow(isa_data$loop_connections) > 0) {
-        # Keeps the stored gb_d cells (matrix-table edits, imports) and writes
-        # the signed loop connections over them; edited cells win.
+        # Keeps the stored gb_d cells no loop connection names (matrix-table
+        # edits, imports) and writes the signed loop connections over them.
         gb_d_matrix <- build_gb_d_from_loops(
           isa_data$loop_connections, isa_data$goods_benefits$ID, isa_data$drivers$ID,
-          existing = isa_data$adjacency_matrices$gb_d,
-          edited = isa_data$user_edited_matrices$gb_d)
+          existing = isa_data$adjacency_matrices$gb_d)
 
         # Store in adjacency_matrices
         if (is.null(isa_data$adjacency_matrices)) {
