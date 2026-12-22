@@ -130,6 +130,7 @@ test_that("build_gb_d_from_loops keeps stored cells and lets edited cells win", 
 test_that("Save Exercise 6 keeps a gb_d link made in the matrix table", {
   pd <- reactiveVal(list(data = list(isa_data = list())))
   testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = tag_i18n), {
+    session$setInputs(adj_matrix_select = "gb_d")   # first flush: the project load runs once
     isa_data$drivers <- drivers
     isa_data$goods_benefits <- gbs
     isa_data$loop_connections <- loops[1, ]
