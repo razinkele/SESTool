@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.22] - 2026-12-22
+
+### Fixed
+- **ISA Data Entry: the Adjacency Matrix Review table shows a matrix from an older project as it was stored.** Since 1.37.21 such a matrix could be shown with empty rows first, and editing a cell there could hide links in the diagram.
+- **Sign dialog: the chosen strength is shown in full.** In 1.37.21 its text could be cut off.
+
 ## [1.37.21] - 2026-12-21
 
 ### Added
