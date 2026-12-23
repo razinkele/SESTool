@@ -244,3 +244,33 @@ test_that("a Linked-to column shared by p_mp and p_mpf lists the links of both",
   out <- migrate_legacy_matrices(isa)
   expect_setequal(strsplit(out$pressures$LinkedMPF, "|", fixed = TRUE)[[1]], c("MPF001", "MPF002"))
 })
+
+test_that("#233 + #234: an older project's G&B -> D links survive adding a loop row in Exercise 6", {
+  raw <- lm_example()
+  isa <- raw$data$isa_data
+  gb_names <- as.character(isa$goods_benefits[[match("name", tolower(names(isa$goods_benefits)))]])
+  d_names <- as.character(isa$drivers[[match("name", tolower(names(isa$drivers)))]])
+  # the older layout: G&B x D links under the reverse name d_gb, keyed by names
+  old <- matrix("", length(gb_names), length(d_names), dimnames = list(gb_names, d_names))
+  old[1, 1] <- "+medium"; old[2, 2] <- "-weak"
+  raw$data$isa_data$adjacency_matrices$d_gb <- old
+  project <- normalize_json_project_data(raw)
+  gb_d <- project$data$isa_data$adjacency_matrices$gb_d
+  expect_null(project$data$isa_data$adjacency_matrices$d_gb)
+  expect_equal(lm_links(gb_d), 2)
+  gb_ids <- rownames(gb_d); d_ids <- colnames(gb_d)
+  pd <- reactiveVal(project)
+  testServer(isa_data_entry_server, args = list(project_data_reactive = pd, i18n = list(t = function(x, ...) x)), {
+    session$setInputs(adj_matrix_select = "gb_d")   # first flush: the load observer runs
+    expect_null(sign_choice$pending())
+    isa_data$loop_connections <- data.frame(DriverID = d_ids[3], GBID = gb_ids[3], Effect = "+",
+                                            Strength = "strong", Confidence = 4, Mechanism = "",
+                                            stringsAsFactors = FALSE)
+    session$setInputs(save_ex6 = 1)
+    m <- isa_data$adjacency_matrices$gb_d
+    expect_identical(sub(":.*$", "", m[gb_ids[1], d_ids[1]]), "+medium")   # converted links kept
+    expect_identical(sub(":.*$", "", m[gb_ids[2], d_ids[2]]), "-weak")
+    expect_identical(m[gb_ids[3], d_ids[3]], "+strong:4")                   # the new loop row
+    expect_equal(lm_links(m), 3)
+  })
+})

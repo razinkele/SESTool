@@ -1,7 +1,7 @@
 {
-  "version": "1.37.22",
+  "version": "1.37.23",
   "version_name": "Evidenced polarity; links to the DA Viewer and the HG&OG governance tool (November 2026)",
-  "release_date": "2026-12-22",
+  "release_date": "2026-12-23",
   "release_type": "patch",
   "status": "stable",
   "minimum_r_version": "4.4.1",
@@ -133,7 +133,7 @@
     "Projects with readiness answers need app 1.31.0.",
     "Projects with workshops need app 1.32.0."
   ],
-  "previous_version": "1.37.21",
+  "previous_version": "1.37.22",
   "build_info": {
     "build_date": "2026-10-12 16:52:16.391920"
   }

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.23] - 2026-12-23
+
+### Fixed
+- **Loading an older project (or the bundled example) keeps all its links.** Matrices stored in the older layout (under the reverse name, keyed by element names) are converted when the project loads. Before, saving an exercise after loading such a project kept only one link per element, and loops through the others were no longer found. The converted matrix is the truth: each element's "Linked to" lists exactly its links, and the example opens without a sign dialog.
+- **Exercise 6 keeps Goods & Benefits → Drivers links made in the matrix table.** Saving Exercise 6 rebuilt that matrix from the loop list alone. A sign or strength you changed in the table now stays; a pair cleared there and added again in Exercise 6 is saved.
+- **Sign dialog: the strength choice fits its text at large browser font sizes,** and the row wraps instead of running past the dialog.
+
 ## [1.37.22] - 2026-12-22
 
 ### Fixed
