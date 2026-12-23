@@ -594,6 +594,10 @@ source("functions/excel_import_helpers.R", local = FALSE)  # FALSE = global scop
 # Data structure functions
 source("functions/data_structure.R", local = TRUE)
 
+# AI-assistant matrix builder + load-time repair of old template projects
+# (global: normalize_json_project_data() calls the repair)
+source("functions/ai_isa_matrices.R", local = FALSE)
+
 # N:M LinkedX reconciler — pure helpers used by the ISA form collectors and the
 # save_ex* matrix-rebuild step. MUST load before isa_form_builders.R (its
 # collectors call linked_select_to_ids/serialize_linked).

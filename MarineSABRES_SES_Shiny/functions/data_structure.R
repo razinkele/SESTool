@@ -989,27 +989,30 @@ normalize_json_project_data <- function(data) {
     # Rebuild matrices (nested lists / dimname-less) after a JSON round trip
     isa <- restore_isa_matrices(isa)
 
+    # Projects saved from an AI-assistant template before PR #129 had no
+    # links in the diagram; rebuild them from the saved connection list. This
+    # runs before the conversion below: the old template matrices are garbled,
+    # so they must not be converted; the rebuilt (name-keyed) matrices are then
+    # re-keyed to IDs and listed in "Linked to" like any older project.
+    # (repair_template_connection_matrices() is in functions/ai_isa_matrices.R:
+    # in the assistant's module file the live app never found it, 2026-12-23.)
+    repaired_links <- 0L
+    isa <- tryCatch({
+      fixed <- repair_template_connection_matrices(isa)
+      if (length(attr(fixed, "repaired_matrices"))) {
+        repaired_links <- sum(vapply(fixed$adjacency_matrices[attr(fixed, "repaired_matrices")],
+                                     function(m) sum(!is.na(m) & m != ""), numeric(1)))
+        attr(fixed, "repaired_matrices") <- NULL
+      }
+      fixed
+    }, error = function(e) {
+      # stderr, so the Shiny Server log keeps it (debug_log is silent unless DEBUG_MODE is on)
+      message("[LOAD] Template matrix repair failed: ", conditionMessage(e))
+      isa
+    })
+
     # Older layouts: forward links under reverse names (a_d), name-keyed matrices
     isa <- migrate_legacy_matrices(isa)
-
-    # Projects saved from an AI-assistant template before PR #129 had no
-    # links in the diagram; rebuild them from the saved connection list.
-    # (The repair lives with the assistant, sourced at app start.)
-    repaired_links <- 0L
-    if (exists("repair_template_connection_matrices", mode = "function")) {
-      isa <- tryCatch({
-        fixed <- repair_template_connection_matrices(isa)
-        if (length(attr(fixed, "repaired_matrices"))) {
-          repaired_links <- sum(vapply(fixed$adjacency_matrices[attr(fixed, "repaired_matrices")],
-                                       function(m) sum(!is.na(m) & m != ""), numeric(1)))
-          attr(fixed, "repaired_matrices") <- NULL
-        }
-        fixed
-      }, error = function(e) {
-        debug_log(paste("Template matrix repair skipped:", e$message), "LOAD")
-        isa
-      })
-    }
 
     data$data$isa_data <- isa
     if (repaired_links > 0) attr(data, "repaired_template_links") <- as.integer(repaired_links)

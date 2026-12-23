@@ -68,7 +68,7 @@ test_that("projects without the template-bug pattern are left untouched", {
 test_that("loading a project runs the repair", {
   skip_if_not(exists("normalize_json_project_data", mode = "function"))
   out <- normalize_json_project_data(old_template_project())
-  expect_true(nzchar(out$data$isa_data$adjacency_matrices$d_a["D3", "A2"]))
+  expect_true(nzchar(out$data$isa_data$adjacency_matrices$d_a[3, 2]))   # ID-keyed after the conversion
   expect_null(out$data$isa_data$adjacency_matrices$a_d)
   expect_equal(attr(out, "repaired_template_links"), 2L)
 })
