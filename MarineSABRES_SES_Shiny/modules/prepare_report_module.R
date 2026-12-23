@@ -627,94 +627,10 @@ prepare_report_server <- function(id, project_data_reactive, i18n, parent_sessio
 # carry the graphs of the analyses and the main network.
 # =============================================================================
 
-#' Draw the CLD as a static layered diagram (PNG) for the PowerPoint report
-#'
-#' Nodes sit in rows by their DAPSI(W)R(M) `level` (as in the CLD view), coloured
-#' by `group` from ELEMENT_COLORS; edges are coloured by polarity.
-#' @param nodes CLD nodes data frame (id, label/name_raw, group, level, color)
-#' @param edges CLD edges data frame (from, to, polarity)
-#' @param file  PNG path
-#' @return TRUE if a diagram was written, FALSE if there is nothing to draw
-report_network_png <- function(nodes, edges, file, width = 2000, height = 1250, res = 150) {
-  if (is.null(nodes) || !is.data.frame(nodes) || nrow(nodes) == 0 || !"id" %in% names(nodes)) {
-    return(FALSE)
-  }
-  nodes <- nodes[!duplicated(nodes$id), , drop = FALSE]
-  if (is.null(edges) || !is.data.frame(edges) || !all(c("from", "to") %in% names(edges))) {
-    edges <- data.frame(from = character(0), to = character(0))
-  }
-  edges <- edges[edges$from %in% nodes$id & edges$to %in% nodes$id, , drop = FALSE]
-  g <- igraph::graph_from_data_frame(edges[, c("from", "to"), drop = FALSE],
-                                     directed = TRUE, vertices = data.frame(name = nodes$id))
-
-  grp <- if ("group" %in% names(nodes)) as.character(nodes$group) else rep(NA_character_, nrow(nodes))
-  pal <- unlist(ELEMENT_COLORS)
-
-  # Layered layout: one row per DAPSI(W)R(M) group, top to bottom in causal
-  # order (Responses and Measures get their own rows; in the CLD they share
-  # the Pressures level, which overlapped their labels). Unknown groups fall
-  # back to the node's `level`, then to a last row.
-  row_order <- c("Drivers", "Activities", "Pressures", "Marine Processes & Functioning",
-                 "Ecosystem Services", "Goods & Benefits", "Responses", "Measures")
-  row <- match(grp, row_order)
-  if (anyNA(row)) {
-    lvl <- if ("level" %in% names(nodes)) suppressWarnings(as.numeric(nodes$level)) else rep(NA, nrow(nodes))
-    row[is.na(row)] <- ifelse(is.na(lvl[is.na(row)]), length(row_order) + 1, 6 - lvl[is.na(row)])
-  }
-  rows <- sort(unique(row))
-  y_of <- if (length(rows) == 1) c(0) else seq(1, -1, length.out = length(rows))
-  xy <- matrix(0, nrow(nodes), 2)
-  per_row <- integer(nrow(nodes))
-  label_side <- numeric(nrow(nodes))
-  for (k in seq_along(rows)) {
-    idx <- which(row == rows[k])
-    xy[idx, 1] <- if (length(idx) == 1) 0 else seq(-1, 1, length.out = length(idx))
-    xy[idx, 2] <- y_of[k]
-    per_row[idx] <- length(idx)
-    # alternate labels below/above the node so neighbours in a busy row don't collide
-    label_side[idx] <- ifelse(seq_along(idx) %% 2 == 1, pi / 2, -pi / 2)
-  }
-  fill <- unname(pal[grp])
-  if ("color" %in% names(nodes)) {
-    own <- as.character(nodes$color)
-    use_own <- is.na(fill) & !is.na(own) & nzchar(own)
-    fill[use_own] <- own[use_own]
-  }
-  fill[is.na(fill)] <- "#cccccc"
-
-  lab <- if ("name_raw" %in% names(nodes)) as.character(nodes$name_raw)
-         else if ("label" %in% names(nodes)) gsub("\n", " ", as.character(nodes$label))
-         else as.character(nodes$id)
-  # Shorter labels in crowded rows: alternating sides give each label about
-  # two node gaps of width.
-  max_chars <- pmax(12L, pmin(30L, as.integer(120 / pmax(per_row, 1))))
-  lab <- ifelse(nchar(lab) > max_chars, paste0(substr(lab, 1, max_chars - 1), "…"), lab)
-
-  pol <- if ("polarity" %in% names(edges)) as.character(edges$polarity) else rep("+", nrow(edges))
-  ecol <- ifelse(!is.na(pol) & pol == "-", EDGE_COLORS$opposing, EDGE_COLORS$reinforcing)
-
-  n <- nrow(nodes)
-  png(file, width = width, height = height, res = res)
-  on.exit(dev.off())
-  op <- par(mar = c(0, 0, 0, 0), family = "sans"); on.exit(par(op), add = TRUE, after = FALSE)
-  # rescale = FALSE with fixed limits: the strip below y = -1.15 is kept for the legend
-  # asp = 0: fill the wide image instead of igraph's square default
-  plot(g, layout = xy, rescale = FALSE, asp = 0, xlim = c(-1.12, 1.12), ylim = c(-1.38, 1.1),
-       vertex.color = fill, vertex.frame.color = "#555555",
-       vertex.size = if (n > 60) 3 else if (n > 30) 4 else 5.5,
-       vertex.label = lab, vertex.label.family = "sans",
-       vertex.label.cex = if (n > 60) 0.5 else if (n > 30) 0.6 else 0.7,
-       vertex.label.color = "#1a1a1a", vertex.label.dist = 1.2, vertex.label.degree = label_side,
-       edge.color = ecol, edge.arrow.size = 0.3, edge.width = 1.1, edge.curved = 0.15)
-  present <- intersect(names(pal), grp)
-  if (length(present) > 0) {
-    legend(x = -1.12, y = -1.2, legend = present, pt.bg = pal[present], pch = 21, pt.cex = 1.3,
-           bty = "n", cex = 0.7, ncol = min(4L, length(present)), xpd = TRUE)
-  }
-  legend(x = 0.98, y = -1.2, legend = c("+", "-"), lwd = 2, bty = "n", cex = 0.7, xpd = TRUE,
-         col = c(EDGE_COLORS$reinforcing, EDGE_COLORS$opposing))
-  TRUE
-}
+# report_network_png() (the CLD picture for the PowerPoint, HTML, PDF and
+# Word reports) lives in functions/report_generation.R: app.R sources this
+# module into the app's environment, where the report functions, sourced
+# into the global environment, cannot see it (user feedback 2026-12-22).
 
 #' Bar chart of the top leverage points (PNG) for the PowerPoint report
 #' @param nodes CLD nodes with `leverage_score` (from Leverage Analysis)

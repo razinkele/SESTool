@@ -6,8 +6,9 @@
 # "Total Loops: 2" with 0 reinforcing and 0 balancing.
 
 skip_if_not_installed("officer")
-source_for_test(c("functions/network_analysis.R", "modules/analysis_loops.R",
-                  "modules/prepare_report_module.R"))
+# report_network_png() is in functions/report_generation.R since entry 72 (2026-12-22)
+source_for_test(c("functions/network_analysis.R", "functions/report_generation.R",
+                  "modules/analysis_loops.R", "modules/prepare_report_module.R"))
 
 cld_nodes <- function() {
   data.frame(
