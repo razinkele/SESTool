@@ -124,3 +124,14 @@ test_that("Standard Entry: a strength chosen in the sign dialog is saved and sur
     expect_identical(pd()$data$isa_data$adjacency_matrices$d_a[did, "A001"], first[["A001"]])
   })
 })
+
+test_that("the sign dialog row wraps and the strength select fits its longest choice", {
+  # live 1.37.22 at a 24px browser font: the fixed 120px select showed "Mitte" and the row
+  # ran past the dialog edge
+  base <- if (basename(getwd()) == "testthat") "../.." else "."
+  css <- paste(readLines(file.path(base, "www", "custom.css")), collapse = "\n")
+  expect_match(css, ".sign-choice-row { flex-wrap: wrap;", fixed = TRUE)
+  expect_match(css, ".sign-choice-strength select.form-control { width: auto;", fixed = TRUE)
+  src <- paste(readLines(file.path(base, "modules", "sign_choice_module.R")), collapse = "\n")
+  expect_false(grepl('width = "120px"', src, fixed = TRUE))
+})

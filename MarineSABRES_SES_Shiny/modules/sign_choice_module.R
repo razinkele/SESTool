@@ -75,7 +75,7 @@ sign_choice_server <- function(id, i18n) {
                 tags$label(class = "small text-muted mb-0", `for` = str_id,
                            i18n$t("modules.isa.data_entry.common.strength")),
                 selectInput(str_id, label = NULL, choices = choices, selected = presets[k],
-                            width = "120px", selectize = FALSE)),
+                            selectize = FALSE)),  # width: custom.css fits the longest choice
             # P42: a link made by mistake can be left out here instead of
             # signed; the caller unticks it from the Linked-to list.
             checkboxInput(ns(paste0(input_ids[k], "_rm")),
