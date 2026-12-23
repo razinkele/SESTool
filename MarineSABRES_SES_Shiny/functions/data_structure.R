@@ -989,6 +989,9 @@ normalize_json_project_data <- function(data) {
     # Rebuild matrices (nested lists / dimname-less) after a JSON round trip
     isa <- restore_isa_matrices(isa)
 
+    # Older layouts: forward links under reverse names (a_d), name-keyed matrices
+    isa <- migrate_legacy_matrices(isa)
+
     # Projects saved from an AI-assistant template before PR #129 had no
     # links in the diagram; rebuild them from the saved connection list.
     # (The repair lives with the assistant, sourced at app start.)
@@ -1096,6 +1099,206 @@ matrix_key_categories <- function() {
     r_a = c("responses", "activities"), r_p = c("responses", "pressures"),
     r_mpf = c("responses", "marine_processes"), r_r = c("responses", "responses")
   )
+}
+
+# ============================================================================
+# OLDER MATRIX LAYOUTS (converted on load)
+# ============================================================================
+
+#' Reverse matrix names older projects (and the bundled example) used for
+#' forward links: "a_d" holds Drivers x Activities links, i.e. what "d_a" holds now.
+LEGACY_REVERSE_MATRICES <- list(a_d = "d_a", p_a = "a_p", mpf_p = "p_mpf", es_mpf = "mpf_es",
+                                gb_es = "es_gb", d_gb = "gb_d", p_r = "r_p")
+
+#' Forward matrices whose links each source element also lists in a "Linked to"
+#' column (Standard Entry rebuilds these matrices from that column on save).
+LINKED_COLUMN_OF_MATRIX <- list(
+  es_gb  = list(src = "ecosystem_services", col = "LinkedGB"),
+  mpf_es = list(src = "marine_processes",   col = "LinkedES"),
+  mp_es  = list(src = "marine_processes",   col = "LinkedES"),
+  p_mpf  = list(src = "pressures",          col = "LinkedMPF"),
+  p_mp   = list(src = "pressures",          col = "LinkedMPF"),
+  a_p    = list(src = "activities",         col = "LinkedP"),
+  d_a    = list(src = "drivers",            col = "LinkedA")
+)
+
+.legacy_norm_name <- function(x) tolower(trimws(gsub("\\s+", " ", as.character(x))))
+
+#' IDs and names of one element category, or NULL when IDs are missing or repeated
+.element_key_map <- function(isa, category) {
+  df <- isa[[category]]
+  if (!is.data.frame(df) || nrow(df) == 0) return(NULL)
+  ic <- names(df)[match("id", tolower(names(df)))]
+  nc <- names(df)[match("name", tolower(names(df)))]
+  if (is.na(ic)) return(NULL)
+  ids <- as.character(df[[ic]])
+  if (anyNA(ids) || any(!nzchar(ids)) || anyDuplicated(ids)) return(NULL)
+  nms <- if (is.na(nc)) rep(NA_character_, length(ids)) else .legacy_norm_name(df[[nc]])
+  list(ids = ids, names = nms)
+}
+
+#' Element ID of each matrix label (an ID, or a name that one element alone has); NA otherwise
+.labels_to_ids <- function(labels, km) {
+  vapply(as.character(labels), function(l) {
+    if (l %in% km$ids) return(l)
+    hit <- which(!is.na(km$names) & km$names == .legacy_norm_name(l))
+    if (length(hit) == 1) km$ids[hit] else NA_character_
+  }, character(1), USE.NAMES = FALSE)
+}
+
+#' Re-key a matrix to element IDs, full size and in element order
+#'
+#' The diagram reads matrices by position and Standard Entry carries cells over
+#' by ID, so a matrix keyed by element names (older projects, the example) loses
+#' its links on the next save. Returns NULL when a row or column holding a link
+#' names no element of the category (or names one twice): such a matrix is left
+#' as it is.
+#' @param m matrix with dimnames; @param rkm,ckm .element_key_map() of its row/column category
+#' @return the re-keyed matrix, or NULL
+rekey_matrix_to_ids <- function(m, rkm, ckm) {
+  if (!is.matrix(m) || is.null(rownames(m)) || is.null(colnames(m)) || is.null(rkm) || is.null(ckm)) return(NULL)
+  filled <- !is.na(m) & nzchar(m)
+  r_ids <- .labels_to_ids(rownames(m), rkm)
+  c_ids <- .labels_to_ids(colnames(m), ckm)
+  need_r <- rowSums(filled) > 0
+  need_c <- colSums(filled) > 0
+  if (anyNA(r_ids[need_r]) || anyNA(c_ids[need_c])) return(NULL)
+  if (anyDuplicated(r_ids[!is.na(r_ids)]) || anyDuplicated(c_ids[!is.na(c_ids)])) return(NULL)
+  out <- matrix("", length(rkm$ids), length(ckm$ids), dimnames = list(rkm$ids, ckm$ids))
+  idx <- which(filled, arr.ind = TRUE)
+  if (nrow(idx) > 0) {
+    out[cbind(match(r_ids[idx[, 1]], rkm$ids), match(c_ids[idx[, 2]], ckm$ids))] <- as.character(m[idx])
+  }
+  out
+}
+
+#' Re-key edited-cell flags with the same label mapping as their matrix
+#' @return logical matrix rows = rkm$ids, cols = ckm$ids (FALSE where nothing maps)
+.rekey_flags <- function(fl, rkm, ckm) {
+  out <- matrix(FALSE, length(rkm$ids), length(ckm$ids), dimnames = list(rkm$ids, ckm$ids))
+  if (!is.matrix(fl) || is.null(rownames(fl)) || is.null(colnames(fl))) return(out)
+  r_ids <- .labels_to_ids(rownames(fl), rkm); c_ids <- .labels_to_ids(colnames(fl), ckm)
+  idx <- which(matrix(fl %in% TRUE, nrow(fl), ncol(fl)), arr.ind = TRUE)
+  idx <- idx[!is.na(r_ids[idx[, 1]]) & !is.na(c_ids[idx[, 2]]), , drop = FALSE]
+  if (nrow(idx) > 0) out[cbind(match(r_ids[idx[, 1]], rkm$ids), match(c_ids[idx[, 2]], ckm$ids))] <- TRUE
+  out
+}
+
+#' Convert older matrix layouts on load
+#'
+#' 1. A forward matrix stored under the old reverse name (a_d holding D x A
+#'    links) moves to the forward name (d_a). When the forward matrix exists too
+#'    (made after loading the project), the old matrix's links fill its empty
+#'    cells that the user did not edit: until now those links vanished from the diagram.
+#'    A reverse-named matrix whose rows are not the forward source elements
+#'    (a genuine A -> D matrix, or one without names) is left as it is.
+#' 2. Forward matrices keyed by element names are re-keyed to element IDs.
+#' 3. Each converted matrix's links become the source elements' "Linked to"
+#'    column (bare IDs), so the next save, which rebuilds the matrix from that
+#'    column, keeps them. The matrix wins: a link the column listed but the
+#'    old matrix lacks (no sign) is dropped instead of being asked for.
+#' Idempotent; a matrix that cannot be placed on the elements is left unchanged.
+#' @param isa isa_data list (element columns in any case)
+#' @return isa, converted
+migrate_legacy_matrices <- function(isa) {
+  if (!is.list(isa) || !is.list(isa$adjacency_matrices) || !length(isa$adjacency_matrices)) return(isa)
+  am <- isa$adjacency_matrices
+  ue <- if (is.list(isa$user_edited_matrices)) isa$user_edited_matrices else list()
+  cats <- matrix_key_categories()
+  km <- function(cat) .element_key_map(isa, cat)
+  has_links <- function(m) is.matrix(m) && any(!is.na(m) & nzchar(m))
+  changed <- character(0)
+
+  # 2 (first, so step 1 can merge into an ID-keyed forward matrix)
+  for (k in names(cats)) {
+    m <- am[[k]]
+    if (!is.matrix(m)) next
+    rk <- km(cats[[k]][1]); ck <- km(cats[[k]][2])
+    if (is.null(rk) || is.null(ck)) next
+    if (all(rownames(m) %in% rk$ids) && all(colnames(m) %in% ck$ids)) next  # already ID-keyed
+    new <- rekey_matrix_to_ids(m, rk, ck)
+    if (is.null(new)) next
+    am[[k]] <- new
+    if (is.matrix(ue[[k]])) ue[[k]] <- .rekey_flags(ue[[k]], rk, ck)
+    changed <- c(changed, k)
+  }
+
+  # 1
+  for (rev in names(LEGACY_REVERSE_MATRICES)) {
+    fwd <- LEGACY_REVERSE_MATRICES[[rev]]
+    old <- am[[rev]]
+    if (!is.matrix(old)) next
+    rk <- km(cats[[fwd]][1]); ck <- km(cats[[fwd]][2])
+    new <- rekey_matrix_to_ids(old, rk, ck)
+    if (is.null(new)) next
+    # when the matrix also reads as a genuine reverse matrix (an element name
+    # shared by both categories), its direction cannot be told: leave it
+    if (has_links(old) && !is.null(rekey_matrix_to_ids(old, ck, rk))) next
+    cur <- am[[fwd]]
+    cur_k <- if (is.matrix(cur)) rekey_matrix_to_ids(cur, rk, ck) else NULL
+    if (is.null(cur_k) && has_links(cur)) next      # forward matrix cannot be placed
+    new_fl <- if (is.matrix(ue[[rev]])) .rekey_flags(ue[[rev]], rk, ck) else NULL
+    if (!is.null(cur_k)) {
+      # fill only empty forward cells the user did not edit (or clear) in the
+      # matrix table, also when the whole forward matrix is empty
+      cur_fl <- if (is.matrix(ue[[fwd]])) .rekey_flags(ue[[fwd]], rk, ck) else NULL
+      fill <- (is.na(cur_k) | !nzchar(cur_k)) & nzchar(new)
+      if (!is.null(cur_fl)) fill <- fill & !cur_fl
+      cur_k[fill] <- new[fill]
+      if (!is.null(cur_fl) || !is.null(new_fl)) {
+        fl <- if (is.null(cur_fl)) matrix(FALSE, nrow(cur_k), ncol(cur_k), dimnames = dimnames(cur_k)) else cur_fl
+        if (!is.null(new_fl)) fl[fill] <- new_fl[fill]   # a moved cell keeps its own flag
+        ue[[fwd]] <- fl
+      }
+      new <- cur_k
+    } else {
+      ue[[fwd]] <- new_fl
+    }
+    am[[fwd]] <- new
+    am[[rev]] <- NULL
+    ue[[rev]] <- NULL
+    changed <- c(changed, fwd)
+  }
+  if (!length(changed)) return(isa)
+  changed <- unique(changed)
+  if (length(ue) || is.list(isa$user_edited_matrices)) isa$user_edited_matrices <- ue
+
+  # 3: one pass per "Linked to" column; p_mp/p_mpf and mp_es/mpf_es share a
+  # column, so it lists the links of every ID-keyed matrix that feeds it
+  lc_keys <- names(LINKED_COLUMN_OF_MATRIX)
+  lc_id <- vapply(LINKED_COLUMN_OF_MATRIX, function(x) paste(x$src, x$col), character(1))
+  for (grp in unique(lc_id[lc_keys %in% changed])) {
+    keys <- lc_keys[lc_id == grp]
+    lc <- LINKED_COLUMN_OF_MATRIX[[keys[1]]]
+    df <- isa[[lc$src]]
+    if (!is.data.frame(df) || nrow(df) == 0) next
+    tk <- km(cats[[keys[1]]][2])
+    ms <- Filter(function(m) is.matrix(m) && !is.null(tk) && all(colnames(m) %in% tk$ids), am[keys])
+    if (!length(ms)) next
+    ic <- names(df)[match("id", tolower(names(df)))]
+    col <- names(df)[match(tolower(lc$col), tolower(names(df)))]
+    if (is.na(ic)) next
+    if (is.na(col)) { col <- lc$col; df[[col]] <- "" }
+    vals <- as.character(df[[col]]); vals[is.na(vals)] <- ""
+    for (i in seq_len(nrow(df))) {
+      id <- as.character(df[[ic]][i])
+      linked <- unlist(lapply(ms, function(m) {
+        if (!(id %in% rownames(m))) return(character(0))
+        colnames(m)[!is.na(m[id, ]) & nzchar(m[id, ])]
+      }), use.names = FALSE)
+      # bare IDs: the save compares "Linked to" segments with element IDs as
+      # they are, so a label segment ("A001: Name") would not count
+      vals[i] <- paste(unique(linked), collapse = "|")
+    }
+    df[[col]] <- vals
+    isa[[lc$src]] <- df
+  }
+
+  isa$adjacency_matrices <- am
+  if (exists("debug_log", mode = "function")) {
+    debug_log(sprintf("Older matrix layouts converted: %s", paste(changed, collapse = ", ")), "LOAD")
+  }
+  isa
 }
 
 #' Rebuild a matrix from what jsonlite produced (matrix, list of rows, empty)

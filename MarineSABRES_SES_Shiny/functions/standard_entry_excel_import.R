@@ -118,6 +118,10 @@ read_standard_entry_workbook <- function(path) {
 #   signs the user chooses with apply_chosen_signs(), or untick them.
 recover_isa_data <- function(saved_isa, id_store = NULL) {
   if (is.null(id_store)) id_store <- new_stable_id_store()
+  # older layouts (a_d holding D x A links, name-keyed matrices): converted
+  # before the forward matrices are rebuilt from "Linked to" below, or that
+  # rebuild replaces the old links with the single declared one
+  if (exists("migrate_legacy_matrices", mode = "function")) saved_isa <- migrate_legacy_matrices(saved_isa)
 
   id_load_map <- list(
     goods_benefits     = list(prefix = ELEMENT_ID_PREFIX$welfare,    panel = "gb_panel_ids"),
