@@ -97,3 +97,28 @@ test_that("the assistant module still finds the matrix builder", {
     expect_true(exists("AI_ISA_FORWARD_MATRIX", envir = app_env))
   })
 })
+
+test_that("an older Standard Entry matrix under a legacy name is converted, not rebuilt from a stale connection list", {
+  with_tpl_app_environments(function(app_env) {
+    p <- tpl_old_project()
+    # a_d the older Standard Entry way: drivers as rows, D1 -> A1
+    a_d <- matrix("", 3, 2, dimnames = list(c("D1", "D2", "D3"), c("A1", "A2")))
+    a_d[1, 1] <- "+medium:4"
+    p$data$isa_data$adjacency_matrices$a_d <- a_d
+    p$data$isa_data$adjacency_matrices$p_a <- NULL
+    out <- normalize_json_project_data(p)
+    m <- out$data$isa_data$adjacency_matrices
+    expect_null(attr(out, "repaired_template_links"))
+    expect_null(m$a_d)
+    expect_identical(m$d_a[1, 1], "+medium:4")      # the matrix's own link
+    expect_equal(sum(!is.na(m$d_a) & m$d_a != ""), 1L)  # not D3 -> A2 from the list
+  })
+})
+
+test_that("the bundled example loads without a template repair", {
+  with_tpl_app_environments(function(app_env) {
+    ex <- readRDS(file.path(tpl_app_root(), "data", "example_baltic_sea_fisheries.rds"))
+    out <- normalize_json_project_data(ex)
+    expect_null(attr(out, "repaired_template_links"))
+  })
+})

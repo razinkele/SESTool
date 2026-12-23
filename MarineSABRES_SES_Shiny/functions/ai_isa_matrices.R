@@ -272,9 +272,10 @@ AI_ISA_LEGACY_TEMPLATE_MATRIX <- c(a_d = "d_a", p_a = "a_p", mpf_p = "p_mpf",
 #' matrices were mis-shaped. The forward matrices are rebuilt from the saved
 #' connection list (isa_data$connections), which is exact.
 #'
-#' Acts only when a legacy template matrix has data, its forward matrix is
-#' empty or missing, and a connection list was saved; anything else is
-#' returned unchanged.
+#' Acts only when a legacy template matrix has data, cannot be read as an
+#' older Standard Entry matrix (source elements as rows; those are converted
+#' by migrate_legacy_matrices()), its forward matrix is empty or missing, and
+#' a connection list was saved; anything else is returned unchanged.
 #'
 #' @param isa project$data$isa_data
 #' @return isa, repaired; attribute "repaired_matrices" names the rebuilt
@@ -286,9 +287,19 @@ repair_template_connection_matrices <- function(isa) {
   if (!is.list(mats) || !length(conns$suggested) || !length(approved)) return(isa)
 
   filled <- function(m) is.matrix(m) && any(!is.na(m) & m != "" & m != "0")
+  # An older Standard Entry matrix under the same name (a_d holding Drivers x
+  # Activities links, rows = source elements) is converted on load by
+  # migrate_legacy_matrices() and must not be rebuilt from a connection list
+  # that later edits may have outdated. The template bug wrote its matrices
+  # the other way round (rows = target elements), which cannot be placed.
+  placeable <- function(l) {
+    cats <- matrix_key_categories()[[AI_ISA_LEGACY_TEMPLATE_MATRIX[[l]]]]
+    !is.null(cats) && !is.null(rekey_matrix_to_ids(mats[[l]], .element_key_map(isa, cats[1]),
+                                                   .element_key_map(isa, cats[2])))
+  }
   legacy <- names(AI_ISA_LEGACY_TEMPLATE_MATRIX)
   hit <- legacy[vapply(legacy, function(l) {
-    filled(mats[[l]]) && !filled(mats[[AI_ISA_LEGACY_TEMPLATE_MATRIX[[l]]]])
+    filled(mats[[l]]) && !filled(mats[[AI_ISA_LEGACY_TEMPLATE_MATRIX[[l]]]]) && !placeable(l)
   }, logical(1))]
   if (!length(hit)) return(isa)
 
