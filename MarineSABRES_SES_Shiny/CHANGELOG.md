@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.24] - 2026-12-24
+
+### Fixed
+- **Reports show the picture of the causal loop diagram in HTML, PDF and Word.** Since 1.37.21 the live app wrote the diagram's heading and description but left the picture out (user report 2026-12-22). The PowerPoint report already had it.
+- **Projects made with the AI assistant's template before its links were fixed get those links back when loaded.** Links the assistant had saved under the older matrix names are rebuilt in the diagram, and a message says how many were restored. Projects from ISA Data Entry are not changed by this.
+
 ## [1.37.23] - 2026-12-23
 
 ### Fixed
