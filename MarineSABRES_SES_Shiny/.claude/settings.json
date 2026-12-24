@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const p=JSON.parse(d).tool_input.file_path||'';if(p.includes('_merged_translations')){console.error('BLOCKED: Do not edit _merged_translations.json directly.\\nEdit source files in translations/common/ or translations/modules/ instead.');process.exit(1)}})\""
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const p=JSON.parse(d).tool_input.file_path||'';if(p.includes('_merged_translations')){console.error('BLOCKED: Do not edit _merged_translations.json directly.\\nEdit source files in translations/common/ or translations/modules/ instead.');process.exit(2)}})\""
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const p=(JSON.parse(d).tool_input.file_path||'').toLowerCase();const blocked=['.rdata','.rhistory','credentials','.env'];if(blocked.some(b=>p.includes(b))){console.error('BLOCKED: Editing sensitive files is not allowed.');process.exit(1)}})\""
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const p=(JSON.parse(d).tool_input.file_path||'').toLowerCase();const blocked=['.rdata','.rhistory','credentials','.env'];if(blocked.some(b=>p.includes(b))){console.error('BLOCKED: Editing sensitive files is not allowed.');process.exit(2)}})\""
           }
         ]
       },
@@ -24,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const fp=JSON.parse(d).tool_input.file_path||'';const base=require('path').basename(fp);const blocked=['renv.lock','NAMESPACE','.Rprofile'];if(blocked.includes(base)){console.error('BLOCKED: '+base+' is auto-generated. Do not edit directly.');process.exit(1)}})\""
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const fp=JSON.parse(d).tool_input.file_path||'';const base=require('path').basename(fp);const blocked=['renv.lock','NAMESPACE','.Rprofile'];if(blocked.includes(base)){console.error('BLOCKED: '+base+' is auto-generated. Do not edit directly.');process.exit(2)}})\""
           }
         ]
       },
@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const p=(JSON.parse(d).tool_input.file_path||'').split(String.fromCharCode(92)).join('/');const blocked=['deployment/shiny-server.conf','deployment/docker-compose.yml','deployment/remote-deploy-config.txt','deployment/deploy.sh','deployment/deploy-remote.ps1'];if(blocked.some(b=>p.endsWith(b))){console.error('BLOCKED: '+require('path').basename(p)+' is a deployment config file. Edit manually or confirm intent first.');process.exit(1)}})\""
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const p=(JSON.parse(d).tool_input.file_path||'').split(String.fromCharCode(92)).join('/');const blocked=['deployment/shiny-server.conf','deployment/docker-compose.yml','deployment/remote-deploy-config.txt','deployment/deploy.sh','deployment/deploy-remote.ps1'];if(blocked.some(b=>p.endsWith(b))){console.error('BLOCKED: '+require('path').basename(p)+' is a deployment config file. Edit manually or confirm intent first.');process.exit(2)}})\""
           }
         ]
       }
